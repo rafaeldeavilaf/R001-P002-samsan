@@ -117,12 +117,12 @@
     '.pp-zona.is-no{animation:pp-no .35s ease-in-out}',
     '.pp-zona.is-bien{background:#D8F0C8}',
     '.pp-zona:focus-visible{outline:4px solid #2F9BB8;outline-offset:2px;z-index:5}',
-    '.pp-puesto{position:absolute;z-index:6;transform:translate(-50%,-50%);font-size:2.2rem;line-height:1;pointer-events:none;filter:drop-shadow(0 0 1px #1E1426) drop-shadow(0 0 1px #1E1426);animation:pp-aparece .25s ease-out}',
+    '.pp-puesto{position:absolute;z-index:6;transform:translate(-50%,-60%);font-size:2.2rem;line-height:1;pointer-events:none;filter:drop-shadow(0 0 1px #1E1426) drop-shadow(0 0 1px #1E1426);animation:pp-aparece .25s ease-out}',
     '@keyframes pp-pulso{0%,100%{box-shadow:0 0 0 0 rgba(242,181,58,.9)}50%{box-shadow:0 0 0 9px rgba(242,181,58,0)}}',
     '@keyframes pp-tambalea{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}',
     '@keyframes pp-brinca{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}',
     '@keyframes pp-no{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}',
-    '@keyframes pp-aparece{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(-50%,-50%) scale(1)}}',
+    '@keyframes pp-aparece{from{transform:translate(-50%,-60%) scale(.3)}to{transform:translate(-50%,-60%) scale(1)}}',
     '@media (prefers-reduced-motion:reduce){.pp-muneco.is-mal,.pp-muneco.is-bien,.pp-zona.is-no,.pp-puesto,.pp-obj.is-brilla,.pp-zona.is-brilla{animation:none}}',
     '@media (max-width:420px){.pp-obj{min-width:72px;min-height:76px}.pp-obj span{font-size:2rem}}'
   ].join('');
@@ -161,12 +161,12 @@
       var zs = ZONAS.filter(function (q) { return q.p === parte; });
       function c(z) { return { x: z.x + z.w / 2, y: z.y + z.h / 2 }; }
       if (parte === 'head') return [{ x: 100, y: 8 }];
-      if (parte === 'ears') return [{ x: 100, y: 44 }];
+      if (parte === 'ears') return [{ x: 96, y: 54 }];
       if (parte === 'hand' || parte === 'arm') return [c(zs[0])];
       if (parte === 'feet') return zs.map(c);
       return [centro(parte)];
     }
-    var TAM = { hat: '3.2rem', glasses: '3.2rem', headphones: '5.2rem', apple: '1.7rem', flower: '1.8rem', pencil: '2.6rem', trousers: '4rem', shoes: '2.2rem' };
+    var TAM = { hat: '3.2rem', glasses: '3.2rem', headphones: '8.4rem', apple: '1.7rem', flower: '1.8rem', pencil: '2.6rem', trousers: '4rem', shoes: '2.2rem' };
     function poner(id, parte) {
       anclas(parte).forEach(function (c) {
         var d = document.createElement('i');
