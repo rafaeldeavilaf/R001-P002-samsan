@@ -264,6 +264,7 @@ Verificación: `node tools/verify_repaso_y2.js` (corre también `tools/verify_ab
     - Los desarrollos son una sola pieza de varias caras, con los pliegues punteados. La esfera se abre en ocho gajos.
     - `papel.js` acepta ahora piezas de varias caras; el cambio es solo agregado.
     - Ningún tema de las guías totales pide sólidos todavía: quedan listos para cuando llegue uno.
+  - Categoría «Naturaleza» (24 nov 2026, 21 piezas, catálogo en 175 piezas y 18 categorías; hecha por Sonnet como prueba de calidad): pino, palma, ceiba, flores (margarita, amapola, tulipán), hojas (simple, roble, arce), rocas (grande, con musgo, cantos), montaña con nieve, colina, sol sin cara, luna creciente y llena, nube de lluvia, arcoíris, estanque y charco. Con nombres en inglés y alias `C.en`. Revisión infantil hecha: sin caras, sin hongos, flores de cabeza grande y tallo corto.
   - Aviso: el dado y el marco de 10 tocan Maths 2 (reconocer cantidades sin contar), el tema de control de RB02. Tampoco se usan con los niños hasta después de la hoja de 21 días.
   - Por la revisión infantil quedan fuera las herramientas largas con punta (pala, martillo, llave, destornillador) y el farol de poste; el farol es de pared.
 - `prototipos/maths-estilos/fotogramas.js` (solo `_local/`): tres fotogramas de la misma estación, dibujados por código y sin contenido del colegio:

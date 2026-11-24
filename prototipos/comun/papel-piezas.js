@@ -5,7 +5,7 @@
    Todas devuelven un objeto con .dibujar(ctx, x, y, angulo).
      var C = window.SAMSAN_PAPEL.catalogo;
      C.tarjeta({ texto: '47' }).dibujar(ctx, 120, 80);
-   Grupos: A instrumentos de Maths, B aldea (Y2), D construcción, C estación (Y6).
+   Grupos: A instrumentos de Maths, B aldea (Y2), D construcción, E vehículos, C estación (Y6), F naturaleza.
    C.categorias lista los nombres por categoría.
    Sin personajes ni caras. Los números son de ejemplo.
    ============================================================ */
@@ -1608,6 +1608,455 @@
     return suelta('planeta', o, { forma: F.circulo(o.r || 230), color: o.color || '#7FB069', altura: 1, grosor: 3, semilla: 11 });
   };
 
+  /* ================= F. Naturaleza =================
+     Árboles, flores, hojas, rocas y cielo. Todo con la receta de papel; las texturas (vetas,
+     nervios, nieve, manchas) van dentro de la pieza con `encima`. Sin caras ni personajes. */
+
+  /* Surco o nervio en relieve: sombra a un lado y luz al otro (luz arriba a la izquierda). */
+  function surco(g, pts, ancho, color) {
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = ancho || 1.4;
+    [[-0.6, -0.6, color || 'rgba(0,0,0,.28)'], [0.8, 0.8, 'rgba(255,255,255,.32)']].forEach(function (c) {
+      g.strokeStyle = c[2]; g.beginPath();
+      pts.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](q[0] + c[0], q[1] + c[1]); });
+      g.stroke();
+    });
+    g.restore();
+  }
+  /* Hoja alargada (lente) de largo L y medio ancho w, girada ang; caida baja la punta; dientes = borde aserrado. */
+  function lente(L, w, ang, caida, dientes) {
+    var n = 12, c = Math.cos(ang), s = Math.sin(ang), arriba = [], abajo = [], eje = [];
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, hw = w * Math.pow(Math.sin(Math.PI * t), 0.8) * (dientes && i % 2 ? 0.72 : 1), x = t * L, d = (caida || 0) * t * t;
+      arriba.push([x * c + hw * s, x * s - hw * c + d]);
+      abajo.push([x * c - hw * s, x * s + hw * c + d]);
+      eje.push([x * c, x * s + d]);
+    }
+    return { forma: arriba.concat(abajo.reverse()), eje: eje };
+  }
+  /* Pétalos redondeados con valles marcados: n pétalos de radio R (hondo = qué tan profundos los valles). */
+  function petalos(n, R, hondo) {
+    var p = [];
+    for (var k = 0; k < 96; k++) {
+      var a = k * 2 * Math.PI / 96, r = R * (1 - hondo + hondo * Math.abs(Math.cos(n / 2 * a)));
+      p.push([r * Math.cos(a), r * Math.sin(a)]);
+    }
+    return p;
+  }
+  function motas(g, rnd, n, x0, y0, x1, y1, color, r) {
+    g.save(); g.fillStyle = color;
+    for (var i = 0; i < n; i++) { g.beginPath(); g.arc(x0 + (rnd() + 0.5) * (x1 - x0), y0 + (rnd() + 0.5) * (y1 - y0), r * (0.6 + (rnd() + 0.5) * 0.9), 0, Math.PI * 2); g.fill(); }
+    g.restore();
+  }
+
+  /* --- Árboles --- */
+  /* Pino: tres pisos de cartulina doblada (la mitad izquierda clara, la derecha oscura) sobre un tronco corto. */
+  C.pino = function (o) {
+    o = o || {};
+    var tono = o.color || '#3F7F5A';
+    function piso(w, h, f, k) {
+      return PP.pieza({
+        forma: [[0, -h / 2], [w / 2, h / 2], [0, h / 2 - 7], [-w / 2, h / 2]], color: PP.oscurecer(tono, f), altura: 2, semilla: 301 + k, clave: clave('pino-piso' + k, o),
+        encima: function (g) {
+          g.fillStyle = 'rgba(255,255,255,.16)'; poli(g, [[0, -h / 2], [0, h / 2 - 7], [-w / 2, h / 2]]); g.fill();
+          g.fillStyle = 'rgba(0,0,0,.14)'; poli(g, [[0, -h / 2], [w / 2, h / 2], [0, h / 2 - 7]]); g.fill();
+          surco(g, [[0, -h / 2 + 4], [0, h / 2 - 9]], 1.2);
+        }
+      });
+    }
+    var tronco = PP.pieza({ forma: F.rect(13, 22), color: '#8A5A32', altura: 2, semilla: 305, clave: clave('pino-tronco', o) });
+    return grupo([[tronco, 0, 40], [piso(62, 36, 0.88, 1), 0, 10], [piso(50, 32, 1, 2), 0, -8], [piso(36, 28, 1.12, 3), 0, -25]]);
+  };
+
+  /* Palma: tronco inclinado con anillos y siete hojas largas que caen, más dos cocos. */
+  C.palma = function (o) {
+    o = o || {};
+    var alto = 78, inclina = 9;
+    function cx(t) { return inclina * t * t; }
+    var izq = [], der = [];
+    for (var i = 0; i <= 8; i++) { var t = i / 8, y = 39 - t * alto, w = 9.5 - t * 3; izq.push([cx(t) - w, y]); der.push([cx(t) + w, y]); }
+    var cima = cx(1);
+    var tronco = PP.pieza({
+      forma: izq.concat(der.reverse()), recto: true, color: '#A8743F', altura: 2, grosor: 3, semilla: 311, clave: clave('palma-tronco', o),
+      encima: function (g) {
+        for (var y = 33; y > -36; y -= 8) {
+          var tt = (39 - y) / alto, xx = cx(tt), ww = 10.5 - tt * 3.1;
+          surco(g, [[xx - ww, y + 1.5], [xx, y + 3.5], [xx + ww, y + 1.5]], 1.3);
+        }
+      }
+    });
+    var coco = PP.pieza({ forma: F.circulo(5.5), color: '#7A4B2A', altura: 2, semilla: 313, clave: clave('palma-coco', o) });
+    var partes = [[tronco, 0, 0], [coco, cima - 5, -36], [coco, cima + 5, -35]];
+    var ANG = [-176, -150, -122, -90, -58, -30, -4], LAR = [40, 44, 42, 34, 42, 44, 40], CAI = [16, 16, 10, 0, 10, 16, 16];
+    [0, 6, 1, 5, 2, 4, 3].forEach(function (i) {
+      var f = lente(LAR[i], 8.5, ANG[i] * Math.PI / 180, CAI[i], true);
+      var fronda = PP.pieza({
+        forma: f.forma, recto: true, color: i % 2 ? '#4E9A48' : '#5DAA55', altura: 2, grosor: 2, semilla: 320 + i, clave: clave('palma-fronda' + i, o),
+        encima: function (g) { surco(g, f.eje, 1.3); }
+      });
+      partes.push([fronda, cima, -40]);
+    });
+    return grupo(partes);
+  };
+
+  /* Ceiba: copa muy ancha de varios círculos sobre un tronco con raíces en aletas. */
+  C.ceiba = function (o) {
+    o = o || {};
+    var tronco = PP.pieza({
+      forma: [[-9, -22], [9, -22], [11, 0], [24, 26], [-24, 26], [-11, 0]], color: '#8B6B4B', altura: 2, grosor: 3, semilla: 331, clave: clave('ceiba-tronco', o),
+      encima: function (g) {
+        surco(g, [[-3, -22], [-4, 4], [-7, 26]], 1.4); surco(g, [[4, -22], [5, 4], [9, 26]], 1.4);
+        surco(g, [[-11, 2], [-14, 14], [-17, 26]], 1.2); surco(g, [[11, 2], [14, 14], [17, 26]], 1.2);
+      }
+    });
+    var copa = PP.pieza({
+      forma: union([[-38, 6, 18], [-20, -10, 22], [8, -14, 25], [36, 2, 20], [0, 8, 22], [20, 10, 19], [-18, 12, 18]]), recto: true,
+      color: o.color || '#4E8F4B', altura: 3, semilla: 333, clave: clave('ceiba-copa', o),
+      encima: function (g) {
+        var rnd = azar(337);
+        g.save(); sombraChica(g);
+        for (var k = 0; k < 18; k++) {
+          g.fillStyle = k % 3 ? '#5FA458' : '#3F7A41';
+          g.beginPath(); g.arc(rnd() * 100, rnd() * 50 - 4, 4 + (rnd() + 0.5) * 5, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+      }
+    });
+    return grupo([[tronco, 0, 38], [copa, 0, -4]]);
+  };
+
+  /* --- Flores: cabeza grande, tallo corto y dos hojas anchas --- */
+  function conTallo(nombre, o, R) {
+    var tallo = PP.pieza({ forma: F.rect(5, 24), color: '#4F8A4A', altura: 1, grosor: 2, semilla: 361, clave: clave(nombre + '-tallo', o) });
+    var hojas = [-146, -34].map(function (a, i) {
+      var f = lente(32, 8, a * Math.PI / 180, 0, false);
+      return PP.pieza({ forma: f.forma, recto: true, color: '#5E9E55', altura: 1, grosor: 2, semilla: 363 + i, clave: clave(nombre + '-hoja' + i, o), encima: function (g) { surco(g, f.eje, 1.2); } });
+    });
+    return [[tallo, 0, R + 8], [hojas[0], 0, R + 14], [hojas[1], 0, R + 14]];
+  }
+  /* valor: 'margarita' (blanca), 'amapola' (roja, vista desde arriba) o 'tulipan'. */
+  C.flor = function (o) {
+    o = o || {};
+    var v = o.valor || 'margarita', cab;
+    if (v === 'amapola') {
+      var grande = PP.pieza({
+        forma: union([[-11, -11, 17], [11, -11, 17], [-11, 11, 17], [11, 11, 17]]), recto: true, color: '#D9503F', altura: 2, semilla: 381, clave: clave('amapola-grande', o),
+        encima: function (g) { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (d) { surco(g, [[d[0] * 5, d[1] * 5], [d[0] * 20, d[1] * 20]], 1.1); }); }
+      });
+      var chica = PP.pieza({
+        forma: union([[-7, 0, 12], [7, 0, 12], [0, -7, 12], [0, 7, 12]]), recto: true, color: '#E8705A', altura: 2, semilla: 383, clave: clave('amapola-chica', o),
+        encima: function (g) {
+          g.save(); sombraChica(g); g.fillStyle = '#3B2F25'; g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#F2C14E';
+          for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4; g.beginPath(); g.arc(Math.cos(a) * 9.5, Math.sin(a) * 9.5, 1.5, 0, Math.PI * 2); g.fill(); }
+          g.restore();
+        }
+      });
+      return grupo([[grande, 0, 0], [chica, 0, 0]]);
+    }
+    if (v === 'tulipan') {
+      cab = PP.pieza({
+        forma: [[-19, -12], [-10, -4], [0, -24], [10, -4], [19, -12], [18, 8], [10, 20], [0, 24], [-10, 20], [-18, 8]], color: '#DC4C64', altura: 2, semilla: 385, clave: clave('tulipan-cabeza', o),
+        encima: function (g) {
+          g.fillStyle = 'rgba(255,255,255,.18)'; poli(g, [[-10, -4], [0, -24], [10, -4], [7, 18], [-7, 18]]); g.fill();
+          surco(g, [[-10, -4], [-8, 8], [-6, 20]], 1.3); surco(g, [[10, -4], [8, 8], [6, 20]], 1.3);
+        }
+      });
+      return grupo(conTallo('tulipan', o, 20).concat([[cab, 0, 0]]));
+    }
+    cab = PP.pieza({
+      forma: petalos(10, 27, 0.36), recto: true, color: '#FBF7EE', altura: 2, semilla: 371, clave: clave('margarita-cabeza', o),
+      encima: function (g) {
+        for (var k = 0; k < 10; k++) { var a = k * Math.PI / 5; surco(g, [[Math.cos(a) * 12, Math.sin(a) * 12], [Math.cos(a) * 24, Math.sin(a) * 24]], 1); }
+        g.save(); sombraChica(g); g.fillStyle = '#F2B531'; g.beginPath(); g.arc(0, 0, 9.5, 0, Math.PI * 2); g.fill(); g.restore();
+        g.strokeStyle = 'rgba(150,90,0,.4)'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = 'rgba(150,90,0,.35)';
+        [[-3, -2], [2, -3], [3, 3], [-2, 3], [0, 0]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], 1.1, 0, Math.PI * 2); g.fill(); });
+      }
+    });
+    return grupo(conTallo('margarita', o, 27).concat([[cab, 0, 0]]));
+  };
+
+  /* --- Hojas sueltas, con nervios --- */
+  /* Contorno de hoja con rabito: ancho(t) para t de 0 (punta) a 1 (base). */
+  function perfilHoja(ancho, ang) {
+    var m = 40, der = [], izq = [];
+    for (var i = 0; i <= m; i++) { var t = i / m, y = -32 + t * 58, hw = ancho(t); der.push([hw, y]); izq.push([-hw, y]); }
+    var p = der.concat([[2, 26], [2, 34], [-2, 34], [-2, 26]], izq.reverse());
+    return girar(p, ang);
+  }
+  /* valor: 'simple' (verde), 'roble' (lobulada, naranja) o 'arce' (puntas, roja). */
+  C.hoja = function (o) {
+    o = o || {};
+    var v = o.valor || 'simple', ang = 0.4;
+    function nervios(g, lados) {
+      g.save(); g.rotate(ang);
+      surco(g, [[0, 36], [0, -26]], 1.8);
+      lados.forEach(function (q) { surco(g, [[0, q[0]], [q[1], q[0] - 8]], 1.2); surco(g, [[0, q[0]], [-q[1], q[0] - 8]], 1.2); });
+      g.restore();
+    }
+    if (v === 'arce') {
+      var pts = [];
+      for (var k = 0; k < 96; k++) {
+        var f = k * 2 * Math.PI / 96, r = 30 * (0.4 + 0.6 * Math.pow(Math.abs(Math.cos(2.5 * (f + Math.PI / 2))), 1.6)) * (1 + 0.05 * Math.cos(17 * f));
+        pts.push([r * Math.cos(f), -4 + r * Math.sin(f)]);
+      }
+      return suelta('hoja', o, {
+        forma: [girar(pts, 0.1), girar([[-2.2, 12], [2.2, 12], [2.2, 32], [-2.2, 32]], 0.1)], recto: true, color: '#C2453A', altura: 2, semilla: 391,
+        encima: function (g) {
+          g.save(); g.rotate(0.1);
+          for (var j = 0; j < 5; j++) { var a = -Math.PI / 2 + j * 2 * Math.PI / 5; surco(g, [[0, -4], [Math.cos(a) * 24, -4 + Math.sin(a) * 24]], 1.3); }
+          surco(g, [[0, -4], [0, 36]], 1.6);
+          g.restore();
+        }
+      });
+    }
+    if (v === 'roble') {
+      return suelta('hoja', o, {
+        forma: perfilHoja(function (t) { return 17 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.8) * (0.62 + 0.38 * Math.abs(Math.cos(Math.PI * 4 * t + 0.4))); }, ang),
+        recto: true, color: '#C9772E', altura: 2, semilla: 393, encima: function (g) { nervios(g, [[16, 10], [5, 10], [-6, 8], [-17, 6]]); }
+      });
+    }
+    return suelta('hoja', o, {
+      forma: perfilHoja(function (t) { return 20 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.9); }, ang),
+      recto: true, color: '#6DAE57', altura: 2, semilla: 395, encima: function (g) { nervios(g, [[16, 14], [5, 15], [-5, 13], [-15, 9]]); }
+    });
+  };
+
+  /* --- Rocas: 'grande' (con caras), 'musgo' (con musgo encima) y 'canto' (tres cantos rodados) --- */
+  C.roca = function (o) {
+    o = o || {};
+    var v = o.valor || 'grande';
+    if (v === 'canto') {
+      var colores = ['#B9AFA0', '#8F9AA5', '#C9BCA4'];
+      var cantos = [[24, 17, 0], [17, 13, 1], [13, 10, 2]].map(function (d, i) {
+        return PP.pieza({
+          forma: F.poligono(20, 1, 0).map(function (q) { return [q[0] * d[0], q[1] * d[1]]; }), color: colores[i], altura: 2, semilla: 401 + i, clave: clave('canto' + i, o),
+          encima: function (g) {
+            var rnd = azar(410 + i);
+            motas(g, rnd, 12, -d[0], -d[1], d[0], d[1], 'rgba(0,0,0,.18)', 1.1);
+            motas(g, rnd, 6, -d[0], -d[1], d[0], d[1], 'rgba(255,255,255,.4)', 1);
+            g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, d[1] * 0.7, Math.PI * 1.05, Math.PI * 1.55); g.stroke();
+          }
+        });
+      });
+      return grupo([[cantos[0], -8, 4], [cantos[1], 22, 12], [cantos[2], -2, -16]]);
+    }
+    if (v === 'musgo') {
+      return suelta('roca', o, {
+        forma: [[-34, 14], [-30, -8], [-10, -22], [16, -22], [34, -6], [36, 14], [0, 22]], color: '#8D8A84', altura: 2, grosor: 3, semilla: 405,
+        encima: function (g) {
+          var rnd = azar(406);
+          g.fillStyle = 'rgba(0,0,0,.14)'; poli(g, [[16, -22], [34, -6], [36, 14], [0, 22], [0, -2]]); g.fill();
+          surco(g, [[0, -2], [-30, -8]], 1.3); surco(g, [[0, -2], [0, 22]], 1.3);
+          motas(g, rnd, 14, -36, -22, 36, 22, 'rgba(0,0,0,.16)', 1.1);
+          g.save(); sombraChica(g); g.fillStyle = '#6B9A4F';
+          g.beginPath(); g.moveTo(-34, -24); g.lineTo(40, -24); g.lineTo(40, -6);
+          for (var x = 40; x >= -34; x -= 9) g.lineTo(x, -8 + Math.sin(x * 0.4) * 3 + (x % 18 ? 4 : -1));
+          g.closePath(); g.fill();
+          g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(-16, -16, 5, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
+      });
+    }
+    return suelta('roca', o, {
+      forma: [[-40, 16], [-34, -6], [-18, -24], [6, -28], [28, -16], [42, 6], [38, 20], [0, 26]], color: '#9A9AA4', altura: 3, grosor: 3, semilla: 407,
+      encima: function (g) {
+        var rnd = azar(408);
+        g.fillStyle = 'rgba(255,255,255,.17)'; poli(g, [[-34, -6], [-18, -24], [6, -28], [0, -4]]); g.fill();
+        g.fillStyle = 'rgba(0,0,0,.14)'; poli(g, [[28, -16], [42, 6], [38, 20], [0, 26], [0, -4], [6, -28]]); g.fill();
+        [[-40, 16], [-34, -6], [6, -28], [28, -16], [42, 6], [0, 26]].forEach(function (q) { surco(g, [[0, -4], q], 1.3); });
+        motas(g, rnd, 16, -40, -28, 42, 26, 'rgba(0,0,0,.18)', 1.1);
+        motas(g, rnd, 8, -40, -28, 42, 26, 'rgba(255,255,255,.35)', 1);
+      }
+    });
+  };
+
+  /* --- Montaña con nieve: dos picos, cara derecha en sombra y nieve con borde en zigzag --- */
+  C.montana = function (o) {
+    o = o || {};
+    return suelta('montana', o, {
+      forma: [[-78, 38], [-34, -30], [-14, -12], [12, -54], [78, 38]], color: '#7C7F9A', altura: 3, grosor: 3, semilla: 411,
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.1)'; poli(g, [[-90, 50], [-34, -30], [-34, 50]]); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.1)'; poli(g, [[-14, 50], [12, -54], [12, 50]]); g.fill();
+        g.save(); sombraChica(g); g.fillStyle = '#F7F9FC';
+        poli(g, [[-100, -80], [100, -80], [100, -6], [48, -4], [40, -14], [30, -6], [22, -16], [12, -4], [2, -14], [-6, -2], [-12, -10], [-20, -6], [-30, -12], [-40, -4], [-100, -4]]); g.fill();
+        g.restore();
+        g.fillStyle = 'rgba(40,50,100,.15)'; poli(g, [[-34, -30], [-10, -8], [-34, 50]]); g.fill();
+        g.fillStyle = 'rgba(40,50,100,.17)'; poli(g, [[12, -54], [90, 50], [10, 50]]); g.fill();
+        surco(g, [[12, -54], [2, -18], [-6, 10], [-12, 40]], 1.4);
+        surco(g, [[-34, -30], [-40, -2], [-46, 24]], 1.2);
+        surco(g, [[26, -20], [30, 6], [40, 30]], 1.2);
+      }
+    });
+  };
+
+  /* --- Colina: mitad de elipse con franjas, matitas de pasto y florecitas --- */
+  C.colina = function (o) {
+    o = o || {};
+    var pts = [];
+    for (var k = 0; k <= 40; k++) { var a = Math.PI + k * Math.PI / 40; pts.push([78 * Math.cos(a), 26 + 56 * Math.sin(a)]); }
+    return suelta('colina', o, {
+      forma: pts, recto: true, color: o.color || '#76AE5E', altura: 2, grosor: 3, semilla: 421,
+      encima: function (g) {
+        var rnd = azar(423);
+        g.save(); g.lineCap = 'round';
+        g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 6;
+        [[22, -16], [24, -2]].forEach(function (c, i) { g.beginPath(); g.moveTo(-70 + i * 6, c[0] + 8); g.quadraticCurveTo(0, c[1] - 44 + i * 18, 70 - i * 6, c[0] + 8); g.stroke(); });
+        g.strokeStyle = 'rgba(40,90,40,.35)'; g.lineWidth = 1.4;
+        for (var i = 0; i < 9; i++) {
+          var x = -50 + (rnd() + 0.5) * 100, y = -2 + (rnd() + 0.5) * 22;
+          g.beginPath(); g.moveTo(x - 3, y); g.lineTo(x - 1.5, y - 6); g.moveTo(x, y); g.lineTo(x, y - 7); g.moveTo(x + 3, y); g.lineTo(x + 1.5, y - 6); g.stroke();
+        }
+        sombraChica(g);
+        [['#FBF7EE', -34, 10], ['#F2C14E', 20, 14], ['#FBF7EE', 42, 4], ['#F2C14E', -8, -6], ['#FBF7EE', 6, 18]].forEach(function (f) { g.fillStyle = f[0]; g.beginPath(); g.arc(f[1], f[2], 2.6, 0, Math.PI * 2); g.fill(); });
+        g.restore();
+      }
+    });
+  };
+
+  /* --- Cielo --- */
+  /* Sol sin cara: rayos de cartulina y disco con anillos. */
+  C.sol = function (o) {
+    o = o || {};
+    var rayos = PP.pieza({ forma: F.estrella(46, 12), color: '#F2A93B', altura: 2, grosor: 2, semilla: 431, clave: clave('sol-rayos', o) });
+    var disco = PP.pieza({
+      forma: F.circulo(25), color: '#F8CF4A', altura: 3, semilla: 433, clave: clave('sol-disco', o),
+      encima: function (g) {
+        g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = 'rgba(190,110,10,.28)'; g.beginPath(); g.arc(1, 1, 19.5, 0, Math.PI * 2); g.stroke();
+      }
+    });
+    return grupo([[rayos, 0, 0], [disco, 0, 0]]);
+  };
+
+  /* Luna: 'llena' (con cráteres sin orden) o 'creciente'. */
+  C.luna = function (o) {
+    o = o || {};
+    var v = o.valor || 'llena', col = '#F1EBCB';
+    if (v === 'creciente') {
+      var R = 34, r = 28, dx = 15, xi = (R * R - r * r + dx * dx) / (2 * dx), yi = Math.sqrt(R * R - xi * xi), pts = [], k;
+      var a0 = Math.atan2(-yi, xi), a1 = Math.atan2(yi, xi) - 2 * Math.PI;
+      for (k = 0; k <= 40; k++) { var a = a0 + (a1 - a0) * k / 40; pts.push([R * Math.cos(a), R * Math.sin(a)]); }
+      var b1 = Math.atan2(yi, xi - dx), b0 = Math.atan2(-yi, xi - dx) + 2 * Math.PI;
+      for (k = 0; k <= 40; k++) { var b = b1 + (b0 - b1) * k / 40; pts.push([dx + r * Math.cos(b), r * Math.sin(b)]); }
+      return suelta('luna', o, {
+        forma: pts.map(function (q) { return [q[0] - 8, q[1]]; }), recto: true, color: col, altura: 3, semilla: 435,
+        encima: function (g) {
+          g.save(); g.translate(-8, 0);
+          [[-24, -6, 3.5], [-20, 10, 5], [-8, -20, 3]].forEach(function (c) {
+            g.fillStyle = 'rgba(120,100,60,.2)'; g.beginPath(); g.arc(c[0], c[1], c[2], 0, Math.PI * 2); g.fill();
+            g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.2; g.beginPath(); g.arc(c[0], c[1], c[2], 0.1, Math.PI * 0.6); g.stroke();
+          });
+          g.restore();
+        }
+      });
+    }
+    return suelta('luna', o, {
+      forma: F.circulo(30), color: col, altura: 3, semilla: 437,
+      encima: function (g) {
+        [[-12, -10, 8], [8, -15, 4], [14, 6, 7], [-6, 13, 5], [-17, 8, 3]].forEach(function (c) {
+          g.fillStyle = 'rgba(120,100,60,.22)'; g.beginPath(); g.arc(c[0], c[1], c[2], 0, Math.PI * 2); g.fill();
+          g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 1.2; g.beginPath(); g.arc(c[0], c[1], c[2], Math.PI * 0.9, Math.PI * 1.6); g.stroke();
+          g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(c[0], c[1], c[2], -0.1, Math.PI * 0.55); g.stroke();
+        });
+      }
+    });
+  };
+
+  /* Nube de lluvia: nube gris con seis gotas rechonchas debajo. */
+  C.nubeLluvia = function (o) {
+    o = o || {};
+    var nube = PP.pieza({
+      forma: union([[-30, 0, 17], [-10, -12, 22], [14, -8, 20], [32, 3, 15], [0, 6, 19]]), recto: true, color: '#9BA8BA', altura: 4, semilla: 441, clave: clave('lluvia-nube', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(-60, 8, 120, 40);
+        g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.arc(-12, -16, 14, 0, Math.PI * 2); g.fill();
+      }
+    });
+    var gota = [[0, -10]];
+    for (var k = 0; k <= 24; k++) { var a = (-50 + k * 280 / 24) * Math.PI / 180; gota.push([6.5 * Math.cos(a), 3 + 6.5 * Math.sin(a)]); }
+    var gt = PP.pieza({ forma: gota, recto: true, color: '#4FA3D1', altura: 1, grosor: 1, semilla: 443, clave: clave('lluvia-gota', o), encima: function (g) { g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(-2, 3, 1.8, 0, Math.PI * 2); g.fill(); } });
+    return grupo([[gt, -26, 40], [gt, -4, 52], [gt, 18, 40], [gt, 36, 54], [gt, -16, 68], [gt, 10, 70], [nube, 0, 0]]);
+  };
+
+  /* Arcoíris en cinco bandas de papel (la de afuera encima de las de adentro) con una nube en cada pie. */
+  C.arcoiris = function (o) {
+    o = o || {};
+    var COL = ['#D9503F', '#EE8B3A', '#F2C14E', '#6DAE57', '#4A8FD0'], partes = [], k;
+    function banda(i) {
+      var R = 86 - 11 * i, r = R - 13, p = [];
+      for (var s = 0; s <= 36; s++) { var a = Math.PI + s * Math.PI / 36; p.push([R * Math.cos(a), R * Math.sin(a)]); }
+      for (var t = 36; t >= 0; t--) { var b = Math.PI + t * Math.PI / 36; p.push([r * Math.cos(b), r * Math.sin(b)]); }
+      return PP.pieza({ forma: p, recto: true, color: COL[i], altura: 1, grosor: 2, semilla: 451 + i, clave: clave('arcoiris-banda' + i, o) });
+    }
+    for (k = COL.length - 1; k >= 0; k--) partes.push([banda(k), 0, 0]);
+    var nubita = PP.pieza({ forma: union([[-14, 2, 10], [0, -6, 13], [14, 2, 10]]), recto: true, color: '#FBF7EE', altura: 3, semilla: 459, clave: clave('arcoiris-nube', o) });
+    partes.push([nubita, -58, -2], [nubita, 58, -2]);
+    return grupo(partes);
+  };
+
+  /* --- Agua --- */
+  function charquito(rx, ry, fase) {
+    var p = [];
+    for (var k = 0; k < 56; k++) { var a = k * 2 * Math.PI / 56, r = 1 + 0.07 * Math.cos(3 * a + fase) + 0.05 * Math.cos(5 * a + 2 * fase); p.push([rx * r * Math.cos(a), ry * r * Math.sin(a)]); }
+    return p;
+  }
+  function ondasAgua(g, cx, cy, rx) {
+    g.save(); g.lineWidth = 2.2; g.strokeStyle = 'rgba(255,255,255,.5)'; g.translate(cx, cy); g.scale(1, 0.5);
+    g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(0, 0, rx * 1.8, Math.PI * 0.1, Math.PI * 1.1); g.stroke();
+    g.restore();
+  }
+  /* Estanque: orilla de arena, agua con ondas, dos hojas de loto y una flor blanca. */
+  C.estanque = function (o) {
+    o = o || {};
+    var orilla = PP.pieza({
+      forma: charquito(74, 46, 0.5), recto: true, color: '#C9AE7C', altura: 1, grosor: 2, semilla: 461, clave: clave('estanque-orilla', o),
+      encima: function (g) { motas(g, azar(462), 40, -74, -46, 74, 46, 'rgba(90,60,30,.25)', 1.2); }
+    });
+    var agua = PP.pieza({
+      forma: charquito(62, 36, 0.5), recto: true, color: '#5DA9C9', altura: 1, grosor: 1, semilla: 463, clave: clave('estanque-agua', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.12)'; poli(g, [[-80, -50], [10, -50], [-80, 10]]); g.fill();
+        ondasAgua(g, -14, -6, 18); ondasAgua(g, 26, 16, 9);
+      }
+    });
+    function hojaLoto(r, ang, k) {
+      var p = [[0, 0]];
+      for (var s = 0; s <= 30; s++) { var a = 0.32 + s * (2 * Math.PI - 0.64) / 30; p.push([r * Math.cos(a), r * Math.sin(a)]); }
+      return PP.pieza({
+        forma: girar(p, ang), recto: true, color: '#5E9E55', altura: 1, grosor: 1, semilla: 465 + k, clave: clave('estanque-loto' + k, o),
+        encima: function (g) { g.save(); g.rotate(ang); [0.9, 2.2, 3.5, 4.8].forEach(function (a) { surco(g, [[0, 0], [Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.9]], 1); }); g.restore(); }
+      });
+    }
+    var flor = PP.pieza({
+      forma: petalos(8, 9, 0.4), recto: true, color: '#FBF7EE', altura: 2, grosor: 1, semilla: 469, clave: clave('estanque-flor', o),
+      encima: function (g) { g.fillStyle = '#F2C14E'; g.beginPath(); g.arc(0, 0, 2.8, 0, Math.PI * 2); g.fill(); }
+    });
+    return grupo([[orilla, 0, 0], [agua, 0, 0], [hojaLoto(13, 0.6, 1), 26, 5], [hojaLoto(9, 3.4, 2), -32, 12], [flor, 28, 3]]);
+  };
+  /* Charco: barro alrededor, agua clara con ondas y dos piedritas. */
+  C.charco = function (o) {
+    o = o || {};
+    var barro = PP.pieza({
+      forma: charquito(52, 28, 1.3), recto: true, color: '#9B7B55', altura: 1, grosor: 2, semilla: 471, clave: clave('charco-barro', o),
+      encima: function (g) { motas(g, azar(472), 24, -52, -28, 52, 28, 'rgba(60,35,20,.25)', 1.2); }
+    });
+    var agua = PP.pieza({
+      forma: charquito(42, 20, 1.3), recto: true, color: '#78B7D4', altura: 1, grosor: 1, semilla: 473, clave: clave('charco-agua', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.14)'; poli(g, [[-60, -34], [4, -34], [-60, 6]]); g.fill();
+        ondasAgua(g, 4, -1, 11);
+      }
+    });
+    var piedra = PP.pieza({
+      forma: F.poligono(9, 1, 0).map(function (q) { return [q[0] * 7, q[1] * 5]; }), color: '#9A9AA4', altura: 2, semilla: 475, clave: clave('charco-piedra', o),
+      encima: function (g) { g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 1.4; g.beginPath(); g.arc(0, 0, 3.5, Math.PI * 1.05, Math.PI * 1.6); g.stroke(); }
+    });
+    return grupo([[barro, 0, 0], [agua, 0, 0], [piedra, -46, 12], [piedra, 44, -12]]);
+  };
+
   /* Índice por categoría: la hoja del catálogo y quien busque piezas lo usan. */
   C.categorias = {
     mateNumeros: ['tarjeta', 'numero:42', 'numero:3.5', 'simbolo:mas', 'simbolo:menos', 'simbolo:por', 'simbolo:entre', 'simbolo:igual', 'simbolo:menor', 'simbolo:mayor', 'simbolo:%', 'digitos'],
@@ -1628,7 +2077,9 @@
     obra: ['pilaLadrillos', 'tablonesApilados', 'saco', 'balde', 'carretilla'],
     vehiculos: ['furgoneta', 'cupe', 'sedanLargo', 'mini', 'sedan', 'camioneta', 'compacto', 'deportivo'],
     aldea: ['casa', 'arbol', 'arbusto', 'nube', 'tabla', 'carrito', 'cerca', 'hojaPasto', 'hojaRio'],
-    estacion: ['panel', 'brazo', 'modulo', 'ventana', 'antena', 'nave', 'estrella', 'planeta']
+    estacion: ['panel', 'brazo', 'modulo', 'ventana', 'antena', 'nave', 'estrella', 'planeta'],
+    naturaleza: ['pino', 'palma', 'ceiba', 'flor:margarita', 'flor:amapola', 'flor:tulipan', 'hoja:simple', 'hoja:roble', 'hoja:arce', 'roca:grande', 'roca:musgo', 'roca:canto',
+      'montana', 'colina', 'sol', 'luna:creciente', 'luna:llena', 'nubeLluvia', 'arcoiris', 'estanque', 'charco']
   };
 
   /* ================= Nombres en inglés =================
@@ -1651,7 +2102,9 @@
     almenas: 'battlements', puente: 'bridge', farol: 'wall lantern', pilaLadrillos: 'brick pile', tablonesApilados: 'plank stack', saco: 'cement bag',
     balde: 'bucket', carretilla: 'wheelbarrow', furgoneta: 'van', cupe: 'coupe', sedanLargo: 'limousine', mini: 'city car', sedan: 'sedan',
     camioneta: 'SUV', compacto: 'hatchback', deportivo: 'sports car', panel: 'solar panel', brazo: 'truss arm', modulo: 'module', ventana: 'porthole',
-    antena: 'dish antenna', nave: 'spaceship', estrella: 'star', planeta: 'planet'
+    antena: 'dish antenna', nave: 'spaceship', estrella: 'star', planeta: 'planet',
+    pino: 'pine tree', palma: 'palm tree', ceiba: 'ceiba tree', flor: 'flower', hoja: 'leaf', roca: 'rock', montana: 'snowy mountain', colina: 'hill',
+    sol: 'sun', luna: 'moon', nubeLluvia: 'rain cloud', arcoiris: 'rainbow', estanque: 'pond', charco: 'puddle'
   };
   C.inglesValores = {
     /* materiales */
@@ -1669,7 +2122,10 @@
     cono: 'cone', esfera: 'sphere',
     /* signos, base 10, cuentas y fichas */
     mas: 'plus', menos: 'minus', por: 'times', entre: 'divided by', igual: 'equals', menor: 'less than', mayor: 'greater than',
-    unidad: 'one', decena: 'ten', centena: 'hundred', u: 'ones', d: 'tens', c: 'hundreds', roja: 'red', amarilla: 'yellow'
+    unidad: 'one', decena: 'ten', centena: 'hundred', u: 'ones', d: 'tens', c: 'hundreds', roja: 'red', amarilla: 'yellow',
+    /* naturaleza */
+    margarita: 'daisy', amapola: 'poppy', tulipan: 'tulip', simple: 'plain', roble: 'oak', arce: 'maple', grande: 'big', musgo: 'mossy', canto: 'pebbles',
+    creciente: 'crescent', llena: 'full'
   };
   /* Nombre en inglés de una entrada del catálogo: «muro:adobe» → «wall · adobe». */
   C.nombreIngles = function (entrada) {

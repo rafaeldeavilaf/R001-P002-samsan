@@ -13,7 +13,7 @@
   var P = window.PROTO_COMUN, PP = window.SAMSAN_PAPEL, C = PP && PP.catalogo;
   var W = 960, CEL = 160, COLS = 6, CAB = 46;
 
-  var TITULOS = { mateNumeros: 'Matemáticas · números y signos', mateInstrumentos: 'Matemáticas · instrumentos', mateConteo: 'Matemáticas · conteo y valor posicional', mateFiguras: 'Matemáticas · figuras 2D', mateSolidos: 'Matemáticas · sólidos 3D', mateDesarrollos: 'Matemáticas · desarrollos de los sólidos', mateDatos: 'Matemáticas · fracciones y gráficas', construccion: 'Construcción', materiales: 'Construcción · materiales de muro', techos: 'Construcción · techos (forma y material)', aberturas: 'Construcción · puertas y ventanas', detalles: 'Construcción · detalles de fachada', suelos: 'Construcción · suelos y caminos', obra: 'Construcción · obra', vehiculos: 'Vehículos', aldea: 'Aldea (Year 2)', estacion: 'Estación (Year 6)' };
+  var TITULOS = { mateNumeros: 'Matemáticas · números y signos', mateInstrumentos: 'Matemáticas · instrumentos', mateConteo: 'Matemáticas · conteo y valor posicional', mateFiguras: 'Matemáticas · figuras 2D', mateSolidos: 'Matemáticas · sólidos 3D', mateDesarrollos: 'Matemáticas · desarrollos de los sólidos', mateDatos: 'Matemáticas · fracciones y gráficas', construccion: 'Construcción', materiales: 'Construcción · materiales de muro', techos: 'Construcción · techos (forma y material)', aberturas: 'Construcción · puertas y ventanas', detalles: 'Construcción · detalles de fachada', suelos: 'Construcción · suelos y caminos', obra: 'Construcción · obra', vehiculos: 'Vehículos', aldea: 'Aldea (Year 2)', estacion: 'Estación (Year 6)', naturaleza: 'Naturaleza' };
   var CORTO = { dosAguas: '2 aguas', dosAguasLado: 'lado', unaAgua: '1 agua', plano: 'plano', conico: 'cónico', cupula: 'cúpula' };
   /* «muro:adobe» o «techo:conico:pizarra»: variantes que se arman solas. */
   function variante(nombre) {
@@ -22,7 +22,7 @@
     if (p[0] === 'suelo') return [function (ctx) { C.suelo({ material: p[1], ancho: 128, alto: 80 }).dibujar(ctx, 0, 0); }, 0.95, p[1]];
     if (p[0] === 'techo') return [function (ctx) { C.techo({ forma: p[1], material: p[2] }).dibujar(ctx, 0, 6); }, 1.25, (CORTO[p[1]] || p[1]) + ' · ' + p[2]];
     /* Resto: C.<pieza>({ valor }) con su escala. */
-    var ESC = { solido: 1.35, desarrollo: 0.95, numero: 1, simbolo: 1.2, dado: 1.5, moneda: 1.7, figura: 1.3, fraccion: 1.4, base10: p[1] === 'centena' ? 0.85 : p[1] === 'decena' ? 0.95 : 2.2 };
+    var ESC = { solido: 1.35, desarrollo: 0.95, numero: 1, simbolo: 1.2, dado: 1.5, moneda: 1.7, figura: 1.3, fraccion: 1.4, flor: 1.15, hoja: 1.25, roca: 1.35, luna: 1.5, base10: p[1] === 'centena' ? 0.85 : p[1] === 'decena' ? 0.95 : 2.2 };
     if (p.length > 1 && C[p[0]]) return [function (ctx) { C[p[0]]({ valor: p[1] }).dibujar(ctx, 0, 0); }, ESC[p[0]] || 1, p[0] + ' ' + p[1]];
     return null;
   }
@@ -103,7 +103,17 @@
     antena: [una(function () { return C.antena(); }), 1.1],
     nave: [una(function () { return C.nave(); }), 1.1],
     estrella: [una(function () { return C.estrella({ r: 14 }); }), 1.6],
-    planeta: [una(function () { return C.planeta({ r: 230 }); }), 0.24]
+    planeta: [una(function () { return C.planeta({ r: 230 }); }), 0.24],
+    pino: [una(function () { return C.pino(); }), 1.0],
+    palma: [una(function () { return C.palma(); }), 0.95],
+    ceiba: [function (ctx) { C.ceiba().dibujar(ctx, 0, -6); }, 0.86],
+    montana: [una(function () { return C.montana(); }), 0.8, 'montaña con nieve'],
+    colina: [una(function () { return C.colina(); }), 0.95],
+    sol: [una(function () { return C.sol(); }), 1.25],
+    nubeLluvia: [function (ctx) { C.nubeLluvia().dibujar(ctx, 0, -22); }, 0.95, 'nube de lluvia'],
+    arcoiris: [function (ctx) { C.arcoiris().dibujar(ctx, 0, 36); }, 0.82, 'arcoíris'],
+    estanque: [una(function () { return C.estanque(); }), 0.92],
+    charco: [una(function () { return C.charco(); }), 1.2]
   };
   /* Piezas anchas: [nombre, alto, función(ctx, y)]. */
   var ANCHAS = {
