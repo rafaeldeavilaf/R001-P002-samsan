@@ -117,7 +117,7 @@
     '.pp-zona.is-no{animation:pp-no .35s ease-in-out}',
     '.pp-zona.is-bien{background:#D8F0C8}',
     '.pp-zona:focus-visible{outline:4px solid #2F9BB8;outline-offset:2px;z-index:5}',
-    '.pp-puesto{position:absolute;z-index:6;transform:translate(-50%,-50%);font-size:2.2rem;line-height:1;pointer-events:none;animation:pp-aparece .25s ease-out}',
+    '.pp-puesto{position:absolute;z-index:6;transform:translate(-50%,-50%);font-size:2.2rem;line-height:1;pointer-events:none;filter:drop-shadow(0 0 1px #1E1426) drop-shadow(0 0 1px #1E1426);animation:pp-aparece .25s ease-out}',
     '@keyframes pp-pulso{0%,100%{box-shadow:0 0 0 0 rgba(242,181,58,.9)}50%{box-shadow:0 0 0 9px rgba(242,181,58,0)}}',
     '@keyframes pp-tambalea{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}',
     '@keyframes pp-brinca{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}',
@@ -155,10 +155,25 @@
       zs.forEach(function (z) { x0 = Math.min(x0, z.x); y0 = Math.min(y0, z.y); x1 = Math.max(x1, z.x + z.w); y1 = Math.max(y1, z.y + z.h); });
       return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
     }
-    function poner(emoji, parte) {
-      var c = centro(parte), d = document.createElement('i');
-      d.className = 'pp-puesto'; d.textContent = emoji; d.style.left = c.x + 'px'; d.style.top = c.y + 'px'; d.setAttribute('data-puesto', parte);
-      mun.appendChild(d);
+    /* Donde se posa el objeto: el sombrero arriba de la cabeza, los audífonos a la altura de las orejas, el lápiz en una sola mano,
+       un zapato en cada pie; el resto, en el centro de la parte. */
+    function anclas(parte) {
+      var zs = ZONAS.filter(function (q) { return q.p === parte; });
+      function c(z) { return { x: z.x + z.w / 2, y: z.y + z.h / 2 }; }
+      if (parte === 'head') return [{ x: 100, y: 8 }];
+      if (parte === 'ears') return [{ x: 100, y: 44 }];
+      if (parte === 'hand' || parte === 'arm') return [c(zs[0])];
+      if (parte === 'feet') return zs.map(c);
+      return [centro(parte)];
+    }
+    var TAM = { hat: '3.2rem', glasses: '3.2rem', headphones: '5.2rem', apple: '1.7rem', flower: '1.8rem', pencil: '2.6rem', trousers: '4rem', shoes: '2.2rem' };
+    function poner(id, parte) {
+      anclas(parte).forEach(function (c) {
+        var d = document.createElement('i');
+        d.className = 'pp-puesto'; d.textContent = OBJ[id].e; d.style.left = c.x + 'px'; d.style.top = c.y + 'px'; d.style.fontSize = TAM[id] || '2.2rem';
+        d.setAttribute('data-puesto', parte);
+        mun.appendChild(d);
+      });
     }
     function marcar(clase, parte, ms) {
       var zs = zonasDe(parte);
@@ -193,7 +208,7 @@
       var o = OBJ[id];
       if (id === item.objeto && parte === item.parte) {
         hecho = true;
-        poner(o.e, parte); marcar('is-bien', parte, 1200); sacudir('is-bien');
+        poner(id, parte); marcar('is-bien', parte, 1200); sacudir('is-bien');
         var b = $('.pp-obj[data-obj="' + id + '"]', host); if (b) b.style.visibility = 'hidden';
         Array.prototype.forEach.call(host.querySelectorAll('.pp-obj'), function (x) { x.disabled = true; });
         ctx.listo(item.bien);
