@@ -5,7 +5,7 @@
    Todas devuelven un objeto con .dibujar(ctx, x, y, angulo).
      var C = window.SAMSAN_PAPEL.catalogo;
      C.tarjeta({ texto: '47' }).dibujar(ctx, 120, 80);
-   Grupos: A instrumentos de Maths, B aldea (Y2), D construcción, E vehículos, C estación (Y6), F naturaleza.
+   Grupos: A instrumentos de Maths, B aldea (Y2), D construcción, E vehículos, C estación (Y6), F naturaleza, G ciencias.
    C.categorias lista los nombres por categoría.
    Sin personajes ni caras. Los números son de ejemplo.
    ============================================================ */
@@ -1930,10 +1930,43 @@
     return grupo([[rayos, 0, 0], [disco, 0, 0]]);
   };
 
-  /* Luna: 'llena' (con cráteres sin orden) o 'creciente'. */
+  /* Luna: 'llena' (con cráteres sin orden), 'creciente' (iluminada a la derecha, como se ve desde Colombia al crecer),
+     'nueva' (disco oscuro), 'cuartoCreciente' (mitad derecha iluminada) o 'cuartoMenguante' (mitad izquierda). */
   C.luna = function (o) {
     o = o || {};
     var v = o.valor || 'llena', col = '#F1EBCB';
+    var CRATERES = [[-12, -10, 8], [8, -15, 4], [14, 6, 7], [-6, 13, 5], [-17, 8, 3]];
+    function cratereLuna(g) {
+      CRATERES.forEach(function (c) {
+        g.fillStyle = 'rgba(120,100,60,.22)'; g.beginPath(); g.arc(c[0], c[1], c[2], 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 1.2; g.beginPath(); g.arc(c[0], c[1], c[2], Math.PI * 0.9, Math.PI * 1.6); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(c[0], c[1], c[2], -0.1, Math.PI * 0.55); g.stroke();
+      });
+    }
+    if (v === 'nueva') {
+      return suelta('luna', o, {
+        forma: F.circulo(30), color: '#4D5472', altura: 2, semilla: 439,
+        encima: function (g) {
+          CRATERES.forEach(function (c) {
+            g.fillStyle = 'rgba(20,20,40,.28)'; g.beginPath(); g.arc(c[0], c[1], c[2], 0, Math.PI * 2); g.fill();
+            g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1.2; g.beginPath(); g.arc(c[0], c[1], c[2], -0.1, Math.PI * 0.55); g.stroke();
+          });
+        }
+      });
+    }
+    if (v === 'cuartoCreciente' || v === 'cuartoMenguante') {
+      var der = v === 'cuartoCreciente', mitad = [];
+      for (var q = 0; q <= 24; q++) { var an = -Math.PI / 2 + q * Math.PI / 24; mitad.push([(der ? 1 : -1) * 30 * Math.cos(an), 30 * Math.sin(an)]); }
+      var oscuro = PP.pieza({
+        forma: F.circulo(30), color: '#4D5472', altura: 2, semilla: 439, clave: clave('luna-oscura', o),
+        encima: function (g) { CRATERES.forEach(function (c) { g.fillStyle = 'rgba(20,20,40,.28)'; g.beginPath(); g.arc(c[0], c[1], c[2], 0, Math.PI * 2); g.fill(); }); }
+      });
+      var clara = PP.pieza({
+        forma: mitad, recto: true, color: col, altura: 3, semilla: 441, clave: clave('luna-' + v, o),
+        encima: function (g) { g.save(); if (!der) g.scale(-1, 1); cratereLuna(g); g.restore(); }
+      });
+      return grupo([[oscuro, 0, 0], [clara, 0, 0]]);
+    }
     if (v === 'creciente') {
       var R = 34, r = 28, dx = 15, xi = (R * R - r * r + dx * dx) / (2 * dx), yi = Math.sqrt(R * R - xi * xi), pts = [], k;
       var a0 = Math.atan2(-yi, xi), a1 = Math.atan2(yi, xi) - 2 * Math.PI;
@@ -1941,10 +1974,10 @@
       var b1 = Math.atan2(yi, xi - dx), b0 = Math.atan2(-yi, xi - dx) + 2 * Math.PI;
       for (k = 0; k <= 40; k++) { var b = b1 + (b0 - b1) * k / 40; pts.push([dx + r * Math.cos(b), r * Math.sin(b)]); }
       return suelta('luna', o, {
-        forma: pts.map(function (q) { return [q[0] - 8, q[1]]; }), recto: true, color: col, altura: 3, semilla: 435,
+        forma: pts.map(function (q) { return [8 - q[0], q[1]]; }), recto: true, color: col, altura: 3, semilla: 435,
         encima: function (g) {
-          g.save(); g.translate(-8, 0);
-          [[-24, -6, 3.5], [-20, 10, 5], [-8, -20, 3]].forEach(function (c) {
+          g.save(); g.translate(8, 0);
+          [[24, -6, 3.5], [20, 10, 5], [8, -20, 3]].forEach(function (c) {
             g.fillStyle = 'rgba(120,100,60,.2)'; g.beginPath(); g.arc(c[0], c[1], c[2], 0, Math.PI * 2); g.fill();
             g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.2; g.beginPath(); g.arc(c[0], c[1], c[2], 0.1, Math.PI * 0.6); g.stroke();
           });
@@ -2057,6 +2090,956 @@
     return grupo([[barro, 0, 0], [agua, 0, 0], [piedra, -46, 12], [piedra, 44, -12]]);
   };
 
+  /* ================= G. Ciencias =================
+     Espacio, cuerpo, vida, salud, hábitat y laboratorio. Misma receta de papel y sin caras ni personajes.
+     Las formas son gordas y de borde redondo: nada largo con bulto o punta en un extremo. */
+
+  /* --- Ayudantes de forma --- */
+  /* Rectángulo de esquinas redondas. */
+  function rr(w, h, r) {
+    var p = [], c = [[w / 2 - r, -h / 2 + r, -90], [w / 2 - r, h / 2 - r, 0], [-w / 2 + r, h / 2 - r, 90], [-w / 2 + r, -h / 2 + r, 180]];
+    c.forEach(function (q) { for (var k = 0; k <= 6; k++) { var a = (q[2] + k * 15) * Math.PI / 180; p.push([q[0] + r * Math.cos(a), q[1] + r * Math.sin(a)]); } });
+    return p;
+  }
+  /* Elipse de n puntos, con centro (cx, cy), girada rot. */
+  function elipse(rx, ry, cx, cy, n, rot) {
+    var p = [], c = Math.cos(rot || 0), s = Math.sin(rot || 0); n = n || 40;
+    for (var k = 0; k < n; k++) {
+      var a = k * 2 * Math.PI / n, x = rx * Math.cos(a), y = ry * Math.sin(a);
+      p.push([(cx || 0) + x * c - y * s, (cy || 0) + x * s + y * c]);
+    }
+    return p;
+  }
+  /* Mancha elíptica pintada dentro de una pieza. */
+  function mancha(g, cx, cy, rx, ry, rot, color) { g.fillStyle = color; poli(g, elipse(rx, ry, cx, cy, 24, rot)); g.fill(); }
+  /* Tira gruesa a lo largo de una línea de puntos, con puntas redondas; ancho puede ser número o función(t). */
+  function cinta(pts, ancho) {
+    var n = pts.length, L = [], R = [], th0 = 0, th1 = 0, w0 = 0, w1 = 0, i, k;
+    for (i = 0; i < n; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], th = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      var w = (typeof ancho === 'function' ? ancho(i / (n - 1)) : ancho) / 2;
+      L.push([pts[i][0] + Math.cos(th + Math.PI / 2) * w, pts[i][1] + Math.sin(th + Math.PI / 2) * w]);
+      R.push([pts[i][0] + Math.cos(th - Math.PI / 2) * w, pts[i][1] + Math.sin(th - Math.PI / 2) * w]);
+      if (i === 0) { th0 = th; w0 = w; }
+      if (i === n - 1) { th1 = th; w1 = w; }
+    }
+    var fin = [], ini = [];
+    for (k = 1; k < 6; k++) {
+      var e = th1 + Math.PI / 2 - k * Math.PI / 6, s = th0 - Math.PI / 2 - k * Math.PI / 6;
+      fin.push([pts[n - 1][0] + Math.cos(e) * w1, pts[n - 1][1] + Math.sin(e) * w1]);
+      ini.push([pts[0][0] + Math.cos(s) * w0, pts[0][1] + Math.sin(s) * w0]);
+    }
+    return L.concat(fin, R.reverse(), ini);
+  }
+  /* Puntos de una curva paramétrica f(t) → [x, y], t de 0 a 1. */
+  function curva(f, n) { var p = []; n = n || 24; for (var k = 0; k <= n; k++) p.push(f(k / n)); return p; }
+  /* Luz y sombra de una bola de papel: claro arriba a la izquierda, oscuro abajo a la derecha. */
+  function brilloEsfera(g, R) {
+    if (!g.createRadialGradient) return;
+    var gr = g.createRadialGradient(-R * 0.4, -R * 0.4, R * 0.1, 0, 0, R * 1.15);
+    if (!gr || !gr.addColorStop) return;
+    gr.addColorStop(0, 'rgba(255,255,255,.3)'); gr.addColorStop(0.55, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(20,10,30,.3)');
+    g.fillStyle = gr; g.fillRect(-R - 2, -R - 2, 2 * R + 4, 2 * R + 4);
+  }
+  /* Cráter pequeño: hueco con luz del lado de abajo a la derecha. */
+  function crater(g, x, y, r, tono) {
+    g.fillStyle = tono || 'rgba(60,50,40,.24)'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.arc(x, y, r, Math.PI * 0.9, Math.PI * 1.6); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(x, y, r, -0.1, Math.PI * 0.55); g.stroke();
+  }
+
+  /* --- G1. Espacio --- */
+  C.ordenPlanetas = ['mercurio', 'venus', 'tierra', 'marte', 'jupiter', 'saturno', 'urano', 'neptuno'];
+  /* Los ocho planetas, en su orden desde el Sol. Tamaños en proporción aproximada pero comprimida (si no, Mercurio no se vería).
+     valor: mercurio, venus, tierra, marte, jupiter, saturno (con anillos), urano o neptuno. */
+  C.planetaSolar = function (o) {
+    o = o || {};
+    var v = o.valor || 'tierra', R = { mercurio: 10, venus: 15.5, tierra: 16, marte: 12, jupiter: 38, saturno: 32, urano: 20, neptuno: 19.5 }[v] || 16;
+    var COL = { mercurio: '#A19D99', venus: '#E9CD8E', tierra: '#3E7FC8', marte: '#C75B3A', jupiter: '#E3C8A0', saturno: '#E5CB92', urano: '#9FD8DE', neptuno: '#2E56B5' };
+    var SEM = { mercurio: 601, venus: 603, tierra: 605, marte: 607, jupiter: 609, saturno: 611, urano: 613, neptuno: 615 };
+    function bandas(g, colores, lim) {
+      var h = 2 * R / colores.length;
+      colores.forEach(function (c, i) {
+        g.fillStyle = c; g.beginPath(); g.moveTo(-R - 2, -R + i * h);
+        for (var x = -R; x <= R + 2; x += 4) g.lineTo(x, -R + i * h + Math.sin(x * 0.28 + i * 1.7) * (lim || 1.2));
+        g.lineTo(R + 2, -R + (i + 1) * h + 2); g.lineTo(-R - 2, -R + (i + 1) * h + 2); g.closePath(); g.fill();
+      });
+    }
+    var cuerpo = PP.pieza({
+      forma: F.circulo(R), color: COL[v] || COL.tierra, altura: v === 'jupiter' ? 4 : 3, grosor: 3, semilla: SEM[v] || 605, clave: clave('planeta-' + v, o),
+      encima: function (g) {
+        if (v === 'mercurio') {
+          [[-4, -3, 3.2], [4, 4, 2.4], [-3, 6, 1.9], [5, -5, 1.6], [0, 0, 1.4]].forEach(function (c) { crater(g, c[0], c[1], c[2]); });
+        } else if (v === 'venus') {
+          g.lineCap = 'round';
+          [['#F0DEAE', -8, 3.4], ['#DDBA7C', -2, 3], ['#F0DEAE', 4, 3.4], ['#DDBA7C', 9, 2.4]].forEach(function (b) {
+            g.strokeStyle = b[0]; g.lineWidth = b[2]; g.beginPath(); g.moveTo(-R, b[1] + 3); g.quadraticCurveTo(0, b[1] - 5, R, b[1] + 2); g.stroke();
+          });
+        } else if (v === 'tierra') {
+          [[-6, -5, 7, 4.5, 0.6], [7, 6, 5.5, 7, -0.4], [-9, 9, 3, 2.2, 0.2], [10, -7, 3, 2, 0.4]].forEach(function (c) { mancha(g, c[0], c[1], c[2], c[3], c[4], '#5E9E50'); });
+          mancha(g, 0, -R + 1, 8, 3, 0, '#F4F8FB');
+          [[-11, -1, 5.5, 1.7, 0.35], [8, -10, 4, 1.4, -0.3], [3, 11, 6, 1.7, 0.1], [13, 3, 3.2, 1.3, 0.6], [-12, 10, 3.5, 1.3, -0.5]].forEach(function (c) { mancha(g, c[0], c[1], c[2], c[3], c[4], 'rgba(255,255,255,.85)'); });
+        } else if (v === 'marte') {
+          [[-4, 2, 6, 4, 0.5], [6, -3, 4, 3, -0.3], [3, 7, 4.5, 2.6, 0.1]].forEach(function (c) { mancha(g, c[0], c[1], c[2], c[3], c[4], '#9E4128'); });
+          mancha(g, 0, -R + 1, 5, 2.6, 0, '#F4F0EA');
+          crater(g, -6, -4, 2); crater(g, 8, 6, 1.6);
+        } else if (v === 'jupiter') {
+          bandas(g, ['#E3C8A0', '#C98F62', '#EBD7B8', '#B97C54', '#E0BE94', '#C58A5E', '#E8D2AE'], 1.6);
+          mancha(g, R * 0.3, R * 0.3, 9, 5.4, 0, '#C4503A');
+          g.strokeStyle = 'rgba(255,230,200,.55)'; g.lineWidth = 1.4; g.beginPath(); g.arc(R * 0.3, R * 0.3, 7, 0, Math.PI * 2); g.stroke();
+        } else if (v === 'saturno') {
+          bandas(g, ['#EFDDB0', '#D6B677', '#E9D2A0', '#D2B070', '#EBD8AA'], 1);
+        } else if (v === 'urano') {
+          /* Urano casi no muestra detalles: azul-verdoso liso con una franja apenas más clara (sus anillos son tenues y no se dibujan). */
+          g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(-R, -R * 0.45, 2 * R, R * 0.45);
+        } else {
+          mancha(g, -6, 3, 7, 3.6, 0.15, '#1E3A8C');
+          [[8, -9, 8, 1.3, -0.2], [10, -3, 7, 1.1, -0.15], [4, 12, 8, 1.2, 0.1]].forEach(function (c) { mancha(g, c[0], c[1], c[2], c[3], c[4], 'rgba(255,255,255,.6)'); });
+        }
+        brilloEsfera(g, R);
+      }
+    });
+    if (v !== 'saturno') return grupo([[cuerpo, 0, 0]]);
+    /* Anillos de Saturno: dos bandas de papel (con la rendija entre ellas), la mitad de atrás va debajo del planeta y la de adelante encima. */
+    var tilt = -0.24, ry = 0.3;
+    function mitad(rIn, rOut, atras, color, k) {
+      var p = [], s, a0 = atras ? Math.PI : 0;
+      for (s = 0; s <= 24; s++) { var a = a0 + s * Math.PI / 24; p.push([rOut * Math.cos(a), rOut * ry * Math.sin(a)]); }
+      for (s = 24; s >= 0; s--) { var b = a0 + s * Math.PI / 24; p.push([rIn * Math.cos(b), rIn * ry * Math.sin(b)]); }
+      return PP.pieza({ forma: girar(p, tilt), recto: true, color: color, altura: 1, grosor: 2, semilla: 620 + k, clave: clave('saturno-anillo' + k, o) });
+    }
+    var B1 = '#E9D5A5', A1 = '#CDB58A';
+    /* Radios medidos en radios de Saturno: anillo B de 1,53 a 1,95; división de Cassini hasta 2,03; anillo A de 2,03 a 2,27. */
+    var b0 = R * 1.55, b1 = R * 1.93, a0 = R * 2.05, a1 = R * 2.27;
+    return grupo([[mitad(a0, a1, true, A1, 1), 0, 0], [mitad(b0, b1, true, B1, 2), 0, 0], [cuerpo, 0, 0], [mitad(b0, b1, false, B1, 3), 0, 0], [mitad(a0, a1, false, A1, 4), 0, 0]]);
+  };
+
+  /* Estrellas: tres estrellas gordas de cartulina doblada (pliegues hacia los valles). */
+  function estrellaGorda(r) {
+    var p = [];
+    for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.58 : r; p.push([q * Math.cos(a), q * Math.sin(a)]); }
+    return p;
+  }
+  C.estrellas = function (o) {
+    o = o || {};
+    function una(r, color, k) {
+      return PP.pieza({
+        forma: estrellaGorda(r), color: color, altura: 2, grosor: 2, semilla: 630 + k, clave: clave('estrellas-' + k, o),
+        encima: function (g) {
+          for (var i = 0; i < 5; i++) {
+            var a = -Math.PI / 2 + Math.PI / 5 + i * 2 * Math.PI / 5;
+            surco(g, [[0, 0], [r * 0.58 * Math.cos(a), r * 0.58 * Math.sin(a)]], 1.1);
+          }
+          g.fillStyle = 'rgba(255,255,255,.2)'; poli(g, [[0, 0], [0, -r], [-r * 0.34, -r * 0.46]]); g.fill();
+        }
+      });
+    }
+    return grupo([[una(26, '#F2C14E', 1), -12, -6], [una(16, '#F8DE7E', 2), 26, 14], [una(11, '#F2A93B', 3), -30, 26], [una(9, '#F8DE7E', 4), 24, -26]]);
+  };
+
+  /* Cohete sencillo: cuerpo redondeado, punta roja, ventana, dos aletas gordas y llama corta. Sin marcas. */
+  C.cohete = function (o) {
+    o = o || {};
+    var cuerpoPts = [], i;
+    for (i = 0; i <= 20; i++) { var a = Math.PI + i * Math.PI / 20; cuerpoPts.push([22 * Math.cos(a), -6 + 24 * Math.sin(a)]); }
+    cuerpoPts.push([22, 32], [-22, 32]);
+    var cut = Math.asin(4 / 24), punta = [];
+    for (i = 0; i <= 14; i++) { var b = Math.PI + cut + i * (Math.PI - 2 * cut) / 14; punta.push([22 * Math.cos(b), -6 + 24 * Math.sin(b)]); }
+    var cuerpo = PP.pieza({
+      forma: cuerpoPts, recto: true, color: '#F3EFE6', altura: 3, grosor: 3, semilla: 640, clave: clave('cohete-cuerpo', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(8, -40, 20, 90);
+        surco(g, [[-12, 4], [-12, 28]], 1.2);
+        g.fillStyle = '#C9CFD8'; g.fillRect(-24, 22, 48, 4);
+      }
+    });
+    var nariz = PP.pieza({
+      forma: punta, recto: true, color: '#D9503F', altura: 3, grosor: 2, semilla: 641, clave: clave('cohete-nariz', o),
+      encima: function (g) { g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(-20, -40, 10, 40); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(8, -40, 14, 40); }
+    });
+    var aletaI = PP.pieza({ forma: [[-20, 6], [-35, 22], [-35, 40], [-20, 32]], color: '#C2453A', altura: 2, grosor: 3, semilla: 642, clave: clave('cohete-aletaI', o) });
+    var aletaD = PP.pieza({ forma: [[20, 6], [35, 22], [35, 40], [20, 32]], color: '#B03C32', altura: 2, grosor: 3, semilla: 643, clave: clave('cohete-aletaD', o) });
+    var tobera = PP.pieza({ forma: [[-10, 0], [10, 0], [14, 9], [-14, 9]], color: '#7C7F9A', altura: 2, grosor: 2, semilla: 644, clave: clave('cohete-tobera', o) });
+    var llamaGrande = PP.pieza({ forma: union([[0, -2, 9], [0, 7, 8], [0, 13, 4.5]], 40), recto: true, color: '#F08A3C', altura: 1, grosor: 1, semilla: 645, clave: clave('cohete-llama', o) });
+    var llamaChica = PP.pieza({ forma: union([[0, 0, 5], [0, 6, 4], [0, 9, 2.5]], 32), recto: true, color: '#F8DE7E', altura: 1, grosor: 1, semilla: 646, clave: clave('cohete-llama2', o) });
+    var ventana = PP.pieza({
+      forma: F.circulo(9), color: '#4FA3D1', altura: 2, grosor: 2, semilla: 647, clave: clave('cohete-ventana', o),
+      encima: function (g) { g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(-3, -3, 3, 0, Math.PI * 2); g.fill(); }
+    });
+    var aro = PP.pieza({ forma: F.circulo(12), color: '#9DA6B4', altura: 2, grosor: 2, semilla: 648, clave: clave('cohete-aro', o) });
+    return grupo([[llamaGrande, 0, 38], [llamaChica, 0, 38], [aletaI, 0, 0], [aletaD, 0, 0], [tobera, 0, 30], [cuerpo, 0, 0], [nariz, 0, 0], [aro, 0, 8], [ventana, 0, 8]]);
+  };
+
+  /* --- G2. Cuerpo: órganos simplificados y amables, sin sangre. Vistos de frente, de colores de cartulina. --- */
+  /* Línea ondulada de a a b (para surcos del cerebro y pliegues). */
+  function onda(a, b, amp, ciclos) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    return curva(function (t) {
+      var s = Math.sin(t * Math.PI * 2 * (ciclos || 2)) * amp;
+      return [a[0] + dx * t - dy / L * s, a[1] + dy * t + dx / L * s];
+    }, 16);
+  }
+
+  /* Corazón: forma redondeada con dos tubitos cortos arriba (uno azul y uno rojo, como en los dibujos de los libros). */
+  C.corazon = function (o) {
+    o = o || {};
+    var forma = curva(function (t) {
+      var a = t * 2 * Math.PI;
+      return [1.7 * 16 * Math.pow(Math.sin(a), 3), -1.7 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) + 4];
+    }, 72);
+    var corazon = PP.pieza({
+      forma: forma, recto: true, color: '#E0525F', altura: 3, grosor: 3, semilla: 650, clave: clave('corazon', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(0,0,0,.1)'; poli(g, [[4, -30], [40, -30], [40, 40], [2, 38], [6, 10]]); g.fill();
+        mancha(g, -13, -9, 7, 4, -0.7, 'rgba(255,255,255,.3)');
+        surco(g, [[2, -6], [5, 8], [6, 22]], 1.5);
+        surco(g, [[-16, 2], [-10, 12], [-6, 20]], 1.2);
+      }
+    });
+    var venas = PP.pieza({ forma: cinta([[-9, -14], [-11, -26], [-13, -33]], 10), recto: true, color: '#5B8FD0', altura: 2, grosor: 2, semilla: 651, clave: clave('corazon-vena', o) });
+    var arteria = PP.pieza({ forma: cinta([[7, -14], [8, -28], [17, -34], [25, -28]], 11), recto: true, color: '#C2453A', altura: 2, grosor: 2, semilla: 652, clave: clave('corazon-arteria', o) });
+    return grupo([[venas, 0, 0], [arteria, 0, 0], [corazon, 0, 0]]);
+  };
+
+  /* Pulmones: dos lóbulos rosados gordos con ramitas, y la tráquea corta entre ellos. */
+  C.pulmones = function (o) {
+    o = o || {};
+    function lobulo(lado, k) {
+      var forma = curva(function (t) {
+        var a = t * 2 * Math.PI, e = 0.78 + 0.22 * (Math.sin(a) + 1) / 2;
+        /* El pulmón del lado izquierdo del cuerpo (a la derecha de quien mira) es más chico y tiene una escotadura para el corazón. */
+        var f = lado > 0 ? 0.88 : 1, x = lado * (22 + 15 * f * Math.cos(a) * e), y = 31 * (lado > 0 ? 0.94 : 1) * Math.sin(a);
+        if (lado > 0 && Math.cos(a) < 0 && Math.sin(a) > 0) x += 14 * Math.sin(a) * -Math.cos(a);
+        return [x, y];
+      }, 48);
+      return PP.pieza({
+        forma: forma, recto: true, color: lado < 0 ? '#EE9AAB' : '#F0A2B2', altura: 3, grosor: 3, semilla: 653 + k, clave: clave('pulmon' + k, o),
+        encima: function (g) {
+          g.fillStyle = 'rgba(255,255,255,.16)'; poli(g, [[lado * 4, -34], [lado * 26, -34], [lado * 12, 10], [lado * 4, 34]]); g.fill();
+          g.fillStyle = 'rgba(0,0,0,.09)'; poli(g, [[lado * 40, -10], [lado * 40, 34], [lado * 10, 34], [lado * 20, 6]]); g.fill();
+          surco(g, [[lado * 9, -18], [lado * 18, -6], [lado * 28, 6]], 1.4);
+          surco(g, [[lado * 18, -6], [lado * 20, 8], [lado * 17, 20]], 1.2);
+          surco(g, [[lado * 28, 6], [lado * 31, 16]], 1.1);
+          surco(g, [[lado * 13, -10], [lado * 22, -20]], 1.1);
+          if (lado < 0) surco(g, [[-36, 12], [-24, 8], [-10, 14]], 1.2); /* el pulmón derecho tiene tres lóbulos, el izquierdo dos */
+        }
+      });
+    }
+    var traquea = PP.pieza({
+      forma: cinta([[0, -40], [0, -14]], 10), recto: true, color: '#C9D3E0', altura: 2, grosor: 2, semilla: 657, clave: clave('pulmones-traquea', o),
+      encima: function (g) { for (var y = -36; y < -12; y += 5) surco(g, [[-5, y], [5, y]], 1); }
+    });
+    var bronquios = PP.pieza({ forma: [cinta([[0, -14], [-10, -6], [-16, 0]], 7), cinta([[0, -14], [10, -6], [16, 0]], 7)], recto: true, color: '#B7C3D4', altura: 2, grosor: 2, semilla: 658, clave: clave('pulmones-bronquios', o) });
+    return grupo([[lobulo(-1, 1), 0, 4], [lobulo(1, 2), 0, 4], [bronquios, 0, 4], [traquea, 0, 4]]);
+  };
+
+  /* Cerebro: visto de lado, con surcos ondulados, cerebelo y un tallo corto. */
+  C.cerebro = function (o) {
+    o = o || {};
+    var tallo = PP.pieza({ forma: cinta([[6, 14], [10, 34]], 11), recto: true, color: '#D48CA8', altura: 2, grosor: 2, semilla: 660, clave: clave('cerebro-tallo', o) });
+    var cerebelo = PP.pieza({
+      forma: elipse(15, 10, 0, 0, 32), recto: true, color: '#D48CA8', altura: 2, grosor: 2, semilla: 661, clave: clave('cerebro-cerebelo', o),
+      encima: function (g) { for (var k = -6; k <= 6; k += 4) surco(g, [[-14, k], [14, k + 1]], 1.1); }
+    });
+    var cerebro = PP.pieza({
+      forma: union([[-24, 4, 17], [-10, -12, 19], [10, -12, 19], [26, -1, 16], [4, 6, 21], [-14, 14, 14], [18, 12, 14]], 80), recto: true, color: '#E9A6BE', altura: 3, grosor: 3, semilla: 662, clave: clave('cerebro', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.18)'; poli(g, [[-50, -40], [20, -40], [-4, -12], [-50, 6]]); g.fill();
+        g.fillStyle = 'rgba(0,0,0,.08)'; poli(g, [[30, -6], [50, -6], [50, 40], [-6, 40]]); g.fill();
+        surco(g, onda([-20, -14], [8, -24], 2.6, 1.5), 1.6);
+        surco(g, onda([-32, 0], [-6, -6], 2.4, 1.5), 1.6);
+        surco(g, onda([6, -10], [32, -4], 2.6, 1.5), 1.6);
+        surco(g, onda([-22, 14], [2, 10], 2.4, 1.5), 1.6);
+        surco(g, onda([6, 6], [30, 10], 2.4, 1.5), 1.6);
+        surco(g, [[-8, 0], [4, 2], [16, 0], [26, -4]], 2);
+      }
+    });
+    return grupo([[tallo, 2, 4], [cerebelo, 26, 28], [cerebro, 0, -4]]);
+  };
+
+  /* Estómago: bolsa curva y gordita con pliegues, y dos tubos cortos (esófago arriba y salida abajo). */
+  C.estomago = function (o) {
+    o = o || {};
+    /* Visto de frente, el estómago queda del lado izquierdo del cuerpo (a la derecha de quien mira): el esófago entra por el lado del centro
+       y la salida (píloro) vuelve hacia el centro, abajo. */
+    var esofago = PP.pieza({ forma: cinta([[10, -34], [8, -16]], 11), recto: true, color: '#E58A66', altura: 2, grosor: 2, semilla: 665, clave: clave('estomago-esofago', o) });
+    var salida = PP.pieza({ forma: cinta([[-16, 20], [-32, 24]], 10), recto: true, color: '#E58A66', altura: 2, grosor: 2, semilla: 666, clave: clave('estomago-salida', o) });
+    var bolsa = PP.pieza({
+      forma: union([[12, -8, 17], [14, 8, 16], [3, 18, 17], [-10, 18, 13], [-19, 13, 10], [1, -1, 18]], 72), recto: true, color: '#F2A07B', altura: 3, grosor: 3, semilla: 667, clave: clave('estomago', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.18)'; poli(g, [[-40, -40], [4, -40], [-8, 0], [-40, 20]]); g.fill();
+        g.fillStyle = 'rgba(0,0,0,.09)'; poli(g, [[30, 0], [40, 40], [-10, 40], [10, 4]]); g.fill();
+        surco(g, onda([-22, -4], [8, 6], 2, 1.5), 1.5);
+        surco(g, onda([-20, 8], [10, 16], 2, 1.5), 1.5);
+        surco(g, onda([-14, -14], [6, -8], 1.8, 1.2), 1.4);
+      }
+    });
+    return grupo([[esofago, 0, 0], [salida, 0, 0], [bolsa, 0, 0]]);
+  };
+
+  /* Intestino: el grueso en arco (subir, cruzar, bajar) y el delgado en vueltas por dentro. */
+  C.intestino = function (o) {
+    o = o || {};
+    var grueso = PP.pieza({
+      forma: cinta([[-34, 36], [-36, -22], [-28, -34], [28, -34], [36, -22], [34, 36]], 12), recto: true, color: '#D98B6C', altura: 2, grosor: 2, semilla: 670, clave: clave('intestino-grueso', o),
+      encima: function (g) { for (var x = -26; x <= 26; x += 9) surco(g, [[x, -41], [x, -27]], 1); for (var y = -14; y <= 30; y += 9) { surco(g, [[-42, y], [-28, y]], 1); surco(g, [[28, y], [42, y]], 1); } }
+    });
+    var ruta = [], f = 1, filas = 4, y0 = -21, sep = 11;
+    for (var i = 0; i < filas; i++) {
+      var y = y0 + i * sep;
+      if (f > 0) ruta.push([-19, y], [19, y]); else ruta.push([19, y], [-19, y]);
+      if (i < filas - 1) {
+        var cx = f > 0 ? 19 : -19;
+        for (var s = 1; s <= 5; s++) { var a = -Math.PI / 2 + s * Math.PI / 6; ruta.push([cx + f * Math.cos(a) * sep / 2, y + sep / 2 + Math.sin(a) * sep / 2]); }
+      }
+      f = -f;
+    }
+    var delgado = PP.pieza({
+      forma: cinta(ruta, 7.5), recto: true, color: '#EBA48E', altura: 3, grosor: 2, semilla: 671, clave: clave('intestino-delgado', o),
+      encima: function (g) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-30, -30, 60, 6); }
+    });
+    return grupo([[grueso, 0, 0], [delgado, 0, 0]]);
+  };
+
+  /* --- G3. Vida: etapas (siluetas de colores sin cara), semilla a planta y ciclo de la mariposa --- */
+  /* Silueta tipo pictograma: cabeza, cuerpo, brazos y piernas gordos y de punta redonda. Todo de un solo color con detalles. */
+  function silueta(nombre, o, P) {
+    var H = P.hr * 2 - 2 + P.bh + P.ll - 2, y0 = -H / 2, partes = [], k = 0;
+    function p(forma, color, alt, extra) {
+      var d = { forma: forma, recto: true, color: color, altura: alt || 2, grosor: 2, semilla: 680 + (k++), clave: clave(nombre + '-' + k, o) };
+      return PP.pieza(Object.assign(d, extra || {}));
+    }
+    var yCab = y0 + P.hr, yCuerpo = y0 + P.hr * 2 - 2 + P.bh / 2, yPie = yCuerpo + P.bh / 2 + P.ll / 2 - 2;
+    var cabeza = PP.oscurecer(P.col, 1.28);
+    partes.push([p(rr(P.lw, P.ll, 4), P.piernas, 2), -P.lw * 0.6 - 0.5, yPie], [p(rr(P.lw, P.ll, 4), P.piernas, 2), P.lw * 0.6 + 0.5, yPie]);
+    partes.push([p(rr(P.aw, P.al, 3.5), P.col, 2), -(P.bw / 2 + P.aw / 2 - 1), yCuerpo - P.bh / 2 + P.al / 2 - 1], [p(rr(P.aw, P.al, 3.5), P.col, 2), P.bw / 2 + P.aw / 2 - 1, yCuerpo - P.bh / 2 + P.al / 2 - 1]);
+    partes.push([p(rr(P.bw, P.bh, 8), P.col, 3, { encima: P.ropa || null }), 0, yCuerpo]);
+    partes.push([p(F.circulo(P.hr), cabeza, 3), 0, yCab]);
+    if (P.pelo) {
+      var gorro = curva(function (t) { var a = Math.PI + t * Math.PI; return [(P.hr + 0.6) * Math.cos(a), (P.hr + 0.6) * Math.sin(a)]; }, 20);
+      gorro.push([P.hr * 0.8, -P.hr * (P.flequillo || 0.2)], [0, -P.hr * (P.flequillo || 0.2) + 1.4], [-P.hr * 0.8, -P.hr * (P.flequillo || 0.2)]);
+      partes.push([p(gorro, P.pelo, 3), 0, yCab]);
+    }
+    if (P.mechon) partes.push([p(F.circulo(P.mechon), P.pelo, 3), 0, yCab - P.hr - P.mechon * 0.5]);
+    if (P.extra) P.extra(partes, p, { yCab: yCab, yCuerpo: yCuerpo, yPie: yPie });
+    return grupo(partes);
+  }
+  /* valor: 'bebe', 'nino', 'adulto' o 'adultoMayor'. */
+  C.etapa = function (o) {
+    o = o || {};
+    var v = o.valor || 'adulto';
+    if (v === 'bebe') {
+      return silueta('etapa-bebe', o, {
+        col: '#F2B83E', piernas: '#F2B83E', hr: 12, bw: 24, bh: 16, lw: 10, ll: 9, aw: 7, al: 11, mechon: 3.4, pelo: '#B5651D',
+        ropa: function (g) { g.fillStyle = 'rgba(255,255,255,.4)'; for (var y = -6; y < 8; y += 6) g.fillRect(-14, y, 28, 2.6); }
+      });
+    }
+    if (v === 'nino') {
+      return silueta('etapa-nino', o, {
+        col: '#E8863A', piernas: '#3F7CC2', hr: 10.5, bw: 22, bh: 21, lw: 9, ll: 17, aw: 7, al: 19, pelo: '#7A4A2A', flequillo: 0.5,
+        ropa: function (g) { g.fillStyle = 'rgba(255,255,255,.42)'; poli(g, [[0, -4], [3, 2], [-3, 2]]); g.fill(); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-14, 8, 28, 3); }
+      });
+    }
+    if (v === 'adultoMayor') {
+      return silueta('etapa-mayor', o, {
+        col: '#7A5CA8', piernas: '#5E5A74', hr: 11, bw: 30, bh: 32, lw: 11, ll: 22, aw: 8, al: 28, pelo: '#DCDAE4', flequillo: 0.45,
+        ropa: function (g) { g.fillStyle = 'rgba(214,200,240,.75)'; poli(g, [[-17, -17], [17, -17], [0, 2]]); g.fill(); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.2; poli(g, [[-17, -17], [17, -17], [0, 2]]); g.stroke(); }
+      });
+    }
+    return silueta('etapa-adulto', o, {
+      col: '#3E8E7E', piernas: '#34406E', hr: 11, bw: 30, bh: 34, lw: 12, ll: 26, aw: 8, al: 30, pelo: '#3A2A22', flequillo: 0.5,
+      ropa: function (g) { g.fillStyle = 'rgba(255,255,255,.55)'; poli(g, [[-7, -18], [7, -18], [0, -6]]); g.fill(); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(-18, 10, 36, 4); }
+    });
+  };
+
+  /* Huevo: ovalito crema con pecas. */
+  C.huevo = function (o) {
+    o = o || {};
+    if (o.valor === 'mariposa') {
+      /* Huevo de mariposa: diminuto, verde claro y con costillas, puesto sobre una hoja. */
+      var huevito = PP.pieza({
+        forma: elipse(7, 9, 0, 0, 28), recto: true, color: '#E4EDB4', altura: 2, grosor: 2, semilla: 693, clave: clave('huevo-mariposa', o),
+        encima: function (g) { for (var k = -4; k <= 4; k += 2) surco(g, [[k, -8], [k * 1.1, 8]], 1); mancha(g, -2.6, -3.5, 2, 3, 0.3, 'rgba(255,255,255,.5)'); }
+      });
+      return grupo([[hojaCorta('huevo-mariposa-hoja', o, 60, 22, -6, '#6DAE57', 694), -30, 10], [huevito, 2, -6], [huevito, 18, 2], [huevito, -12, 4]]);
+    }
+    var forma = curva(function (t) { var a = t * 2 * Math.PI; return [17 * Math.sin(a) * (1 - 0.17 * Math.cos(a)), -24 * Math.cos(a)]; }, 48);
+    return suelta('huevo', o, {
+      forma: forma, recto: true, color: '#F6EBD2', altura: 3, grosor: 3, semilla: 690,
+      encima: function (g) {
+        motas(g, azar(691), 14, -16, -22, 16, 22, 'rgba(150,110,70,.4)', 1.1);
+        mancha(g, -7, -9, 4, 8, 0.3, 'rgba(255,255,255,.5)');
+        g.fillStyle = 'rgba(120,80,40,.1)'; poli(g, [[6, -30], [30, -30], [30, 30], [-4, 30], [9, 4]]); g.fill();
+      }
+    });
+  };
+
+  /* Semilla: un frijol grande y dos chicos. */
+  C.semilla = function (o) {
+    o = o || {};
+    function frijol(s, k, col) {
+      var forma = curva(function (t) {
+        var a = t * 2 * Math.PI, hond = 6 * Math.exp(-Math.pow((a - Math.PI * 0.5) / 0.55, 2));
+        return [s * 19 * Math.cos(a), s * (12 * Math.sin(a) - hond)];
+      }, 40);
+      return PP.pieza({
+        forma: forma, recto: true, color: col, altura: 2, grosor: 2, semilla: 692 + k, clave: clave('semilla' + k, o),
+        encima: function (g) {
+          mancha(g, 0, s * 4.5, s * 4, s * 1.8, 0, '#E8D7B5');
+          mancha(g, -s * 8, -s * 4, s * 5, s * 2.2, -0.4, 'rgba(255,255,255,.3)');
+          g.fillStyle = 'rgba(0,0,0,.12)'; poli(g, [[s * 8, -20], [s * 24, -20], [s * 24, 20], [s * 2, 20]]); g.fill();
+        }
+      });
+    }
+    return grupo([[frijol(1.4, 1, '#A6532F'), -6, -2], [frijol(0.8, 2, '#B8693F'), 24, 18], [frijol(0.7, 3, '#8F4626'), -26, 20]]);
+  };
+
+  /* Brote: montoncito de tierra con un tallo corto y dos hojitas redondas. */
+  C.brote = function (o) {
+    o = o || {};
+    var tierra = PP.pieza({
+      forma: curva(function (t) { var a = Math.PI + t * Math.PI; return [36 * Math.cos(a), 18 * Math.sin(a)]; }, 28), recto: true, color: '#7A5230', altura: 2, grosor: 3, semilla: 696, clave: clave('brote-tierra', o),
+      encima: function (g) {
+        var rnd = azar(697);
+        motas(g, rnd, 22, -36, -18, 36, 0, 'rgba(0,0,0,.2)', 1.2); motas(g, rnd, 10, -36, -18, 36, 0, 'rgba(255,255,255,.22)', 1);
+      }
+    });
+    var tallo = PP.pieza({ forma: cinta([[0, 0], [0, -22]], 6), recto: true, color: '#6DAE57', altura: 1, grosor: 2, semilla: 698, clave: clave('brote-tallo', o) });
+    function hojita(ang, color, k) {
+      var f = lente(24, 9, ang * Math.PI / 180, 4, false);
+      return PP.pieza({ forma: f.forma, recto: true, color: color, altura: 2, grosor: 2, semilla: 699 + k, clave: clave('brote-hoja' + k, o), encima: function (g) { surco(g, f.eje, 1.3); } });
+    }
+    return grupo([[tierra, 0, 20], [tallo, 0, 19], [hojita(-158, '#7FBF5B', 1), 0, -2], [hojita(-22, '#6DAE57', 2), 0, -2]]);
+  };
+
+  /* Planta: maceta con tallo, cuatro hojas y una flor de cinco pétalos. */
+  C.planta = function (o) {
+    o = o || {};
+    var maceta = PP.pieza({
+      forma: [[-19, -12], [19, -12], [14, 24], [-14, 24]], color: '#C2603A', altura: 3, grosor: 3, semilla: 600, clave: clave('planta-maceta', o),
+      encima: function (g) { g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(-22, -14, 12, 40); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(8, -14, 14, 40); surco(g, [[-16, 8], [16, 8]], 1.2); }
+    });
+    var borde = PP.pieza({ forma: rr(46, 10, 3), color: '#D06E44', altura: 3, grosor: 3, semilla: 602, clave: clave('planta-borde', o) });
+    var tierra = PP.pieza({ forma: elipse(18, 3.4, 0, 0, 20), recto: true, color: '#6B4A2E', altura: 1, grosor: 1, semilla: 604, clave: clave('planta-tierra', o) });
+    var tallo = PP.pieza({ forma: cinta([[0, 0], [1, -22], [0, -44]], 6), recto: true, color: '#5E9E55', altura: 1, grosor: 2, semilla: 606, clave: clave('planta-tallo', o) });
+    function hoja(L, ang, color, k) {
+      var f = lente(L, 8.5, ang * Math.PI / 180, 3, false);
+      return PP.pieza({ forma: f.forma, recto: true, color: color, altura: 2, grosor: 2, semilla: 608 + k, clave: clave('planta-hoja' + k, o), encima: function (g) { surco(g, f.eje, 1.2); } });
+    }
+    var flor = PP.pieza({
+      forma: petalos(5, 14, 0.36), recto: true, color: '#E86A8F', altura: 2, grosor: 2, semilla: 618, clave: clave('planta-flor', o),
+      encima: function (g) { g.save(); sombraChica(g); g.fillStyle = '#F2C14E'; g.beginPath(); g.arc(0, 0, 4.6, 0, Math.PI * 2); g.fill(); g.restore(); }
+    });
+    return grupo([[maceta, 0, 28], [tierra, 0, 15], [tallo, 0, 14], [hoja(30, -166, '#5FA458', 1), 0, 2], [hoja(30, -14, '#6DAE57', 2), 0, 2], [hoja(24, -150, '#7FBF5B', 3), 0, -14], [hoja(24, -30, '#5FA458', 4), 0, -14], [flor, 0, -30], [borde, 0, 17]]);
+  };
+
+  /* Oruga: seis bolitas verdes en arco, con patitas cortas; la cabeza naranja lleva dos topes chiquitos. Sin cara. */
+  C.oruga = function (o) {
+    o = o || {};
+    var partes = [], k;
+    var rs = [8, 10, 11, 11.5, 11.5, 11.5];
+    for (k = 0; k < 6; k++) {
+      (function (i) {
+        /* En arco alto y compacto: no es un tubo largo con la cabeza en la punta. */
+        var x = -42 + i * 14, y = 10 - 18 * Math.sin(i * Math.PI / 5.4), r = rs[i];
+        /* Pintada como oruga de monarca (rayas negras sobre amarillo claro), igual que la mariposa del ciclo. Patas solo en los 3 segmentos de la cabeza y en el último. */
+        var pata = PP.pieza({ forma: rr(5, 7, 2.2), color: '#6B6B55', altura: 1, grosor: 1, semilla: 5 + i, clave: clave('oruga-pata' + i, o) });
+        var seg = PP.pieza({
+          forma: F.circulo(r), color: i % 2 ? '#F4EDB8' : '#F8F0C4', altura: 2, grosor: 2, semilla: 620 + i, clave: clave('oruga-seg' + i, o),
+          encima: function (g) {
+            g.fillStyle = '#2E2A33'; g.fillRect(-r * 0.2, -r - 1, r * 0.55, 2 * r + 2);
+            g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-r * 0.62, -r - 1, r * 0.16, 2 * r + 2);
+            mancha(g, -r * 0.4, -r * 0.45, r * 0.3, r * 0.18, -0.6, 'rgba(255,255,255,.45)');
+          }
+        });
+        if (i === 0 || i >= 3) partes.push([pata, x, y + r - 1.5]);
+        partes.push([seg, x, y]);
+      })(k);
+    }
+    var cabeza = PP.pieza({
+      forma: F.circulo(11.5), color: '#F4EDB8', altura: 3, grosor: 2, semilla: 628, clave: clave('oruga-cabeza', o),
+      encima: function (g) { g.fillStyle = '#2E2A33'; g.fillRect(-1, -12, 6, 24); g.fillStyle = '#F2A93B'; g.fillRect(-8, -12, 5, 24); mancha(g, -4, -5, 3.6, 2.2, -0.6, 'rgba(255,255,255,.45)'); }
+    });
+    var tope = PP.pieza({ forma: rr(5, 8, 2.4), color: '#2E2A33', altura: 1, grosor: 1, semilla: 629, clave: clave('oruga-tope', o) });
+    partes.push([tope, 36, -10], [tope, 46, -9], [cabeza, 41, 3]);
+    return grupo(partes);
+  };
+
+  /* Crisálida (la pupa de la mariposa; el «capullo» de seda es de las polillas): colgada de una ramita, verde con puntos dorados. */
+  C.crisalida = function (o) {
+    o = o || {};
+    var rama = PP.pieza({
+      forma: cinta([[-34, -28], [-12, -32], [12, -32], [34, -28]], 8), recto: true, color: '#8A5A32', altura: 2, grosor: 2, semilla: 635, clave: clave('capullo-rama', o),
+      encima: function (g) { for (var x = -28; x < 30; x += 9) surco(g, [[x, -33], [x + 2, -25]], 1); }
+    });
+    var izq = [], der = [], t;
+    for (t = 0; t <= 20; t++) { var u = t / 20, w = 14.5 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.8)), 0.75) * (0.4 + 0.6 * u); izq.push([-w, -24 + u * 54]); der.push([w, -24 + u * 54]); }
+    var crisalida = PP.pieza({
+      forma: izq.concat(der.reverse()), recto: true, color: '#8DBF6A', altura: 3, grosor: 3, semilla: 636, clave: clave('capullo', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.2)'; poli(g, [[-20, -30], [-4, -30], [-8, 34], [-20, 34]]); g.fill();
+        g.fillStyle = 'rgba(0,0,0,.1)'; poli(g, [[6, -30], [20, -30], [20, 34], [2, 34]]); g.fill();
+        g.fillStyle = '#34402A'; g.fillRect(-20, -12, 40, 3.4);
+        g.save(); sombraChica(g); g.fillStyle = '#F2C14E';
+        [[-8, -14], [0, -14], [8, -14]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], 1.9, 0, Math.PI * 2); g.fill(); });
+        [[-6, 2], [6, 2], [0, 10], [-4, 18], [4, 18]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], 2, 0, Math.PI * 2); g.fill(); });
+        g.restore();
+        surco(g, [[-9, -4], [-10, 12], [-6, 26]], 1.2);
+      }
+    });
+    var hilo = PP.pieza({ forma: F.circulo(3), color: '#B7A17A', altura: 1, grosor: 1, semilla: 637, clave: clave('capullo-hilo', o) });
+    return grupo([[rama, 0, 0], [hilo, 0, -26], [crisalida, 0, 0]]);
+  };
+
+  C.capullo = C.crisalida; /* nombre usado en la conversación; la pieza es una crisálida */
+
+  /* Mariposa: cuatro alas naranjas con borde oscuro y puntos blancos, cuerpo gordito. Sin cara. */
+  C.mariposa = function (o) {
+    o = o || {};
+    function ala(lado, grande, k) {
+      var forma = grande ? elipse(24, 15, lado * 22, -13, 40, -lado * 0.55) : elipse(16, 12.5, lado * 17, 15, 36, lado * 0.5);
+      return PP.pieza({
+        forma: forma, recto: true, color: grande ? '#F08A3C' : '#F29A4A', altura: 2, grosor: 2, semilla: 640 + k, clave: clave('mariposa-ala' + k, o),
+        encima: function (g) {
+          g.save();
+          g.strokeStyle = '#2E2A33'; g.lineWidth = 7; g.lineJoin = 'round'; poli(g, forma); g.stroke();
+          g.restore();
+          var cx = 0, cy = 0; forma.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= forma.length; cy /= forma.length;
+          g.fillStyle = '#FBF7EE';
+          forma.forEach(function (q, i) { if (i % 3) return; g.beginPath(); g.arc(cx + (q[0] - cx) * 0.9, cy + (q[1] - cy) * 0.9, 1.5, 0, Math.PI * 2); g.fill(); });
+          for (var j = 0; j < 4; j++) { var a = (grande ? -Math.PI / 2 : Math.PI / 2) + lado * (j - 1.5) * 0.5; surco(g, [[0, 0], [lado * Math.abs(Math.cos(a)) * 40 + (lado > 0 ? 0 : 0), Math.sin(a) * 30 + (grande ? -8 : 10)]], 1.4, 'rgba(46,42,51,.7)'); }
+          g.fillStyle = 'rgba(255,255,255,.14)'; poli(g, [[-60, -60], [60, -60], [-60, 4]]); g.fill();
+        }
+      });
+    }
+    var cuerpo = PP.pieza({
+      forma: rr(8.5, 36, 4.2), color: '#3B2F25', altura: 3, grosor: 2, semilla: 644, clave: clave('mariposa-cuerpo', o),
+      encima: function (g) { for (var y = -10; y < 16; y += 6) surco(g, [[-4, y], [4, y]], 1, 'rgba(255,255,255,.2)'); }
+    });
+    var cabeza = PP.pieza({ forma: F.circulo(5.5), color: '#3B2F25', altura: 3, grosor: 2, semilla: 645, clave: clave('mariposa-cabeza', o) });
+    var antena = PP.pieza({ forma: rr(3, 10, 1.5), color: '#3B2F25', altura: 1, grosor: 1, semilla: 646, clave: clave('mariposa-antena', o) });
+    return grupo([[ala(-1, false, 1), 0, 0], [ala(1, false, 2), 0, 0], [ala(-1, true, 3), 0, 0], [ala(1, true, 4), 0, 0], [cuerpo, 0, 2], [cabeza, 0, -19], [antena, -4, -28], [antena, 4, -28]]);
+  };
+
+  /* --- G4. Salud: comida, agua, higiene, gérmenes y sueño. Nada largo con punta (sin cepillo de dientes). --- */
+  /* Hoja corta con nervio central, girada ang grados. */
+  function hojaCorta(nombre, o, L, w, ang, color, sem) {
+    var f = lente(L, w, ang * Math.PI / 180, 0, false);
+    return PP.pieza({ forma: f.forma, recto: true, color: color, altura: 1, grosor: 2, semilla: sem, clave: clave(nombre, o), encima: function (g) { surco(g, f.eje, 1.2); } });
+  }
+  /* Media luna iluminada a la derecha: círculo de radio R menos otro de radio r desplazado dx hacia la izquierda. */
+  function mediaLuna(R, r, dx) {
+    var xi = (R * R - r * r + dx * dx) / (2 * dx), yi = Math.sqrt(R * R - xi * xi), pts = [], k;
+    var a0 = Math.atan2(-yi, xi), a1 = Math.atan2(yi, xi) - 2 * Math.PI;
+    for (k = 0; k <= 30; k++) { var a = a0 + (a1 - a0) * k / 30; pts.push([R * Math.cos(a), R * Math.sin(a)]); }
+    var b1 = Math.atan2(yi, xi - dx), b0 = Math.atan2(-yi, xi - dx) + 2 * Math.PI;
+    for (k = 0; k <= 30; k++) { var b = b1 + (b0 - b1) * k / 30; pts.push([dx + r * Math.cos(b), r * Math.sin(b)]); }
+    return pts.map(function (q) { return [-q[0], q[1]]; });
+  }
+
+  /* Fruta: valor 'manzana', 'banano' (dos bananos cortos y gorditos) o 'uvas' (racimo de diez). */
+  C.fruta = function (o) {
+    o = o || {};
+    var v = o.valor || 'manzana';
+    if (v === 'banano') {
+      function banano(k, color, dx, dy) {
+        var linea = curva(function (t) { return [dx - 25 + 50 * t, dy + 15 * (1 - Math.pow(2 * t - 1, 2))]; }, 20);
+        return PP.pieza({
+          forma: cinta(linea, function (t) { return 8 + 11 * Math.sin(Math.PI * t); }), recto: true, color: color, altura: 3, grosor: 3, semilla: 712 + k, clave: clave('banano' + k, o),
+          encima: function (g) {
+            g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-60, -60, 120, dy + 40);
+            surco(g, curva(function (t) { return [dx - 22 + 44 * t, dy + 13 * (1 - Math.pow(2 * t - 1, 2)) - 1]; }, 12), 1.3);
+            g.fillStyle = '#5E4326'; g.beginPath(); g.arc(dx + 25, dy, 4.4, 0, Math.PI * 2); g.fill();
+          }
+        });
+      }
+      var rabo = PP.pieza({ forma: cinta([[-30, -2], [-34, -8]], 8), recto: true, color: '#8A6A3A', altura: 2, grosor: 2, semilla: 716, clave: clave('banano-rabo', o) });
+      return grupo([[banano(1, '#EBC847', -2, -16), 0, 0], [rabo, 0, 0], [banano(2, '#F2D75A', 0, 4), 0, 0]]);
+    }
+    if (v === 'uvas') {
+      var filas = [[-8, [-16.5, -5.5, 5.5, 16.5]], [3, [-11, 0, 11]], [14, [-5.5, 5.5]], [25, [0]]], partes = [], n = 0;
+      filas.slice().reverse().forEach(function (f) {
+        f[1].forEach(function (x) {
+          var c = ['#7A4FA0', '#8A5CB0', '#6D4492'][n % 3];
+          partes.push([PP.pieza({
+            forma: F.circulo(7), color: c, altura: 2, grosor: 2, semilla: 720 + n, clave: clave('uva' + (n % 3), o),
+            encima: function (g) { mancha(g, -2.4, -2.6, 2.4, 1.5, -0.7, 'rgba(255,255,255,.5)'); }
+          }), x, f[0] - 8]);
+          n++;
+        });
+      });
+      var rama = PP.pieza({ forma: cinta([[0, -28], [2, -34]], 5), recto: true, color: '#7A4B2A', altura: 1, grosor: 2, semilla: 730, clave: clave('uvas-rama', o) });
+      partes.push([rama, 0, 0], [hojaCorta('uvas-hoja', o, 20, 8, -20, '#6DAE57', 731), 3, -30]);
+      return grupo(partes);
+    }
+    /* manzana */
+    var forma = curva(function (t) {
+      var a = t * 2 * Math.PI;
+      return [24 * Math.cos(a) * (1 - 0.06 * Math.sin(a)), 22 * Math.sin(a) + 6 * Math.exp(-Math.pow((a - 1.5 * Math.PI) / 0.4, 2))];
+    }, 56);
+    var manzana = PP.pieza({
+      forma: forma, recto: true, color: '#D9503F', altura: 3, grosor: 3, semilla: 710, clave: clave('manzana', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(0,0,0,.11)'; poli(g, [[8, -30], [40, -30], [40, 30], [0, 30], [12, 4]]); g.fill();
+        mancha(g, -11, -8, 6, 3.4, -0.8, 'rgba(255,255,255,.4)');
+        surco(g, [[0, -14], [1, -8]], 1.4);
+      }
+    });
+    var tallo = PP.pieza({ forma: cinta([[0, -14], [3, -26]], 5.5), recto: true, color: '#7A4B2A', altura: 2, grosor: 2, semilla: 711, clave: clave('manzana-tallo', o) });
+    return grupo([[tallo, 0, 0], [manzana, 0, 4], [hojaCorta('manzana-hoja', o, 18, 7.5, -12, '#5FA458', 713), 3, -18]]);
+  };
+
+  /* Verdura: valor 'zanahoria' (gordita, con punta redonda) o 'brocoli'. */
+  C.verdura = function (o) {
+    o = o || {};
+    var v = o.valor || 'zanahoria';
+    if (v === 'brocoli') {
+      var tronco = PP.pieza({
+        forma: [[-9, 4], [9, 4], [13, 32], [-13, 32]], color: '#A6CF7E', altura: 2, grosor: 3, semilla: 740, clave: clave('brocoli-tronco', o),
+        encima: function (g) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-14, 0, 8, 40); surco(g, [[-3, 8], [-4, 30]], 1.2); }
+      });
+      var copa = PP.pieza({
+        forma: union([[-20, -4, 15], [-6, -16, 17], [14, -13, 16], [24, 0, 12], [-6, 2, 16], [10, 4, 15]], 72), recto: true, color: '#4E8F4B', altura: 3, grosor: 3, semilla: 741, clave: clave('brocoli-copa', o),
+        encima: function (g) {
+          var rnd = azar(742);
+          g.save(); sombraChica(g);
+          for (var k = 0; k < 22; k++) { g.fillStyle = k % 3 ? '#62A55A' : '#3E7A3F'; g.beginPath(); g.arc(rnd() * 70, rnd() * 40 - 6, 3 + (rnd() + 0.5) * 3, 0, Math.PI * 2); g.fill(); }
+          g.restore();
+        }
+      });
+      return grupo([[tronco, 0, 4], [copa, 0, -4]]);
+    }
+    var cuerpo = PP.pieza({
+      forma: cinta([[0, -14], [3, 13]], function (t) { return 26 * Math.pow(1 - t, 0.7) + 11; }), recto: true, color: '#EE8B3A', altura: 3, grosor: 3, semilla: 745, clave: clave('zanahoria', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(-20, -30, 10, 70);
+        g.fillStyle = 'rgba(0,0,0,.1)'; poli(g, [[6, -30], [24, -30], [24, 40], [8, 40]]); g.fill();
+        [[-8, -6, 3, -5], [2, 3, 8, 1], [-3, 12, 4, 10], [-6, 20, -2, 18], [2, -12, 8, -14]].forEach(function (c) { surco(g, [[c[0], c[1]], [c[2], c[3]]], 1.3); });
+      }
+    });
+    return grupo([[hojaCorta('zanahoria-h1', o, 24, 5.5, -128, '#5FA458', 746), 0, -16], [hojaCorta('zanahoria-h3', o, 24, 5.5, -52, '#6DAE57', 748), 0, -16], [hojaCorta('zanahoria-h2', o, 28, 6, -90, '#7FBF5B', 747), 0, -14], [cuerpo, 0, 4]]);
+  };
+
+  /* Vaso de agua: vidrio claro con el agua dentro, ondas y burbujitas. */
+  C.vasoAgua = function (o) {
+    o = o || {};
+    return suelta('vasoAgua', o, {
+      forma: [[-21, -32], [21, -32], [16, 32], [-16, 32]], color: '#DCEFF6', altura: 3, grosor: 3, semilla: 750,
+      encima: function (g) {
+        g.fillStyle = '#5FB0DC'; g.beginPath(); g.moveTo(-24, -12);
+        for (var x = -24; x <= 24; x += 3) g.lineTo(x, -12 + Math.sin(x * 0.4) * 1.8);
+        g.lineTo(24, 40); g.lineTo(-24, 40); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(-24, -12, 48, 4);
+        g.fillStyle = 'rgba(0,0,40,.1)'; poli(g, [[8, -12], [24, -12], [24, 40], [6, 40]]); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-14, -28, 4, 54);
+        g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(-22, -33, 44, 3);
+      }
+    });
+  };
+
+  /* Jabón con burbujas: pastilla rosada en relieve y burbujas de papel claro. */
+  C.jabon = function (o) {
+    o = o || {};
+    var pastilla = PP.pieza({
+      forma: rr(56, 34, 12), color: '#F6C6D8', altura: 3, grosor: 3, semilla: 760, clave: clave('jabon', o),
+      encima: function (g) {
+        surco(g, rr(38, 18, 8), 1.6);
+        mancha(g, -14, -8, 8, 2.4, -0.2, 'rgba(255,255,255,.4)');
+        g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(14, -20, 20, 40);
+      }
+    });
+    function burbuja(r, k) {
+      return PP.pieza({
+        forma: F.circulo(r), color: '#D8EFF8', altura: 1, grosor: 1, semilla: 762 + k, clave: clave('jabon-burbuja' + k, o),
+        encima: function (g) {
+          g.lineWidth = 1.4; g.strokeStyle = 'rgba(120,180,220,.55)'; g.beginPath(); g.arc(0, 0, r - 1.4, 0, Math.PI * 2); g.stroke();
+          g.strokeStyle = 'rgba(255,150,200,.45)'; g.beginPath(); g.arc(0, 0, r - 3, Math.PI * 0.1, Math.PI * 0.55); g.stroke();
+          mancha(g, -r * 0.4, -r * 0.4, r * 0.3, r * 0.17, -0.7, 'rgba(255,255,255,.85)');
+        }
+      });
+    }
+    return grupo([[pastilla, 0, 20], [burbuja(12, 1), -18, -14], [burbuja(8, 2), 8, -26], [burbuja(14, 3), 24, -8], [burbuja(5, 4), -2, -8], [burbuja(6, 5), -32, 4]]);
+  };
+
+  /* Germen genérico: bolita verde con bultitos redondos y manchas; ni cara ni puntas. */
+  C.germen = function (o) {
+    o = o || {};
+    var cs = [[0, 0, 21]];
+    for (var k = 0; k < 9; k++) { var a = k * 2 * Math.PI / 9 + 0.3; cs.push([Math.cos(a) * 22, Math.sin(a) * 22, 6]); }
+    return suelta('germen', o, {
+      forma: union(cs, 90), recto: true, color: '#7FBF5B', altura: 3, grosor: 3, semilla: 770,
+      encima: function (g) {
+        [[-8, -6, 5], [7, 5, 4], [-3, 10, 3], [10, -9, 3.4]].forEach(function (c) { g.fillStyle = 'rgba(40,90,40,.3)'; g.beginPath(); g.arc(c[0], c[1], c[2], 0, Math.PI * 2); g.fill(); });
+        mancha(g, -12, -13, 7, 3.4, -0.7, 'rgba(255,255,255,.32)');
+        g.fillStyle = 'rgba(0,0,0,.09)'; poli(g, [[12, -30], [40, -30], [40, 40], [-6, 40]]); g.fill();
+      }
+    });
+  };
+
+  /* Cama de perfil: cabecera alta, colchón, almohada y manta azul. Sin nadie dentro. */
+  C.cama = function (o) {
+    o = o || {};
+    function caja(nombre, w, h, r, color, sem, extra) { return PP.pieza({ forma: rr(w, h, r), color: color, altura: 2, grosor: 3, semilla: sem, clave: clave('cama-' + nombre, o), encima: extra || null }); }
+    var pata = caja('pata', 9, 14, 2.4, '#8A5A32', 780);
+    var cabecera = caja('cabecera', 11, 56, 4.5, '#A56A3C', 781, function (g) { surco(g, [[-2, -22], [-2, 20]], 1.2); });
+    var piecero = caja('piecero', 9, 30, 4, '#A56A3C', 782);
+    var marco = caja('marco', 96, 12, 3, '#B5774A', 783, function (g) { surco(g, [[-40, 0], [40, 0]], 1.2); });
+    var colchon = caja('colchon', 84, 16, 7, '#FBF3E1', 784);
+    var almohada = caja('almohada', 28, 14, 7, '#FFFFFF', 785, function (g) { surco(g, [[-8, -1], [8, -1]], 1.2); });
+    var manta = caja('manta', 60, 19, 7, '#4A8FD0', 786, function (g) {
+      g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(-32, -3, 64, 3); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(-32, 5, 64, 4);
+      g.fillStyle = '#6DB0E8'; g.fillRect(-32, -12, 11, 26);
+    });
+    return grupo([[pata, -40, 36], [pata, 40, 36], [cabecera, -47, 8], [piecero, 47, 20], [marco, 0, 26], [colchon, 0, 14], [almohada, -29, 2], [manta, 13, 5]]);
+  };
+
+  /* Reloj de dormir: reloj redondo de noche (azul oscuro) con luna y dos estrellas, marcando las 9. */
+  C.relojSueno = function (o) {
+    o = o || {};
+    var cuerpo = PP.pieza({ forma: F.circulo(32), color: '#34306B', altura: 3, grosor: 3, semilla: 790, clave: clave('relojSueno-cuerpo', o), encima: function (g) { g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 28, 0, Math.PI * 2); g.stroke(); } });
+    var cara = PP.pieza({
+      forma: F.circulo(24), color: '#FFF6DC', altura: 1, grosor: 2, semilla: 791, clave: clave('relojSueno-cara', o),
+      encima: function (g) {
+        g.lineCap = 'round'; g.strokeStyle = TINTA;
+        for (var h = 0; h < 12; h++) { var a = h * Math.PI / 6; g.lineWidth = h % 3 ? 1.4 : 2.6; g.beginPath(); g.moveTo(Math.cos(a) * 19, Math.sin(a) * 19); g.lineTo(Math.cos(a) * 22, Math.sin(a) * 22); g.stroke(); }
+        g.lineWidth = 3.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(-10, 0); g.stroke();
+        g.lineWidth = 2.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -15); g.stroke();
+        g.fillStyle = TINTA; g.beginPath(); g.arc(0, 0, 2.6, 0, Math.PI * 2); g.fill();
+      }
+    });
+    var luna = PP.pieza({ forma: mediaLuna(13, 10.5, 5.5), recto: true, color: '#F1EBCB', altura: 3, grosor: 2, semilla: 792, clave: clave('relojSueno-luna', o) });
+    var est = PP.pieza({ forma: estrellaGorda(7), color: '#F2C14E', altura: 2, grosor: 1, semilla: 793, clave: clave('relojSueno-estrella', o) });
+    return grupo([[cuerpo, 0, 0], [cara, 0, 0], [luna, 30, -26], [est, 36, -2], [est, 20, -42]]);
+  };
+
+  /* --- G5. Hábitat --- */
+  /* Cactus: tronco gordo con dos brazos cortos, nervios, puntitos claros (sin espinas) y flores rosadas, sobre un montón de arena. */
+  C.cactus = function (o) {
+    o = o || {};
+    var arena = PP.pieza({ forma: curva(function (t) { var a = Math.PI + t * Math.PI; return [42 * Math.cos(a), 9 * Math.sin(a)]; }, 24), recto: true, color: '#E8C27A', altura: 1, grosor: 2, semilla: 800, clave: clave('cactus-arena', o), encima: function (g) { motas(g, azar(801), 14, -42, -9, 42, 0, 'rgba(150,100,40,.28)', 1.1); } });
+    function puntos(g, xs, y0, y1) { g.fillStyle = 'rgba(255,248,210,.85)'; xs.forEach(function (x) { for (var y = y0; y < y1; y += 8) { g.beginPath(); g.arc(x, y + (x % 2 ? 3 : 0), 1.2, 0, Math.PI * 2); g.fill(); } }); }
+    function brazo(lado, k) {
+      var ruta = lado < 0 ? [[-6, 8], [-24, 8], [-24, -14]] : [[6, -2], [24, -2], [24, -22]];
+      return PP.pieza({
+        forma: cinta(ruta, 12), recto: true, color: '#62A858', altura: 2, grosor: 2, semilla: 802 + k, clave: clave('cactus-brazo' + k, o),
+        encima: function (g) { g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(-40, -40, 22, 80); surco(g, lado < 0 ? [[-24, 8], [-24, -14]] : [[24, -2], [24, -22]], 1.2); puntos(g, [lado * 24], -22, 6); }
+      });
+    }
+    var tronco = PP.pieza({
+      forma: rr(26, 70, 13), color: '#5E9E55', altura: 3, grosor: 3, semilla: 804, clave: clave('cactus-tronco', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(-14, -36, 8, 72); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(6, -36, 10, 72);
+        surco(g, [[-6, -28], [-6, 32]], 1.3); surco(g, [[0, -34], [0, 34]], 1.3); surco(g, [[6, -28], [6, 32]], 1.3);
+        puntos(g, [-6, 0, 6], -28, 30);
+      }
+    });
+    var flor = PP.pieza({ forma: petalos(5, 8, 0.34), recto: true, color: '#FFFBF0', altura: 2, grosor: 1, semilla: 806, clave: clave('cactus-flor', o), encima: function (g) { g.fillStyle = '#F2C14E'; g.beginPath(); g.arc(0, 0, 2.6, 0, Math.PI * 2); g.fill(); } });
+    return grupo([[arena, 0, 38], [brazo(-1, 1), 0, 6], [brazo(1, 2), 0, 6], [tronco, 0, 2], [flor, 0, -33], [flor, 24, -14], [flor, -24, -10]]);
+  };
+
+  /* Ola de mar: cresta que se enrosca, espuma y agua delante. */
+  C.olaMar = function (o) {
+    o = o || {};
+    function agua(nombre, alto, color, sem, y0, fase) {
+      var p = [], x;
+      for (x = -52; x <= 52; x += 4) p.push([x, y0 + Math.sin(x * 0.13 + fase) * 3.4]);
+      p.push([52, 42], [-52, 42]);
+      return PP.pieza({ forma: p, recto: true, color: color, altura: alto, grosor: 2, semilla: sem, clave: clave('ola-' + nombre, o), encima: function (g) { surco(g, curva(function (t) { var xx = -48 + 96 * t; return [xx, y0 + 9 + Math.sin(xx * 0.13 + fase + 1) * 3]; }, 24), 1.3); } });
+    }
+    var cresta = PP.pieza({
+      forma: girar(mediaLuna(34, 25, 12).map(function (q) { return [-q[0], q[1]]; }), 0.55), recto: true, color: '#4B9BDB', altura: 2, grosor: 3, semilla: 810, clave: clave('ola-cresta', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.18)'; poli(g, [[-50, -50], [10, -50], [-10, 6], [-50, 20]]); g.fill();
+        g.fillStyle = 'rgba(0,30,90,.14)'; poli(g, [[-30, 14], [10, 4], [40, 40], [-30, 40]]); g.fill();
+      }
+    });
+    var espuma = PP.pieza({ forma: girar(mediaLuna(34, 29.5, 5).map(function (q) { return [-q[0], q[1]]; }), 0.55), recto: true, color: '#F3FAFF', altura: 1, grosor: 1, semilla: 811, clave: clave('ola-espuma', o) });
+    var gota = PP.pieza({ forma: F.circulo(3.4), color: '#F3FAFF', altura: 1, grosor: 1, semilla: 812, clave: clave('ola-gota', o) });
+    return grupo([[agua('fondo', 1, '#2F6FB5', 813, -4, 0), 0, -6], [cresta, -4, -12], [espuma, -4, -12], [gota, 30, 0], [gota, 25, 9], [gota, 34, 12], [agua('frente', 2, '#3F8FD0', 814, 10, 1.5), 0, 0]]);
+  };
+
+  /* Témpano: la punta blanca arriba, y debajo del agua la parte grande, más azul. */
+  C.tempano = function (o) {
+    o = o || {};
+    var agua = PP.pieza({
+      forma: (function () { var p = []; for (var x = -58; x <= 58; x += 4) p.push([x, Math.sin(x * 0.14) * 2.6]); p.push([58, 72], [-58, 72]); return p; })(), recto: true, color: '#5DA9C9', altura: 1, grosor: 2, semilla: 820, clave: clave('tempano-agua', o),
+      encima: function (g) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-60, 0, 120, 6); }
+    });
+    var hondo = PP.pieza({
+      forma: [[-40, 1], [40, 1], [52, 24], [40, 50], [10, 68], [-24, 62], [-46, 38]], color: '#9ED8E8', altura: 1, grosor: 2, semilla: 821, clave: clave('tempano-hondo', o),
+      encima: function (g) { g.fillStyle = 'rgba(255,255,255,.2)'; poli(g, [[-50, 0], [-8, 66], [-50, 50]]); g.fill(); g.fillStyle = 'rgba(0,60,100,.12)'; poli(g, [[12, 0], [56, 24], [42, 52], [8, 70]]); g.fill(); surco(g, [[-14, 6], [6, 36], [-2, 62]], 1.2); surco(g, [[26, 8], [20, 30]], 1.1); }
+    });
+    /* Lo que se ve sobre el agua es poco: casi todo el témpano (cerca del 90 %) queda debajo. */
+    var punta = PP.pieza({
+      forma: [[-27, 3], [-20, -8], [-10, -6], [-2, -17], [10, -17], [19, -7], [28, 3]], color: '#F4FBFF', altura: 3, grosor: 3, semilla: 822, clave: clave('tempano-punta', o),
+      encima: function (g) { g.fillStyle = 'rgba(120,180,220,.22)'; poli(g, [[10, -17], [28, 3], [8, 3]]); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; poli(g, [[-20, -8], [-10, -6], [-14, 3], [-27, 3]]); g.fill(); surco(g, [[4, -17], [0, -6], [4, 3]], 1.3); }
+    });
+    return grupo([[agua, 0, 0], [hondo, 0, 0], [punta, 0, 0]]);
+  };
+
+  /* Hoja de selva: hoja grande en forma de corazón, con cortes en el borde y nervios. */
+  C.hojaSelva = function (o) {
+    o = o || {};
+    var K = 1.9, CY = 8, cortes = [-0.7, 0.2, 1.0, -2.44, 2.94, 2.14];
+    var forma = curva(function (t) {
+      var a = t * 2 * Math.PI, x = K * 16 * Math.pow(Math.sin(a), 3), y = -K * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) + 6;
+      var fi = Math.atan2(y - CY, x), f = 1;
+      cortes.forEach(function (c) { f -= 0.34 * Math.exp(-Math.pow((fi - c) / 0.12, 2)); });
+      return [x * f, CY + (y - CY) * f];
+    }, 200);
+    var hoja = PP.pieza({
+      forma: forma, recto: true, color: '#2F8A4E', altura: 3, grosor: 3, semilla: 830, clave: clave('hojaSelva', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.12)'; poli(g, [[-70, -40], [0, -40], [0, 60], [-70, 50]]); g.fill();
+        g.fillStyle = 'rgba(0,30,10,.14)'; poli(g, [[2, -40], [70, -40], [70, 60], [2, 60]]); g.fill();
+        surco(g, [[0, -4], [0, 44]], 2.4);
+        cortes.forEach(function (c) { surco(g, [[0, 4], [Math.cos(c) * 22, CY + Math.sin(c) * 22], [Math.cos(c) * 34, CY + Math.sin(c) * 34]], 1.4); });
+      }
+    });
+    var rabito = PP.pieza({ forma: cinta([[0, -8], [0, -18]], 8), recto: true, color: '#3F9A5C', altura: 2, grosor: 2, semilla: 831, clave: clave('hojaSelva-rabito', o) });
+    return grupo([[rabito, 0, 0], [hoja, 0, 0]]);
+  };
+
+  /* Duna: dos lomas de arena (una atrás, más clara) con la cresta, la cara en sombra y rayitas del viento. */
+  C.duna = function (o) {
+    o = o || {};
+    function loma(w, h, pico, color, sem, nombre) {
+      var p = curva(function (t) { return [-w / 2 + w * t, h / 2 - h * Math.pow(Math.sin(Math.PI * Math.pow(t, Math.log(0.5) / Math.log(pico))), 1.15)]; }, 40);
+      p.push([w / 2, h / 2 + 4], [-w / 2, h / 2 + 4]);
+      var xp = -w / 2 + w * pico;
+      return PP.pieza({
+        forma: p, recto: true, color: color, altura: 2, grosor: 3, semilla: sem, clave: clave('duna-' + nombre, o),
+        encima: function (g) {
+          var cresta = p.slice(0, 41).filter(function (q) { return q[0] >= xp; });
+          g.fillStyle = 'rgba(140,80,20,.2)'; poli(g, cresta.concat([[w / 2 + 2, h / 2 + 10], [xp, h / 2 + 10]])); g.fill();
+          surco(g, p.slice(0, 41).filter(function (q) { return q[0] >= xp - 20 && q[0] <= xp + 22; }), 1.5);
+          for (var k = 0; k < 4; k++) surco(g, onda([-w / 2 + 8, h / 2 - 8 - k * 9], [xp - 8, h / 2 - 12 - k * 9], 1.4, 1.5), 1.2);
+        }
+      });
+    }
+    return grupo([[loma(88, 44, 0.62, '#F0D08E', 840, 'atras'), 22, -8], [loma(120, 56, 0.36, '#E6BC6E', 841, 'frente'), -4, 6]]);
+  };
+
+  /* --- G6. Laboratorio: vidrio claro con líquido de color, todo gordito y de punta redonda --- */
+  /* Lupa: aro rojo con cristal claro y mango corto y grueso. */
+  C.lupa = function (o) {
+    o = o || {};
+    var mango = PP.pieza({
+      forma: cinta([[12, 12], [30, 30]], function (t) { return 11 + 3 * t; }), recto: true, color: '#8A5A32', altura: 2, grosor: 2, semilla: 850, clave: clave('lupa-mango', o),
+      encima: function (g) { surco(g, [[16, 16], [28, 28]], 1.2); }
+    });
+    var aro = PP.pieza({ forma: F.circulo(26), color: '#C2453A', altura: 3, grosor: 3, semilla: 851, clave: clave('lupa-aro', o) });
+    var cristal = PP.pieza({
+      forma: F.circulo(19.5), color: '#D4ECF5', altura: 1, grosor: 2, semilla: 852, clave: clave('lupa-cristal', o),
+      encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.55)'; poli(g, [[-24, -4], [-4, -24], [2, -24], [-24, 2]]); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.35)'; poli(g, [[-24, 8], [8, -24], [12, -24], [-24, 12]]); g.fill();
+        g.fillStyle = 'rgba(0,60,100,.08)'; poli(g, [[6, 24], [24, 6], [24, 24]]); g.fill();
+      }
+    });
+    return grupo([[mango, -8, -8], [aro, -8, -8], [cristal, -8, -8]]);
+  };
+
+  /* Tubo de ensayo: corto y ancho, con borde, líquido verde y burbujas. */
+  C.tuboEnsayo = function (o) {
+    o = o || {};
+    var forma = [[-11, -26], [11, -26]];
+    for (var k = 0; k <= 12; k++) { var a = k * Math.PI / 12; forma.push([11 * Math.cos(a), 18 + 11 * Math.sin(a)]); }
+    var tubo = PP.pieza({
+      forma: forma, recto: true, color: '#E3F2F7', altura: 3, grosor: 3, semilla: 860, clave: clave('tuboEnsayo', o),
+      encima: function (g) {
+        g.fillStyle = '#8DD05A'; g.beginPath(); g.moveTo(-14, -4);
+        for (var x = -14; x <= 14; x += 3) g.lineTo(x, -4 + Math.sin(x * 0.7) * 1.4);
+        g.lineTo(14, 36); g.lineTo(-14, 36); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-14, -4, 28, 3);
+        g.fillStyle = 'rgba(0,50,20,.14)'; g.fillRect(4, -26, 12, 70);
+        g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(-8, -22, 3.4, 40);
+        [[2, 8, 2.2], [-2, 18, 1.8], [3, 24, 1.4], [0, 0, 1.4]].forEach(function (b) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1; g.beginPath(); g.arc(b[0], b[1], b[2], 0, Math.PI * 2); g.stroke(); });
+      }
+    });
+    var borde = PP.pieza({ forma: rr(26, 6, 3), color: '#C7E2EC', altura: 3, grosor: 2, semilla: 861, clave: clave('tuboEnsayo-borde', o) });
+    return grupo([[tubo, 0, 4], [borde, 0, -22]]);
+  };
+
+  /* Matraz (Erlenmeyer): cuello corto, cuerpo ancho y líquido morado. */
+  C.matraz = function (o) {
+    o = o || {};
+    var frasco = PP.pieza({
+      forma: [[-8, -30], [8, -30], [8, -14], [26, 15], [28, 22], [22, 29], [-22, 29], [-28, 22], [-26, 15], [-8, -14]], recto: true, color: '#E3F2F7', altura: 3, grosor: 3, semilla: 870, clave: clave('matraz', o),
+      encima: function (g) {
+        g.fillStyle = '#9B6BD0'; g.beginPath(); g.moveTo(-40, 6);
+        for (var x = -40; x <= 40; x += 3) g.lineTo(x, 6 + Math.sin(x * 0.35) * 1.8);
+        g.lineTo(40, 40); g.lineTo(-40, 40); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-40, 6, 80, 3);
+        g.fillStyle = 'rgba(30,0,60,.14)'; poli(g, [[10, -14], [30, 20], [30, 40], [8, 40]]); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.55)'; poli(g, [[-6, -28], [-3, -28], [-3, -14], [-19, 14], [-22, 14], [-6, -14]]); g.fill();
+        [[-6, 18, 2.4], [4, 12, 1.8], [10, 22, 2], [-12, 24, 1.4]].forEach(function (b) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; g.beginPath(); g.arc(b[0], b[1], b[2], 0, Math.PI * 2); g.stroke(); });
+        for (var m = 0; m < 3; m++) surco(g, [[-3, -26 + m * 7], [3, -26 + m * 7]], 1);
+      }
+    });
+    var borde = PP.pieza({ forma: rr(22, 6, 3), color: '#C7E2EC', altura: 3, grosor: 2, semilla: 871, clave: clave('matraz-borde', o) });
+    return grupo([[frasco, 0, 2], [borde, 0, -29]]);
+  };
+
+  /* Termómetro de bulbo corto: tubo corto y bulbo grande con líquido rojo y rayitas. */
+  C.termometro = function (o) {
+    o = o || {};
+    var forma = [], k, a;
+    /* Tubo corto y ancho (17 de ancho) con un bulbo grande: la pieza mide unos 52 de alto por 28 de ancho. */
+    for (k = 0; k <= 12; k++) { a = Math.PI + k * Math.PI / 12; forma.push([8.5 * Math.cos(a), -12 + 8.5 * Math.sin(a)]); }
+    forma.push([8.5, 4.9]);
+    for (k = 0; k <= 36; k++) { a = -0.917 + k * (4.059 + 0.917) / 36; forma.push([14 * Math.cos(a), 16 + 14 * Math.sin(a)]); }
+    forma.push([-8.5, 4.9]);
+    return suelta('termometro', o, {
+      forma: forma, recto: true, color: '#E8F4F8', altura: 3, grosor: 3, semilla: 880,
+      encima: function (g) {
+        g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(4, -26, 14, 62);
+        g.fillStyle = '#D9503F'; g.beginPath(); g.arc(0, 16, 10, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.moveTo(-3.4, 14); g.lineTo(-3.4, -2); g.arc(0, -2, 3.4, Math.PI, 2 * Math.PI); g.lineTo(3.4, 14); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-6.8, -16, 2.4, 22); g.beginPath(); g.arc(-4.2, 12.5, 3, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(30,20,38,.6)'; g.lineWidth = 1.3;
+        for (var y = -12, i = 0; y <= 2; y += 5, i++) { g.beginPath(); g.moveTo(5, y); g.lineTo(i % 2 ? 7 : 8, y); g.stroke(); }
+      }
+    });
+  };
+
+  /* Microscopio sencillo: base ancha, brazo curvo, tubo inclinado, platina y tornillo. */
+  C.microscopio = function (o) {
+    o = o || {};
+    var base = PP.pieza({ forma: rr(60, 11, 5), color: '#3B4A7A', altura: 3, grosor: 3, semilla: 890, clave: clave('micro-base', o), encima: function (g) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(-32, -6, 64, 3); } });
+    var brazo = PP.pieza({
+      forma: cinta([[-2, 32], [22, 26], [32, 8], [30, -12], [18, -28]], 13), recto: true, color: '#4A6AA8', altura: 3, grosor: 3, semilla: 891, clave: clave('micro-brazo', o),
+      encima: function (g) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(10, -40, 10, 80); surco(g, [[26, 22], [34, 6], [32, -12]], 1.3); }
+    });
+    var platina = PP.pieza({ forma: rr(36, 7, 3), color: '#2F3B66', altura: 2, grosor: 2, semilla: 892, clave: clave('micro-platina', o) });
+    var laminilla = PP.pieza({ forma: rr(22, 4, 1.5), color: '#BFE3F2', altura: 1, grosor: 1, semilla: 893, clave: clave('micro-laminilla', o) });
+    var luz = PP.pieza({ forma: F.circulo(5), color: '#F2C14E', altura: 1, grosor: 1, semilla: 898, clave: clave('micro-luz', o), encima: function (g) { mancha(g, -1.5, -1.5, 1.8, 1.1, -0.7, 'rgba(255,255,255,.6)'); } });
+    var tubo = PP.pieza({
+      forma: cinta([[-12, -32], [-3, -2]], 17), recto: true, color: '#EEF1F7', altura: 3, grosor: 3, semilla: 894, clave: clave('micro-tubo', o),
+      encima: function (g) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-30, -50, 12, 70); g.fillStyle = 'rgba(0,0,40,.1)'; g.fillRect(-6, -50, 20, 70); surco(g, [[-18, -16], [-6, -12]], 1.3); }
+    });
+    var ocular = PP.pieza({ forma: cinta([[-15, -42], [-12, -32]], 10), recto: true, color: '#2F3B66', altura: 2, grosor: 2, semilla: 895, clave: clave('micro-ocular', o) });
+    var objetivo = PP.pieza({ forma: cinta([[-2, -2], [-1, 5]], 9), recto: true, color: '#9DA6B4', altura: 2, grosor: 2, semilla: 896, clave: clave('micro-objetivo', o) });
+    var tornillo = PP.pieza({ forma: F.circulo(6.5), color: '#E9B44C', altura: 2, grosor: 2, semilla: 897, clave: clave('micro-tornillo', o), encima: function (g) { surco(g, [[-3, 0], [3, 0]], 1.2); surco(g, [[0, -3], [0, 3]], 1.2); } });
+    return grupo([[brazo, 0, 4], [base, 0, 38], [luz, -6, 31], [platina, -6, 18], [laminilla, -6, 13], [tubo, 0, 4], [ocular, 0, 4], [objetivo, 0, 6], [tornillo, 31, 4]]);
+  };
+
+  /* Imán en herradura: rojo, grueso, con las dos puntas plateadas. Sin letras. */
+  C.iman = function (o) {
+    o = o || {};
+    var ruta = [[-20, 12], [-20, 0]].concat(curva(function (t) { var a = Math.PI + t * Math.PI; return [20 * Math.cos(a), 20 * Math.sin(a)]; }, 24), [[20, 0], [20, 12]]);
+    var cuerpo = PP.pieza({
+      forma: cinta(ruta, 17), recto: true, color: '#D9503F', altura: 3, grosor: 3, semilla: 900, clave: clave('iman', o),
+      encima: function (g) {
+        g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2.6; g.beginPath(); g.arc(0, 0, 24.5, Math.PI * 1.05, Math.PI * 1.75); g.stroke();
+        g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 2.4; g.beginPath(); g.arc(0, 0, 15.5, Math.PI * 1.3, Math.PI * 1.95); g.stroke();
+        g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(12, -4, 20, 30);
+      }
+    });
+    var punta = PP.pieza({ forma: rr(18, 14, 2.5), color: '#C9CFD8', altura: 3, grosor: 3, semilla: 901, clave: clave('iman-punta', o), encima: function (g) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-9, -7, 5, 14); surco(g, [[-9, -2], [9, -2]], 1.2); } });
+    return grupo([[cuerpo, 0, -6], [punta, -20, 12], [punta, 20, 12]]);
+  };
+
   /* Índice por categoría: la hoja del catálogo y quien busque piezas lo usan. */
   C.categorias = {
     mateNumeros: ['tarjeta', 'numero:42', 'numero:3.5', 'simbolo:mas', 'simbolo:menos', 'simbolo:por', 'simbolo:entre', 'simbolo:igual', 'simbolo:menor', 'simbolo:mayor', 'simbolo:%', 'digitos'],
@@ -2079,7 +3062,15 @@
     aldea: ['casa', 'arbol', 'arbusto', 'nube', 'tabla', 'carrito', 'cerca', 'hojaPasto', 'hojaRio'],
     estacion: ['panel', 'brazo', 'modulo', 'ventana', 'antena', 'nave', 'estrella', 'planeta'],
     naturaleza: ['pino', 'palma', 'ceiba', 'flor:margarita', 'flor:amapola', 'flor:tulipan', 'hoja:simple', 'hoja:roble', 'hoja:arce', 'roca:grande', 'roca:musgo', 'roca:canto',
-      'montana', 'colina', 'sol', 'luna:creciente', 'luna:llena', 'nubeLluvia', 'arcoiris', 'estanque', 'charco']
+      'montana', 'colina', 'sol', 'luna:creciente', 'luna:llena', 'nubeLluvia', 'arcoiris', 'estanque', 'charco'],
+    /* G. Ciencias */
+    cienciasEspacio: ['sol', 'planetaSolar:mercurio', 'planetaSolar:venus', 'planetaSolar:tierra', 'planetaSolar:marte', 'planetaSolar:jupiter', 'planetaSolar:saturno',
+      'planetaSolar:urano', 'planetaSolar:neptuno', 'luna:nueva', 'luna:cuartoCreciente', 'luna:llena', 'luna:cuartoMenguante', 'estrellas', 'cohete'],
+    cienciasCuerpo: ['corazon', 'pulmones', 'cerebro', 'estomago', 'intestino'],
+    cienciasVida: ['etapa:bebe', 'etapa:nino', 'etapa:adulto', 'etapa:adultoMayor', 'huevo', 'semilla', 'brote', 'planta', 'oruga', 'crisalida', 'mariposa', 'huevo:mariposa'],
+    cienciasSalud: ['fruta:manzana', 'fruta:banano', 'fruta:uvas', 'verdura:zanahoria', 'verdura:brocoli', 'vasoAgua', 'jabon', 'germen', 'cama', 'relojSueno'],
+    cienciasHabitat: ['cactus', 'olaMar', 'tempano', 'hojaSelva', 'duna'],
+    cienciasLaboratorio: ['lupa', 'tuboEnsayo', 'matraz', 'termometro', 'microscopio', 'iman']
   };
 
   /* ================= Nombres en inglés =================
@@ -2104,7 +3095,13 @@
     camioneta: 'SUV', compacto: 'hatchback', deportivo: 'sports car', panel: 'solar panel', brazo: 'truss arm', modulo: 'module', ventana: 'porthole',
     antena: 'dish antenna', nave: 'spaceship', estrella: 'star', planeta: 'planet',
     pino: 'pine tree', palma: 'palm tree', ceiba: 'ceiba tree', flor: 'flower', hoja: 'leaf', roca: 'rock', montana: 'snowy mountain', colina: 'hill',
-    sol: 'sun', luna: 'moon', nubeLluvia: 'rain cloud', arcoiris: 'rainbow', estanque: 'pond', charco: 'puddle'
+    sol: 'sun', luna: 'moon', nubeLluvia: 'rain cloud', arcoiris: 'rainbow', estanque: 'pond', charco: 'puddle',
+    /* ciencias */
+    planetaSolar: 'solar planet', estrellas: 'stars', cohete: 'rocket', corazon: 'heart', pulmones: 'lungs', cerebro: 'brain', estomago: 'stomach',
+    intestino: 'intestines', etapa: 'life stage', huevo: 'egg', semilla: 'seed', brote: 'sprout', planta: 'potted plant', oruga: 'caterpillar',
+    crisalida: 'chrysalis', mariposa: 'butterfly', fruta: 'fruit', verdura: 'vegetable', vasoAgua: 'glass of water', jabon: 'soap', germen: 'germ',
+    cama: 'bed', relojSueno: 'bedtime clock', cactus: 'cactus', olaMar: 'ocean wave', tempano: 'iceberg', hojaSelva: 'jungle leaf', duna: 'sand dune',
+    lupa: 'magnifying glass', tuboEnsayo: 'test tube', matraz: 'flask', termometro: 'thermometer', microscopio: 'microscope', iman: 'horseshoe magnet'
   };
   C.inglesValores = {
     /* materiales */
@@ -2125,7 +3122,11 @@
     unidad: 'one', decena: 'ten', centena: 'hundred', u: 'ones', d: 'tens', c: 'hundreds', roja: 'red', amarilla: 'yellow',
     /* naturaleza */
     margarita: 'daisy', amapola: 'poppy', tulipan: 'tulip', simple: 'plain', roble: 'oak', arce: 'maple', grande: 'big', musgo: 'mossy', canto: 'pebbles',
-    creciente: 'crescent', llena: 'full'
+    creciente: 'crescent', llena: 'full',
+    /* ciencias */
+    mercurio: 'Mercury', venus: 'Venus', tierra: 'Earth', marte: 'Mars', jupiter: 'Jupiter', saturno: 'Saturn', urano: 'Uranus', neptuno: 'Neptune',
+    nueva: 'new', cuartoCreciente: 'first quarter', cuartoMenguante: 'last quarter', bebe: 'baby', nino: 'child', adulto: 'adult', adultoMayor: 'older adult',
+    manzana: 'apple', banano: 'banana', uvas: 'grapes', zanahoria: 'carrot', brocoli: 'broccoli', mariposa: 'butterfly'
   };
   /* Nombre en inglés de una entrada del catálogo: «muro:adobe» → «wall · adobe». */
   C.nombreIngles = function (entrada) {

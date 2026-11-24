@@ -13,7 +13,7 @@
   var P = window.PROTO_COMUN, PP = window.SAMSAN_PAPEL, C = PP && PP.catalogo;
   var W = 960, CEL = 160, COLS = 6, CAB = 46;
 
-  var TITULOS = { mateNumeros: 'Matemáticas · números y signos', mateInstrumentos: 'Matemáticas · instrumentos', mateConteo: 'Matemáticas · conteo y valor posicional', mateFiguras: 'Matemáticas · figuras 2D', mateSolidos: 'Matemáticas · sólidos 3D', mateDesarrollos: 'Matemáticas · desarrollos de los sólidos', mateDatos: 'Matemáticas · fracciones y gráficas', construccion: 'Construcción', materiales: 'Construcción · materiales de muro', techos: 'Construcción · techos (forma y material)', aberturas: 'Construcción · puertas y ventanas', detalles: 'Construcción · detalles de fachada', suelos: 'Construcción · suelos y caminos', obra: 'Construcción · obra', vehiculos: 'Vehículos', aldea: 'Aldea (Year 2)', estacion: 'Estación (Year 6)', naturaleza: 'Naturaleza' };
+  var TITULOS = { mateNumeros: 'Matemáticas · números y signos', mateInstrumentos: 'Matemáticas · instrumentos', mateConteo: 'Matemáticas · conteo y valor posicional', mateFiguras: 'Matemáticas · figuras 2D', mateSolidos: 'Matemáticas · sólidos 3D', mateDesarrollos: 'Matemáticas · desarrollos de los sólidos', mateDatos: 'Matemáticas · fracciones y gráficas', construccion: 'Construcción', materiales: 'Construcción · materiales de muro', techos: 'Construcción · techos (forma y material)', aberturas: 'Construcción · puertas y ventanas', detalles: 'Construcción · detalles de fachada', suelos: 'Construcción · suelos y caminos', obra: 'Construcción · obra', vehiculos: 'Vehículos', aldea: 'Aldea (Year 2)', estacion: 'Estación (Year 6)', naturaleza: 'Naturaleza', cienciasEspacio: 'Ciencias · espacio', cienciasCuerpo: 'Ciencias · cuerpo humano', cienciasVida: 'Ciencias · seres vivos y ciclos de vida', cienciasSalud: 'Ciencias · salud', cienciasHabitat: 'Ciencias · hábitats', cienciasLaboratorio: 'Ciencias · laboratorio' };
   var CORTO = { dosAguas: '2 aguas', dosAguasLado: 'lado', unaAgua: '1 agua', plano: 'plano', conico: 'cónico', cupula: 'cúpula' };
   /* «muro:adobe» o «techo:conico:pizarra»: variantes que se arman solas. */
   function variante(nombre) {
@@ -22,8 +22,13 @@
     if (p[0] === 'suelo') return [function (ctx) { C.suelo({ material: p[1], ancho: 128, alto: 80 }).dibujar(ctx, 0, 0); }, 0.95, p[1]];
     if (p[0] === 'techo') return [function (ctx) { C.techo({ forma: p[1], material: p[2] }).dibujar(ctx, 0, 6); }, 1.25, (CORTO[p[1]] || p[1]) + ' · ' + p[2]];
     /* Resto: C.<pieza>({ valor }) con su escala. */
-    var ESC = { solido: 1.35, desarrollo: 0.95, numero: 1, simbolo: 1.2, dado: 1.5, moneda: 1.7, figura: 1.3, fraccion: 1.4, flor: 1.15, hoja: 1.25, roca: 1.35, luna: 1.5, base10: p[1] === 'centena' ? 0.85 : p[1] === 'decena' ? 0.95 : 2.2 };
-    if (p.length > 1 && C[p[0]]) return [function (ctx) { C[p[0]]({ valor: p[1] }).dibujar(ctx, 0, 0); }, ESC[p[0]] || 1, p[0] + ' ' + p[1]];
+    var PLANETAS = { mercurio: 2.8, venus: 2.2, tierra: 2.1, marte: 2.6, jupiter: 1.3, saturno: 0.95, urano: 1.9, neptuno: 1.95 };
+    var ESC = { solido: 1.35, desarrollo: 0.95, numero: 1, simbolo: 1.2, dado: 1.5, moneda: 1.7, figura: 1.3, fraccion: 1.4, flor: 1.15, hoja: 1.25, roca: 1.35, luna: 1.5, base10: p[1] === 'centena' ? 0.85 : p[1] === 'decena' ? 0.95 : 2.2,
+      planetaSolar: PLANETAS[p[1]], huevo: 1.5, etapa: 1.2, fruta: p[1] === 'uvas' ? 1.3 : p[1] === 'banano' ? 1.45 : 1.6, verdura: 1.5 };
+    /* Etiqueta corta (la celda mide 160): «planeta saturno», «cuarto creciente», «etapa adulto mayor». */
+    var partes = String(p[1]).replace(/([A-Z])/g, ' $1').toLowerCase();
+    var etiq = p[0] === 'planetaSolar' ? 'planeta ' + partes : p[0] === 'luna' && /^cuarto/.test(p[1]) ? partes : p[0] === 'etapa' ? 'etapa ' + partes : p[0] + ' ' + p[1];
+    if (p.length > 1 && C[p[0]]) return [function (ctx) { C[p[0]]({ valor: p[1] }).dibujar(ctx, 0, 0); }, ESC[p[0]] || 1, etiq];
     return null;
   }
   /* Cómo mostrar cada pieza en su celda: [función que dibuja en (0,0), escala]. Las anchas van aparte. */
@@ -113,7 +118,38 @@
     nubeLluvia: [function (ctx) { C.nubeLluvia().dibujar(ctx, 0, -22); }, 0.95, 'nube de lluvia'],
     arcoiris: [function (ctx) { C.arcoiris().dibujar(ctx, 0, 36); }, 0.82, 'arcoíris'],
     estanque: [una(function () { return C.estanque(); }), 0.92],
-    charco: [una(function () { return C.charco(); }), 1.2]
+    charco: [una(function () { return C.charco(); }), 1.2],
+    /* G. Ciencias (los valores sueltos como planetaSolar:tierra se arman solos en variante) */
+    estrellas: [una(function () { return C.estrellas(); }), 1.35],
+    cohete: [una(function () { return C.cohete(); }), 1.05],
+    corazon: [una(function () { return C.corazon(); }), 1.3, 'corazón'],
+    pulmones: [una(function () { return C.pulmones(); }), 1.35],
+    cerebro: [una(function () { return C.cerebro(); }), 1.4],
+    estomago: [una(function () { return C.estomago(); }), 1.5, 'estómago'],
+    intestino: [una(function () { return C.intestino(); }), 1.2],
+    huevo: [una(function () { return C.huevo(); }), 1.8],
+    semilla: [una(function () { return C.semilla(); }), 1.6],
+    brote: [una(function () { return C.brote(); }), 1.6],
+    planta: [una(function () { return C.planta(); }), 1.25],
+    oruga: [una(function () { return C.oruga(); }), 1.25],
+    crisalida: [una(function () { return C.crisalida(); }), 1.5, 'crisálida'],
+    mariposa: [una(function () { return C.mariposa(); }), 1.3],
+    vasoAgua: [una(function () { return C.vasoAgua(); }), 1.5, 'vaso de agua'],
+    jabon: [una(function () { return C.jabon(); }), 1.4, 'jabón'],
+    germen: [una(function () { return C.germen(); }), 1.8],
+    cama: [una(function () { return C.cama(); }), 1.15],
+    relojSueno: [una(function () { return C.relojSueno(); }), 1.5, 'reloj de dormir'],
+    cactus: [una(function () { return C.cactus(); }), 1.3],
+    olaMar: [una(function () { return C.olaMar(); }), 1.35, 'ola de mar'],
+    tempano: [una(function () { return C.tempano(); }), 0.95, 'témpano'],
+    hojaSelva: [una(function () { return C.hojaSelva(); }), 1.6, 'hoja de selva'],
+    duna: [una(function () { return C.duna(); }), 1.1],
+    lupa: [una(function () { return C.lupa(); }), 1.7],
+    tuboEnsayo: [una(function () { return C.tuboEnsayo(); }), 1.8, 'tubo de ensayo'],
+    matraz: [una(function () { return C.matraz(); }), 1.7],
+    termometro: [una(function () { return C.termometro(); }), 2.1, 'termómetro'],
+    microscopio: [una(function () { return C.microscopio(); }), 1.4],
+    iman: [una(function () { return C.iman(); }), 1.8, 'imán']
   };
   /* Piezas anchas: [nombre, alto, función(ctx, y)]. */
   var ANCHAS = {
