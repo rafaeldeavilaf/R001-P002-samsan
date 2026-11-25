@@ -2102,7 +2102,7 @@
     return p;
   }
   /* Elipse de n puntos, con centro (cx, cy), girada rot. */
-  function elipse(rx, ry, cx, cy, n, rot) {
+  function elipsePlana(rx, ry, cx, cy, n, rot) {
     var p = [], c = Math.cos(rot || 0), s = Math.sin(rot || 0); n = n || 40;
     for (var k = 0; k < n; k++) {
       var a = k * 2 * Math.PI / n, x = rx * Math.cos(a), y = ry * Math.sin(a);
@@ -2111,7 +2111,7 @@
     return p;
   }
   /* Mancha elíptica pintada dentro de una pieza. */
-  function mancha(g, cx, cy, rx, ry, rot, color) { g.fillStyle = color; poli(g, elipse(rx, ry, cx, cy, 24, rot)); g.fill(); }
+  function mancha(g, cx, cy, rx, ry, rot, color) { g.fillStyle = color; poli(g, elipsePlana(rx, ry, cx, cy, 24, rot)); g.fill(); }
   /* Tira gruesa a lo largo de una línea de puntos, con puntas redondas; ancho puede ser número o función(t). */
   function cinta(pts, ancho) {
     var n = pts.length, L = [], R = [], th0 = 0, th1 = 0, w0 = 0, w1 = 0, i, k;
@@ -2338,7 +2338,7 @@
     o = o || {};
     var tallo = PP.pieza({ forma: cinta([[6, 14], [10, 34]], 11), recto: true, color: '#D48CA8', altura: 2, grosor: 2, semilla: 660, clave: clave('cerebro-tallo', o) });
     var cerebelo = PP.pieza({
-      forma: elipse(15, 10, 0, 0, 32), recto: true, color: '#D48CA8', altura: 2, grosor: 2, semilla: 661, clave: clave('cerebro-cerebelo', o),
+      forma: elipsePlana(15, 10, 0, 0, 32), recto: true, color: '#D48CA8', altura: 2, grosor: 2, semilla: 661, clave: clave('cerebro-cerebelo', o),
       encima: function (g) { for (var k = -6; k <= 6; k += 4) surco(g, [[-14, k], [14, k + 1]], 1.1); }
     });
     var cerebro = PP.pieza({
@@ -2458,7 +2458,7 @@
     if (o.valor === 'mariposa') {
       /* Huevo de mariposa: diminuto, verde claro y con costillas, puesto sobre una hoja. */
       var huevito = PP.pieza({
-        forma: elipse(7, 9, 0, 0, 28), recto: true, color: '#E4EDB4', altura: 2, grosor: 2, semilla: 693, clave: clave('huevo-mariposa', o),
+        forma: elipsePlana(7, 9, 0, 0, 28), recto: true, color: '#E4EDB4', altura: 2, grosor: 2, semilla: 693, clave: clave('huevo-mariposa', o),
         encima: function (g) { for (var k = -4; k <= 4; k += 2) surco(g, [[k, -8], [k * 1.1, 8]], 1); mancha(g, -2.6, -3.5, 2, 3, 0.3, 'rgba(255,255,255,.5)'); }
       });
       return grupo([[hojaCorta('huevo-mariposa-hoja', o, 60, 22, -6, '#6DAE57', 694), -30, 10], [huevito, 2, -6], [huevito, 18, 2], [huevito, -12, 4]]);
@@ -2520,7 +2520,7 @@
       encima: function (g) { g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(-22, -14, 12, 40); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(8, -14, 14, 40); surco(g, [[-16, 8], [16, 8]], 1.2); }
     });
     var borde = PP.pieza({ forma: rr(46, 10, 3), color: '#D06E44', altura: 3, grosor: 3, semilla: 602, clave: clave('planta-borde', o) });
-    var tierra = PP.pieza({ forma: elipse(18, 3.4, 0, 0, 20), recto: true, color: '#6B4A2E', altura: 1, grosor: 1, semilla: 604, clave: clave('planta-tierra', o) });
+    var tierra = PP.pieza({ forma: elipsePlana(18, 3.4, 0, 0, 20), recto: true, color: '#6B4A2E', altura: 1, grosor: 1, semilla: 604, clave: clave('planta-tierra', o) });
     var tallo = PP.pieza({ forma: cinta([[0, 0], [1, -22], [0, -44]], 6), recto: true, color: '#5E9E55', altura: 1, grosor: 2, semilla: 606, clave: clave('planta-tallo', o) });
     function hoja(L, ang, color, k) {
       var f = lente(L, 8.5, ang * Math.PI / 180, 3, false);
@@ -2597,7 +2597,7 @@
   C.mariposa = function (o) {
     o = o || {};
     function ala(lado, grande, k) {
-      var forma = grande ? elipse(24, 15, lado * 22, -13, 40, -lado * 0.55) : elipse(16, 12.5, lado * 17, 15, 36, lado * 0.5);
+      var forma = grande ? elipsePlana(24, 15, lado * 22, -13, 40, -lado * 0.55) : elipsePlana(16, 12.5, lado * 17, 15, 36, lado * 0.5);
       return PP.pieza({
         forma: forma, recto: true, color: grande ? '#F08A3C' : '#F29A4A', altura: 2, grosor: 2, semilla: 640 + k, clave: clave('mariposa-ala' + k, o),
         encima: function (g) {
@@ -3040,6 +3040,155 @@
     return grupo([[cuerpo, 0, -6], [punta, -20, 12], [punta, 20, 12]]);
   };
 
+  /* ================= H. Muñeco de papel y objetos para aprender las partes del cuerpo =================
+     Pictograma de colores (no color piel) hecho de piezas sueltas, con las partes de la cara como piezas sobre una cabeza lisa.
+     Las medidas son px de una caja de 260 × 420 (la del juego Paper Pal, prototipos/science-y2-body-parts/). Cada pieza se dibuja
+     centrada en (0, 0). Los objetos traen .tam (su tamaño natural) para que el juego los ajuste a donde los ponga.
+     Sin marcas, sin partes íntimas, sin sangre: el muñeco lleva ropa lisa. */
+  var MC = { cabeza: '#BDB3EB', oreja: '#A79CDC', torso: '#7C70C9', brazo: '#9086D6', mano: '#DAD4F7', pierna: '#A99CE0', pie: '#E6E1FB' };
+
+  /* Una parte: valor cabeza, oreja, ojos, nariz, boca, torso, brazo, mano, pierna o pie; lado 'izq' o 'der' donde importa. */
+  C.parteCuerpo = function (o) {
+    o = o || {};
+    var v = o.valor || 'cabeza', der = o.lado === 'der';
+    function s(nombre, forma, color, semilla, extra) {
+      return suelta('parteCuerpo', Object.assign({}, o, { valor: nombre }), Object.assign({ forma: forma, recto: true, color: color, altura: 3, grosor: 3, semilla: semilla }, extra || {}));
+    }
+    if (v === 'cabeza') {
+      return s('cabeza', elipsePlana(84, 104, 0, 0, 64), MC.cabeza, 920, { encima: function (g) {
+        mancha(g, -34, -56, 44, 22, -0.6, 'rgba(255,255,255,.3)');
+        g.fillStyle = 'rgba(30,20,90,.08)'; poli(g, [[24, -118], [96, -118], [96, 118], [12, 118]]); g.fill();
+      } });
+    }
+    if (v === 'oreja') {
+      return s('oreja', elipsePlana(20, 29, 0, 0, 32), MC.oreja, 921, { encima: function (g) { mancha(g, der ? -3 : 3, 0, 9, 17, 0, '#8D82CC'); } });
+    }
+    if (v === 'ojos') {
+      var ojo = s('ojo', elipsePlana(21, 14, 0, 0, 28), '#FFFFFF', 922, { altura: 2, encima: function (g) {
+        g.fillStyle = '#3F7CC2'; g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#1E1426'; g.beginPath(); g.arc(0, 0, 4.4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(-3, -3, 2, 0, Math.PI * 2); g.fill();
+      } });
+      return grupo([[ojo, -27, 0], [ojo, 27, 0]]);
+    }
+    if (v === 'nariz') {
+      return s('nariz', elipsePlana(17, 17, 0, 0, 28), '#E8929F', 923, { encima: function (g) { mancha(g, -5, -5, 6, 4, -0.7, 'rgba(255,255,255,.45)'); } });
+    }
+    if (v === 'boca') {   /* sonrisa: una tira roja curva con puntas redondas */
+      return s('boca', cinta(curva(function (t) { return [-33 + 66 * t, -4 + 14 * (1 - Math.pow(2 * t - 1, 2))]; }, 16), 12), '#D9503F', 924, { altura: 2, grosor: 2, encima: function (g) {
+        g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-18, 3); g.quadraticCurveTo(0, 8, 18, 3); g.stroke();
+      } });
+    }
+    if (v === 'torso') {
+      return s('torso', rr(88, 84, 18), MC.torso, 925, { encima: function (g) {
+        g.fillStyle = '#EAE6FB'; poli(g, [[-13, -42], [13, -42], [0, -22]]); g.fill();
+        g.fillStyle = '#EAE6FB'; g.beginPath(); g.arc(0, -4, 3.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(0, 14, 3.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-46, -44, 16, 90);
+      } });
+    }
+    if (v === 'brazo') {
+      return s('brazo', rr(44, 80, 18), MC.brazo, 926, { encima: function (g) { g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-24, 26, 48, 10); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-24, -42, 12, 84); } });
+    }
+    if (v === 'mano') {
+      return s('mano', elipsePlana(22, 22, 0, 0, 28), MC.mano, 927, { encima: function (g) {
+        mancha(g, der ? -15 : 15, 4, 7, 11, der ? -0.5 : 0.5, 'rgba(120,100,200,.28)'); mancha(g, -7, -9, 8, 4, -0.6, 'rgba(255,255,255,.55)');
+      } });
+    }
+    if (v === 'pierna') {
+      return s('pierna', rr(44, 72, 16), MC.pierna, 928, { encima: function (g) { g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-24, -38, 12, 76); surco(g, [[6, -32], [6, 30]], 1.2); } });
+    }
+    /* pie */
+    return s('pie', elipsePlana(32, 20, 0, 0, 30), MC.pie, 929, { encima: function (g) {
+      [[-14, 4], [-5, 7], [5, 7], [14, 4]].forEach(function (q) { surco(g, [[q[0], q[1] - 2], [q[0], q[1] + 6]], 1.1); });
+      mancha(g, -10, -8, 9, 4, -0.3, 'rgba(255,255,255,.5)');
+    } });
+  };
+
+  /* El muñeco entero armado (para la hoja del catálogo y para quien lo necesite): mismas posiciones que en Paper Pal. */
+  C.muneco = function (o) {
+    o = o || {};
+    var partes = [];
+    /* Un grupo (los ojos son dos piezas) se abre en sus piezas: grupo() no admite grupos dentro de grupos. */
+    function ponerParte(valor, lado, dx, dy) {
+      var q = C.parteCuerpo({ valor: valor, lado: lado });
+      if (q.partes) q.partes.forEach(function (r) { partes.push([r[0], r[1] + dx, r[2] + dy]); });
+      else partes.push([q, dx, dy]);
+    }
+    ponerParte('pierna', 'izq', -24, 118); ponerParte('pierna', 'der', 24, 118); ponerParte('pie', 'izq', -32, 178); ponerParte('pie', 'der', 32, 178);
+    ponerParte('torso', 'izq', 0, 36); ponerParte('brazo', 'izq', -72, 36); ponerParte('brazo', 'der', 72, 36); ponerParte('mano', 'izq', -76, 104); ponerParte('mano', 'der', 76, 104);
+    ponerParte('cabeza', 'izq', 2, -114); ponerParte('oreja', 'izq', -104, -118); ponerParte('oreja', 'der', 104, -118);
+    ponerParte('ojos', 'izq', 0, -166); ponerParte('nariz', 'izq', 0, -102); ponerParte('boca', 'izq', 0, -38);
+    return grupo(partes);
+  };
+
+  /* Un objeto para el muñeco: gorra, lentes, audifonos, manzana, flor, lapiz, pantalon o zapatos. Trae .tam = {w, h}. */
+  C.objetoCuerpo = function (o) {
+    o = o || {};
+    var v = o.valor || 'gorra', g;
+    function s(nombre, forma, color, semilla, extra) {
+      return suelta('objetoCuerpo', { valor: v, parte: nombre }, Object.assign({ forma: forma, recto: true, color: color, altura: 2, grosor: 2, semilla: semilla }, extra || {}));
+    }
+    if (v === 'gorra') {
+      var domo = curva(function (t) { var a = Math.PI + t * Math.PI; return [-14 + 46 * Math.cos(a), 12 + 34 * Math.sin(a)]; }, 28);
+      g = grupo([
+        [s('visera', [[-6, 6], [56, 6], [63, 16], [52, 24], [-6, 22]], '#2E5A92', 940, { altura: 2 }), 0, 0],
+        [s('copa', domo, '#3F7CC2', 941, { altura: 3, encima: function (g2) { mancha(g2, -28, -4, 14, 7, -0.6, 'rgba(255,255,255,.3)'); surco(g2, [[-14, -22], [-14, 10]], 1.2); } }), 0, 0],
+        [s('boton', F.circulo(5), '#E9B44C', 942, { altura: 1, grosor: 1 }), -14, -22]
+      ]);
+      g.tam = { w: 120, h: 72 };
+    } else if (v === 'lentes') {
+      g = grupo([
+        [s('puente', rr(16, 6, 3), '#3B3542', 943), 0, -4], [s('patillaI', rr(14, 6, 3), '#3B3542', 944), -49, -8], [s('patillaD', rr(14, 6, 3), '#3B3542', 945), 49, -8],
+        [s('marco', F.circulo(20), '#3B3542', 946), -26, 0], [s('marco', F.circulo(20), '#3B3542', 946), 26, 0],
+        [s('cristal', F.circulo(15), '#CFEAF5', 947, { altura: 1, grosor: 1, encima: function (g2) { g2.fillStyle = 'rgba(255,255,255,.65)'; poli(g2, [[-12, -4], [-4, -12], [0, -12], [-12, 0]]); g2.fill(); } }), -26, 0],
+        [s('cristal', F.circulo(15), '#CFEAF5', 947, { altura: 1, grosor: 1, encima: function (g2) { g2.fillStyle = 'rgba(255,255,255,.65)'; poli(g2, [[-12, -4], [-4, -12], [0, -12], [-12, 0]]); g2.fill(); } }), 26, 0]
+      ]);
+      g.tam = { w: 100, h: 44 };
+    } else if (v === 'audifonos') {
+      var banda = cinta(curva(function (t) { var a = Math.PI + 0.02 + t * (Math.PI - 0.04); return [104 * Math.cos(a), 6 + 52 * Math.sin(a)]; }, 32), 12);
+      g = grupo([
+        [s('banda', banda, '#3B3542', 948), 0, 0],
+        [s('copa', rr(40, 66, 16), '#E9B44C', 949, { altura: 3, encima: function (g2) { g2.fillStyle = 'rgba(0,0,0,.12)'; g2.fillRect(8, -34, 14, 70); mancha(g2, -8, -14, 6, 12, 0, 'rgba(255,255,255,.35)'); } }), -104, 24],
+        [s('copa', rr(40, 66, 16), '#E9B44C', 949, { altura: 3, encima: function (g2) { g2.fillStyle = 'rgba(0,0,0,.12)'; g2.fillRect(8, -34, 14, 70); mancha(g2, -8, -14, 6, 12, 0, 'rgba(255,255,255,.35)'); } }), 104, 24]
+      ]);
+      g.tam = { w: 260, h: 120 };
+    } else if (v === 'manzana') {
+      g = C.fruta({ valor: 'manzana' });
+      g.tam = { w: 52, h: 62 };
+    } else if (v === 'flor') {
+      g = grupo([
+        [s('petalos', petalos(5, 25, 0.36), '#E86A8F', 950, { altura: 2, encima: function (g2) { for (var k = 0; k < 5; k++) { var a = -Math.PI / 2 + k * 2 * Math.PI / 5; surco(g2, [[Math.cos(a) * 9, Math.sin(a) * 9], [Math.cos(a) * 20, Math.sin(a) * 20]], 1); } } }), 0, 0],
+        [s('centro', F.circulo(8), '#F2C14E', 951, { altura: 1, grosor: 1 }), 0, 0]
+      ]);
+      g.tam = { w: 52, h: 52 };
+    } else if (v === 'lapiz') {   /* lápiz corto y grueso, inclinado: ni largo ni afilado */
+      var ang = 0.62, c = Math.cos(ang), sn = Math.sin(ang);
+      var parte = function (nombre, forma, color, semilla, dx, dy) { return [s(nombre, girar(forma, ang), color, semilla), dx * c - dy * sn, dx * sn + dy * c]; };
+      g = grupo([
+        parte('cuerpo', rr(18, 34, 5), '#F2B53A', 952, 0, -6),
+        parte('goma', rr(18, 9, 4), '#E8705A', 953, 0, -27),
+        parte('punta', [[-9, 0], [9, 0], [4, 15], [-4, 15]], '#F3D9B1', 954, 0, 11),
+        parte('mina', rr(8, 5, 2), '#3B3542', 955, 0, 24)
+      ]);
+      g.tam = { w: 56, h: 64 };
+    } else if (v === 'pantalon') {
+      g = grupo([[s('pantalon', [[-34, -44], [34, -44], [43, 44], [11, 44], [0, -6], [-11, 44], [-43, 44]], '#3F7CC2', 956, { altura: 3, encima: function (g2) {
+        g2.fillStyle = '#2E5A92'; g2.fillRect(-46, -48, 92, 14); g2.fillStyle = 'rgba(255,255,255,.14)'; g2.fillRect(-46, -48, 16, 100);
+        surco(g2, [[-26, -16], [-14, -16], [-14, -2]], 1.3); surco(g2, [[-8, -34], [-8, -6]], 1.1);
+      } }), 0, 0]]);
+      g.tam = { w: 90, h: 96 };
+    } else {   /* zapatos: un zapato (el juego pone uno en cada pie) */
+      g = grupo([
+        [s('suela', rr(64, 9, 4), '#F7EFDD', 957, { altura: 1 }), 0, 15],
+        [s('zapato', [[-28, 9], [-28, -6], [-14, -14], [-2, -8], [14, -6], [28, 6], [30, 11], [-30, 11]], '#7A5CA8', 958, { altura: 2, encima: function (g2) {
+          mancha(g2, -16, -3, 8, 3.4, -0.4, 'rgba(255,255,255,.4)'); surco(g2, [[2, -6], [8, 0]], 1.3); surco(g2, [[8, -7], [14, -1]], 1.3);
+        } }), 0, 0]
+      ]);
+      g.tam = { w: 64, h: 44 };
+    }
+    return g;
+  };
+
   /* Índice por categoría: la hoja del catálogo y quien busque piezas lo usan. */
   C.categorias = {
     mateNumeros: ['tarjeta', 'numero:42', 'numero:3.5', 'simbolo:mas', 'simbolo:menos', 'simbolo:por', 'simbolo:entre', 'simbolo:igual', 'simbolo:menor', 'simbolo:mayor', 'simbolo:%', 'digitos'],
@@ -3070,7 +3219,10 @@
     cienciasVida: ['etapa:bebe', 'etapa:nino', 'etapa:adulto', 'etapa:adultoMayor', 'huevo', 'semilla', 'brote', 'planta', 'oruga', 'crisalida', 'mariposa', 'huevo:mariposa'],
     cienciasSalud: ['fruta:manzana', 'fruta:banano', 'fruta:uvas', 'verdura:zanahoria', 'verdura:brocoli', 'vasoAgua', 'jabon', 'germen', 'cama', 'relojSueno'],
     cienciasHabitat: ['cactus', 'olaMar', 'tempano', 'hojaSelva', 'duna'],
-    cienciasLaboratorio: ['lupa', 'tuboEnsayo', 'matraz', 'termometro', 'microscopio', 'iman']
+    cienciasLaboratorio: ['lupa', 'tuboEnsayo', 'matraz', 'termometro', 'microscopio', 'iman'],
+    cienciasMuneco: ['muneco', 'parteCuerpo:cabeza', 'parteCuerpo:oreja', 'parteCuerpo:ojos', 'parteCuerpo:nariz', 'parteCuerpo:boca', 'parteCuerpo:torso', 'parteCuerpo:brazo',
+      'parteCuerpo:mano', 'parteCuerpo:pierna', 'parteCuerpo:pie', 'objetoCuerpo:gorra', 'objetoCuerpo:lentes', 'objetoCuerpo:audifonos', 'objetoCuerpo:manzana',
+      'objetoCuerpo:flor', 'objetoCuerpo:lapiz', 'objetoCuerpo:pantalon', 'objetoCuerpo:zapatos']
   };
 
   /* ================= Nombres en inglés =================
@@ -3101,7 +3253,8 @@
     intestino: 'intestines', etapa: 'life stage', huevo: 'egg', semilla: 'seed', brote: 'sprout', planta: 'potted plant', oruga: 'caterpillar',
     crisalida: 'chrysalis', mariposa: 'butterfly', fruta: 'fruit', verdura: 'vegetable', vasoAgua: 'glass of water', jabon: 'soap', germen: 'germ',
     cama: 'bed', relojSueno: 'bedtime clock', cactus: 'cactus', olaMar: 'ocean wave', tempano: 'iceberg', hojaSelva: 'jungle leaf', duna: 'sand dune',
-    lupa: 'magnifying glass', tuboEnsayo: 'test tube', matraz: 'flask', termometro: 'thermometer', microscopio: 'microscope', iman: 'horseshoe magnet'
+    lupa: 'magnifying glass', tuboEnsayo: 'test tube', matraz: 'flask', termometro: 'thermometer', microscopio: 'microscope', iman: 'horseshoe magnet',
+    muneco: 'paper pal', parteCuerpo: 'body part', objetoCuerpo: 'dress-up item'
   };
   C.inglesValores = {
     /* materiales */
@@ -3126,7 +3279,9 @@
     /* ciencias */
     mercurio: 'Mercury', venus: 'Venus', tierra: 'Earth', marte: 'Mars', jupiter: 'Jupiter', saturno: 'Saturn', urano: 'Uranus', neptuno: 'Neptune',
     nueva: 'new', cuartoCreciente: 'first quarter', cuartoMenguante: 'last quarter', bebe: 'baby', nino: 'child', adulto: 'adult', adultoMayor: 'older adult',
-    manzana: 'apple', banano: 'banana', uvas: 'grapes', zanahoria: 'carrot', brocoli: 'broccoli', mariposa: 'butterfly'
+    manzana: 'apple', banano: 'banana', uvas: 'grapes', zanahoria: 'carrot', brocoli: 'broccoli', mariposa: 'butterfly',
+    cabeza: 'head', oreja: 'ear', ojos: 'eyes', nariz: 'nose', boca: 'mouth', torso: 'torso', brazo: 'arm', mano: 'hand', pierna: 'leg', pie: 'foot',
+    gorra: 'cap', lentes: 'glasses', audifonos: 'headphones', flor: 'flower', lapiz: 'pencil', pantalon: 'trousers', zapatos: 'shoes'
   };
   /* Nombre en inglés de una entrada del catálogo: «muro:adobe» → «wall · adobe». */
   C.nombreIngles = function (entrada) {

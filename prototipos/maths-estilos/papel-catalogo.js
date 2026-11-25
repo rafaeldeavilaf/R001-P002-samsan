@@ -13,7 +13,7 @@
   var P = window.PROTO_COMUN, PP = window.SAMSAN_PAPEL, C = PP && PP.catalogo;
   var W = 960, CEL = 160, COLS = 6, CAB = 46;
 
-  var TITULOS = { mateNumeros: 'Matemáticas · números y signos', mateInstrumentos: 'Matemáticas · instrumentos', mateConteo: 'Matemáticas · conteo y valor posicional', mateFiguras: 'Matemáticas · figuras 2D', mateSolidos: 'Matemáticas · sólidos 3D', mateDesarrollos: 'Matemáticas · desarrollos de los sólidos', mateDatos: 'Matemáticas · fracciones y gráficas', construccion: 'Construcción', materiales: 'Construcción · materiales de muro', techos: 'Construcción · techos (forma y material)', aberturas: 'Construcción · puertas y ventanas', detalles: 'Construcción · detalles de fachada', suelos: 'Construcción · suelos y caminos', obra: 'Construcción · obra', vehiculos: 'Vehículos', aldea: 'Aldea (Year 2)', estacion: 'Estación (Year 6)', naturaleza: 'Naturaleza', cienciasEspacio: 'Ciencias · espacio', cienciasCuerpo: 'Ciencias · cuerpo humano', cienciasVida: 'Ciencias · seres vivos y ciclos de vida', cienciasSalud: 'Ciencias · salud', cienciasHabitat: 'Ciencias · hábitats', cienciasLaboratorio: 'Ciencias · laboratorio' };
+  var TITULOS = { mateNumeros: 'Matemáticas · números y signos', mateInstrumentos: 'Matemáticas · instrumentos', mateConteo: 'Matemáticas · conteo y valor posicional', mateFiguras: 'Matemáticas · figuras 2D', mateSolidos: 'Matemáticas · sólidos 3D', mateDesarrollos: 'Matemáticas · desarrollos de los sólidos', mateDatos: 'Matemáticas · fracciones y gráficas', construccion: 'Construcción', materiales: 'Construcción · materiales de muro', techos: 'Construcción · techos (forma y material)', aberturas: 'Construcción · puertas y ventanas', detalles: 'Construcción · detalles de fachada', suelos: 'Construcción · suelos y caminos', obra: 'Construcción · obra', vehiculos: 'Vehículos', aldea: 'Aldea (Year 2)', estacion: 'Estación (Year 6)', naturaleza: 'Naturaleza', cienciasEspacio: 'Ciencias · espacio', cienciasCuerpo: 'Ciencias · cuerpo humano', cienciasVida: 'Ciencias · seres vivos y ciclos de vida', cienciasSalud: 'Ciencias · salud', cienciasHabitat: 'Ciencias · hábitats', cienciasLaboratorio: 'Ciencias · laboratorio', cienciasMuneco: 'Ciencias · muñeco de papel y objetos (partes del cuerpo)' };
   var CORTO = { dosAguas: '2 aguas', dosAguasLado: 'lado', unaAgua: '1 agua', plano: 'plano', conico: 'cónico', cupula: 'cúpula' };
   /* «muro:adobe» o «techo:conico:pizarra»: variantes que se arman solas. */
   function variante(nombre) {
@@ -24,10 +24,12 @@
     /* Resto: C.<pieza>({ valor }) con su escala. */
     var PLANETAS = { mercurio: 2.8, venus: 2.2, tierra: 2.1, marte: 2.6, jupiter: 1.3, saturno: 0.95, urano: 1.9, neptuno: 1.95 };
     var ESC = { solido: 1.35, desarrollo: 0.95, numero: 1, simbolo: 1.2, dado: 1.5, moneda: 1.7, figura: 1.3, fraccion: 1.4, flor: 1.15, hoja: 1.25, roca: 1.35, luna: 1.5, base10: p[1] === 'centena' ? 0.85 : p[1] === 'decena' ? 0.95 : 2.2,
+      parteCuerpo: { cabeza: 0.62, oreja: 1.5, ojos: 1.6, nariz: 2.4, boca: 1.8, torso: 1.35, brazo: 1.3, mano: 2.4, pierna: 1.45, pie: 2.2 }[p[1]],
+      objetoCuerpo: { gorra: 1.1, lentes: 1.4, audifonos: 0.58, manzana: 1.9, flor: 2.2, lapiz: 1.9, pantalon: 1.4, zapatos: 2.2 }[p[1]],
       planetaSolar: PLANETAS[p[1]], huevo: 1.5, etapa: 1.2, fruta: p[1] === 'uvas' ? 1.3 : p[1] === 'banano' ? 1.45 : 1.6, verdura: 1.5 };
     /* Etiqueta corta (la celda mide 160): «planeta saturno», «cuarto creciente», «etapa adulto mayor». */
     var partes = String(p[1]).replace(/([A-Z])/g, ' $1').toLowerCase();
-    var etiq = p[0] === 'planetaSolar' ? 'planeta ' + partes : p[0] === 'luna' && /^cuarto/.test(p[1]) ? partes : p[0] === 'etapa' ? 'etapa ' + partes : p[0] + ' ' + p[1];
+    var etiq = p[0] === 'planetaSolar' ? 'planeta ' + partes : p[0] === 'luna' && /^cuarto/.test(p[1]) ? partes : p[0] === 'etapa' ? 'etapa ' + partes : (p[0] === 'parteCuerpo' || p[0] === 'objetoCuerpo') ? partes : p[0] + ' ' + p[1];
     if (p.length > 1 && C[p[0]]) return [function (ctx) { C[p[0]]({ valor: p[1] }).dibujar(ctx, 0, 0); }, ESC[p[0]] || 1, etiq];
     return null;
   }
@@ -149,7 +151,8 @@
     matraz: [una(function () { return C.matraz(); }), 1.7],
     termometro: [una(function () { return C.termometro(); }), 2.1, 'termómetro'],
     microscopio: [una(function () { return C.microscopio(); }), 1.4],
-    iman: [una(function () { return C.iman(); }), 1.8, 'imán']
+    iman: [una(function () { return C.iman(); }), 1.8, 'imán'],
+    muneco: [una(function () { return C.muneco(); }), 0.34, 'muñeco (Paper Pal)']
   };
   /* Piezas anchas: [nombre, alto, función(ctx, y)]. */
   var ANCHAS = {

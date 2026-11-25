@@ -93,7 +93,11 @@ El boceto dibuja los objetos por código (SVG plano incrustado) sobre cajas plan
 
 ## 6. Arte
 
-Solo si el boceto pasa la prueba. El muñeco y los objetos salen de la biblioteca de papel, por código. PixelLab no hace falta (cero generaciones). Los fondos usan la paleta de Science cuando se decida; hoy el bioma es mínimo.
+Hecho el 24 nov 2026, tras pasar la prueba de las rondas 1 y 2: el muñeco y los objetos salen de la biblioteca de papel (categoría `cienciasMuneco`, 19 entradas), por código.
+
+Revisión infantil (24 nov 2026, sobre la hoja del catálogo y las capturas del juego): muñeco, cabeza, oreja, ojos, nariz, boca, torso, brazo, mano, pierna, pie, gorra, lentes, audífonos, manzana, flor, pantalón y zapatos: riesgo **Ninguno**; el muñeco es lila (no color piel), lleva ropa lisa y ninguna pieza es una forma alargada con bulto. Lápiz: riesgo **Bajo**; es un objeto alargado, pero con goma redonda grande, punta corta y roma y reconocible a primera vista; si Rafael prefiere cero dudas, se acorta. Sin exactitud científica que verificar más allá de las nueve partes, que salen de la hoja de práctica.
+
+PixelLab no hace falta (cero generaciones). Los fondos usan la paleta de Science cuando se decida; hoy el bioma es mínimo.
 
 ## 7. Horas
 
@@ -113,7 +117,9 @@ Un tema de ciencias cuesta 5 a 6 h según el plan; sube por el muñeco de papel,
 
 Vigente. Rafael pidió empezar Science por este tema el 24 nov 2026, antes de terminar Maths (cambio al orden de las guías, por decisión suya). Aprobó la ficha de juego (compuerta 1) y las tres decisiones el mismo día: muñeco de papel con la cara en piezas sueltas, solo las nueve partes y voz en inglés.
 
-Boceto gris de las rondas 1 y 2 en `prototipos/science-y2-body-parts/paper-pal.js`, con el bioma mínimo `temas/science/bioma.js`; se construye en `_local/proto-science-y2-body-parts-paper-pal.html`. Se arma sobre `repaso.js` (rondas, pistas en tres peldaños, gema por ronda, voz en inglés). Rediseñado el 24 nov 2026 tras las primeras pruebas de Rafael (objetos mal puestos) y la medición: ninguna zona del muñeco mide menos de 44 px, el muñeco se escala al alto libre de la pantalla y los objetos son dibujos por código. Se verifica con `python3 tools/verify_science_y2_body_parts.py` en Chrome real (1366×768 y 390×844 obligatorios, 360×640 solo avisa): zonas, tendedero y caja de pista a la vista sin scroll, un error y un acierto de cada reto con ratón, dedo y teclado, cada objeto donde debe (relaciones espaciales escritas aparte de los datos), partida completa y cero errores de JS. Se mira entera la hoja de contacto de cada perfil, y el control negativo exige que seis copias rotas a propósito sean rechazadas. **Sigue la prueba de Rafael:** ¿se entiende sin leer instrucciones? ¿pide otra ronda? Hasta que pase, no se construyen las rondas 3 y 4, el muñeco de papel ni el generador.
+**Prueba de Rafael (24 nov 2026): pasó** la versión de las rondas 1 y 2. Después se completó el boceto: ronda 3 (rotular: tarjeta con la palabra en inglés hacia la parte que brilla), ronda 4 (jefe: tres funciones seguidas, el objeto de cada una en su parte, sin nombrar ni objeto ni parte), el muñeco y los objetos de papel por código (categoría `cienciasMuneco` de la biblioteca de papel: `parteCuerpo`, `muneco`, `objetoCuerpo`) y la verificación en Chrome real de las cuatro rondas. Sigue sin generador, sin publicar y sin tocar el motor.
+
+Boceto gris de las rondas 1 y 2 en `prototipos/science-y2-body-parts/paper-pal.js`, con el bioma mínimo `temas/science/bioma.js`; se construye en `_local/proto-science-y2-body-parts-paper-pal.html`. Se arma sobre `repaso.js` (rondas, pistas en tres peldaños, gema por ronda, voz en inglés). Rediseñado el 24 nov 2026 tras las primeras pruebas de Rafael (objetos mal puestos) y la medición: ninguna zona del muñeco mide menos de 44 px, el muñeco se escala al alto libre de la pantalla y los objetos son dibujos por código. Se verifica con `python3 tools/verify_science_y2_body_parts.py` en Chrome real (1366×768 y 390×844 obligatorios, 360×640 solo avisa): zonas, tendedero y caja de pista a la vista sin scroll, un error y un acierto de cada reto con ratón, dedo y teclado, cada objeto donde debe (relaciones espaciales escritas aparte de los datos), partida completa y cero errores de JS. Se mira entera la hoja de contacto de cada perfil, y el control negativo exige que seis copias rotas a propósito sean rechazadas. **Pendiente:** la prueba de Rafael de la versión completa (rondas 3 y 4 y el arte de papel). El generador y la publicación esperan esa prueba.
 
 Notas del boceto:
 - En el boceto las cuatro partes de la cara (eyes, ears, nose, mouth) son cajas grises sobre la cabeza, sin pupilas ni sonrisa; el muñeco gris se ve como una cara de robot. En el arte final son piezas de papel.
@@ -129,6 +135,14 @@ Notas del boceto:
   - soltar fuera del muñeco no decía nada: ahora dice «Drop it on Paper Pal.»;
   - se ocultaron el minero y la ardilla de las pantallas de ronda (son de Maths) y la barra inferior deja de ser fija en pantallas de menos de 560 px de alto.
   Sin corregir, a propósito: el primer reto regala la respuesta (la cabeza brilla desde el inicio; es el reto medio resuelto de la ficha) y el contador de gemas sube por ronda terminada, no por acierto (regla 4).
+- **Segundo agente independiente (24 nov 2026), sobre las cuatro rondas con arte de papel.** Se corrigió:
+  - en el teléfono las cajas de toque de la cara se corrían del dibujo: con ojos, nariz y boca a 48 px uno del otro, a escala chica las cajas de 44 px bajaban 12 a 23 px y el aro de la boca caía en la barbilla (el verificador no lo veía porque comparaba los objetos con las cajas, no las cajas con el dibujo). La cara quedó a 64 px entre rasgos (cabeza de 208 px, muñeco de 260 × 420) y el verificador mide que cada caja esté centrada en su dibujo (±4 px);
+  - al aparecer la pista, el muñeco saltaba 105 px a un lado en pantalla ancha: la caja de pista conserva su sitio aunque esté oculta y el tendedero tiene ancho fijo; el verificador mide también el corrimiento de lado;
+  - ronda 3: la palabra se pegaba encima de la parte y la tapaba; ahora va a la derecha del muñeco, a la altura de la parte, con una línea hasta ella;
+  - ronda 4: «That fits! But now: Walk!» contradecía al niño; ahora dice «Not this one. Listen: …». En teléfono se oculta la consigna repetida del jefe (los tres pasos ya la dicen) para que los pies queden sobre la barra tras un error;
+  - arrastrar un objeto deja de dejar seleccionado al anterior; las piernas del muñeco ya no son del azul del pantalón.
+  Sin corregir, a propósito: las pistas se suben con toques rápidos (es la escalera de pistas de `repaso.js`, sin puntaje); «Hold!» acepta solo hand (decisión anterior); la pantalla de inicio sin dibujo y el menú de rondas son de la plantilla común; el agente dijo que el aria-pressed del botón de voz no cambia, pero el código de `repaso.js` lo actualiza al pulsar (sin verificar en pantalla; es de la plantilla común).
+  **Límite conocido:** teléfono apaisado (844 × 390): la página mide más que la pantalla y hay que hacer scroll; el boceto se juega en vertical.
 - Los 44 px son el mínimo de la auditoría; para niños de 6 a 7 años se recomienda cerca de 76 px (2 cm). Las cajas de la cara llegan a 44 px, no más.
 - La cabeza se toca por arriba: su centro está tapado por las cajas de la cara.
 - Un objeto bueno en una parte buena pero no pedida («That fits! But listen») no cuenta como fallo ni sube las pistas.
