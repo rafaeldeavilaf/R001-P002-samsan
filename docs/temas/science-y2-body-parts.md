@@ -54,7 +54,7 @@ Year 2:
 ### Progresión
 
 1. **Give it to Paper Pal.** La voz dice el objeto y la parte («Hat. Head.»). Las nueve partes, un objeto por parte.
-2. **What do I use?** La voz dice una función («See!», «Hear!», «Kick!», «Hold!») y el niño toca la parte del muñeco que la hace. El muñeco la hace; con la parte equivocada lo intenta y no pasa nada. Aquí se separan arm y hand, leg y feet.
+2. **What do I use?** La voz dice una función («See!», «Hear!», «Kick!», «Hold!») y el niño toca la parte del muñeco que la hace. La parte se ilumina, el muñeco brinca y sale una estrella; con la parte equivocada no pasa nada. Aquí se separan arm y hand, leg y feet.
 3. **Label it.** Un dibujo del cuerpo con rayitas y tarjetas con la palabra escrita que se arrastran a su rayita: el formato de rotular del cuaderno.
 4. **Jefe: «Get ready!».** La voz dice tres funciones seguidas y el niño le da a Paper Pal los tres objetos en ese orden. Combina las rondas 1 a 3.
 
@@ -64,17 +64,17 @@ Sello de cada ronda: concreto (arrastrar el objeto), pictórico (ve el muñeco c
 
 | Parte | Objeto (ronda 1) | Función que dice la voz (ronda 2) |
 |---|---|---|
-| head | hat 🧢 | think |
-| eyes | glasses 👓 | see |
-| ears | headphones 🎧 | hear |
-| mouth | apple 🍎 | eat |
-| nose | flower 🌸 | smell |
+| head | hat (gorra) | think |
+| eyes | glasses | see |
+| ears | headphones | hear |
+| mouth | apple | eat |
+| nose | flower | smell |
 | arm | sleeve (caja) | reach |
-| hand | pencil ✏️ | hold |
-| leg | trousers 👖 | kick |
-| feet | shoes 👟 | walk |
+| hand | pencil | hold |
+| leg | trousers | kick |
+| feet | shoes | walk |
 
-El boceto usa emoji del sistema y cajas planas; el puesto final usa piezas de papel dibujadas por código.
+El boceto dibuja los objetos por código (SVG plano incrustado) sobre cajas planas, no con emoji del sistema: los emoji cambian de dibujo y de tamaño entre Windows, Android e iPhone, y por eso los objetos se veían mal puestos. El arte final usa piezas de la biblioteca de papel.
 
 ### Nivel del boceto, escrito a mano
 
@@ -88,6 +88,7 @@ El boceto usa emoji del sistema y cajas planas; el puesto final usa piezas de pa
 | Bioma de Science | `tools/build.py` exige `temas/<materia>/bioma.js` para armar un boceto. Para el boceto basta un bioma mínimo sin arte. | 0,3 |
 | Voz en inglés | Ya existe: `P.vozEn` de `prototipos/comun/repaso.js` (solo voces locales). El boceto lo usa con `// usa: repaso`. | 0 |
 | Arrastrar a un destino | `place` todavía no existe; el boceto lo hace dentro del minijuego, como el garaje de Español. | incluido |
+| Verificación en Chrome real | `tools/boceto_verif.py` (perfiles, auditoría de toque y contraste, hoja de contacto) y `tools/verify_science_y2_body_parts.py`, con su control negativo `tools/control_negativo_science_y2_body_parts.py`. | 2,5 (ya hechas) |
 | Muñeco y objetos de papel | Piezas nuevas para la biblioteca de papel: muñeco por partes (con las cuatro piezas de la cara) y unos 9 objetos. Solo código. | 3, después de la prueba |
 
 ## 6. Arte
@@ -102,6 +103,7 @@ Solo si el boceto pasa la prueba. El muñeco y los objetos salen de la bibliotec
 | Boceto gris de las rondas 1 y 2, con bioma mínimo y voz en inglés | 1,5 | 2 |
 | Rondas 3 y jefe, rótulos | 2 | 3 |
 | Generador, verificación y capturas | 2 | 2,5 |
+| Verificación en Chrome real | `tools/boceto_verif.py` (perfiles, auditoría de toque y contraste, hoja de contacto) y `tools/verify_science_y2_body_parts.py`, con su control negativo `tools/control_negativo_science_y2_body_parts.py`. | 2,5 (ya hechas) |
 | Muñeco y objetos de papel | 3 | 4 |
 | Total | 9,5 | 13 |
 
@@ -111,10 +113,23 @@ Un tema de ciencias cuesta 5 a 6 h según el plan; sube por el muñeco de papel,
 
 Vigente. Rafael pidió empezar Science por este tema el 24 nov 2026, antes de terminar Maths (cambio al orden de las guías, por decisión suya). Aprobó la ficha de juego (compuerta 1) y las tres decisiones el mismo día: muñeco de papel con la cara en piezas sueltas, solo las nueve partes y voz en inglés.
 
-Boceto gris de las rondas 1 y 2 en `prototipos/science-y2-body-parts/paper-pal.js`, con el bioma mínimo `temas/science/bioma.js`; se construye en `_local/proto-science-y2-body-parts-paper-pal.html`. Se arma sobre `repaso.js` (rondas, pistas en tres peldaños, gema por ronda, voz en inglés). Jugado por Claude con Playwright (ratón con arrastre, toque con tap y con arrastre, teclado), con un error antes de cada acierto, a 1366×768 y 390×844: se completa la partida sin errores de JS ni scroll lateral. **Sigue la prueba de Rafael:** ¿se entiende sin leer instrucciones? ¿pide otra ronda? Hasta que pase, no se construyen las rondas 3 y 4, el muñeco de papel ni el generador.
+Boceto gris de las rondas 1 y 2 en `prototipos/science-y2-body-parts/paper-pal.js`, con el bioma mínimo `temas/science/bioma.js`; se construye en `_local/proto-science-y2-body-parts-paper-pal.html`. Se arma sobre `repaso.js` (rondas, pistas en tres peldaños, gema por ronda, voz en inglés). Rediseñado el 24 nov 2026 tras las primeras pruebas de Rafael (objetos mal puestos) y la medición: ninguna zona del muñeco mide menos de 44 px, el muñeco se escala al alto libre de la pantalla y los objetos son dibujos por código. Se verifica con `python3 tools/verify_science_y2_body_parts.py` en Chrome real (1366×768 y 390×844 obligatorios, 360×640 solo avisa): zonas, tendedero y caja de pista a la vista sin scroll, un error y un acierto de cada reto con ratón, dedo y teclado, cada objeto donde debe (relaciones espaciales escritas aparte de los datos), partida completa y cero errores de JS. Se mira entera la hoja de contacto de cada perfil, y el control negativo exige que seis copias rotas a propósito sean rechazadas. **Sigue la prueba de Rafael:** ¿se entiende sin leer instrucciones? ¿pide otra ronda? Hasta que pase, no se construyen las rondas 3 y 4, el muñeco de papel ni el generador.
 
 Notas del boceto:
 - En el boceto las cuatro partes de la cara (eyes, ears, nose, mouth) son cajas grises sobre la cabeza, sin pupilas ni sonrisa; el muñeco gris se ve como una cara de robot. En el arte final son piezas de papel.
-- El tendedero va al lado del muñeco en pantalla ancha y arriba en el teléfono, para que los pies queden siempre a la vista (en un portátil de 768 px de alto, con el tendedero arriba, los pies quedaban fuera de la pantalla y no se podía arrastrar hasta ellos).
+- El tendedero va al lado del muñeco en pantalla ancha y arriba en el teléfono. En pantallas de menos de 820 px de alto se oculta el título de la página, y el muñeco se escala (nunca menos de 0,72) para que los pies queden a la vista sin scroll; las cajas de toque conservan 44 px aunque el dibujo sea más chico.
+- Límite conocido: en un teléfono bajo (360×640) los pies quedan debajo de la pantalla y hay que hacer scroll. El verificador lo avisa, no lo corta.
+- **Prueba con un agente independiente (24 nov 2026).** Un agente jugó el boceto con ojos de niño de 6 a 7 años (ratón, dedo, teclado, apaisado, cambios de ventana) y encontró lo que las medidas no veían. Se corrigió:
+  - el primer reto castigaba al niño que acertaba: el centro de la cabeza está tapado por las cajas de la cara y soltar el sombrero ahí daba «no va en la nariz». Ahora la cabeza contiene a la cara (`DENTRO` en `paper-pal.js`);
+  - tras un error el muñeco bajaba 57 a 82 px porque aparecía la caja de pista: ahora esa caja va a la derecha del muñeco (pantalla ancha) o con su sitio reservado arriba (teléfono), y un error no mueve nada;
+  - tras un fallo se perdía el objeto elegido: ahora sigue elegido y la parte correcta, tocada enseguida, vale;
+  - ronda 2: «Hold!» acepta solo hand y «Reach up!» acepta arm y hand; «Step in the puddle!» acepta feet y leg; las pistas dicen «the end of the arm» y «the end of the legs», para no contradecir lo que el niño acaba de tocar;
+  - los ojos se fundían en una mancha en el teléfono: los dos óvalos ahora se reparten el ancho de la caja, y ojos, nariz y boca no se pisan al escalar;
+  - tras acertar quedaba la caja de pista vieja y HINT activo: se oculta la caja y se apaga HINT;
+  - soltar fuera del muñeco no decía nada: ahora dice «Drop it on Paper Pal.»;
+  - se ocultaron el minero y la ardilla de las pantallas de ronda (son de Maths) y la barra inferior deja de ser fija en pantallas de menos de 560 px de alto.
+  Sin corregir, a propósito: el primer reto regala la respuesta (la cabeza brilla desde el inicio; es el reto medio resuelto de la ficha) y el contador de gemas sube por ronda terminada, no por acierto (regla 4).
+- Los 44 px son el mínimo de la auditoría; para niños de 6 a 7 años se recomienda cerca de 76 px (2 cm). Las cajas de la cara llegan a 44 px, no más.
+- La cabeza se toca por arriba: su centro está tapado por las cajas de la cara.
 - Un objeto bueno en una parte buena pero no pedida («That fits! But listen») no cuenta como fallo ni sube las pistas.
 - «Kick!» acepta leg y feet, porque se patea con la pierna y el pie.

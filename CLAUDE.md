@@ -18,7 +18,8 @@ python3 tools/arte/prueba_grises.py    # capturas en grises y contraste de panel
 python3 tools/arte/prueba_pipeline.py  # prueba procesar.py y tiles.py con PNG sintéticos
 node tools/verify_mundo.js             # lógica de la capa del mundo (assets/mundo/)
 python3 tools/panel_la_mina.py         # mide en navegador lo que evalúa el panel de La Mina (no es CI)
-node tools/humo_prototipos.js          # los bocetos de prototipos/ cargan sin errores de JS
+node tools/humo_prototipos.js          # los bocetos de prototipos/ cargan sin errores de JS (jsdom: no ve el diseño)
+python3 tools/verify_<materia>_<tema>.py  # un boceto en Chrome real: zonas de toque, geometría, hoja de contacto (usa tools/boceto_verif.py)
 git add -A && git commit -m "..." && git push   # Actions verifica y publica
 ```
 
@@ -76,6 +77,8 @@ Las mecánicas `bridge`, `ruler`, `planks`, `lift`, `rule`, `machine` y `smash` 
 - [ ] Cada escena tocada tiene prueba que resuelve todas sus variantes con la solución declarada y falla con una incorrecta, con ratón, táctil simulado y teclado.
 - [ ] `tools/arte/prueba_grises.py` pasa si se tocó arte o interfaz.
 - [ ] Capturas de la pantalla cambiada en 1366×768 y 390×844, revisadas.
+- [ ] Un boceto o pantalla con piezas interactivas pasa su verificación en Chrome real (`tools/boceto_verif.py`): zonas de toque de 44 px o más, todo a la vista sin scroll, cada objeto donde debe, y su hoja de contacto se mira entera, no una muestra. Se hace también un control negativo (una copia rota a propósito que la prueba debe rechazar).
+- [ ] Nada depende del dibujo de emoji del sistema: cambia entre aparatos. Los objetos van dibujados por código (SVG) o con los íconos de Twemoji que ya incrusta `tools/gen/iconos_twemoji.py`.
 - [ ] El commit pasa el hook de anonimato y Actions queda en verde.
 - [ ] Horas usadas comparadas contra el tope de la etapa en curso.
 - [ ] `docs/decisiones-vigentes.md` actualizado en el mismo commit si cambió un estado, una decisión o el avance del plan.

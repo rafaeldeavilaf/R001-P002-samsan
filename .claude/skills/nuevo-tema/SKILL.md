@@ -41,7 +41,14 @@ Antes de escenas, generador o arte:
    - el nivel escrito a mano;
    - tope de 1 h.
 
-   Prueba única: `python3 tools/build.py && node tools/humo_prototipos.js`.
+   Pruebas: `python3 tools/build.py && node tools/humo_prototipos.js` (el humo corre en jsdom: solo prueba que el JS carga, no el diseño) **y** la verificación en Chrome real, `python3 tools/verify_<materia>_<tema>.py`, escrita sobre `tools/boceto_verif.py` (ver `tools/verify_science_y2_body_parts.py`):
+   - zonas de toque de 44 px o más (para un niño de 6 a 7 años, lo ideal es ~76 px);
+   - todas las zonas y el tendedero a la vista sin scroll en 1366×768 y 390×844;
+   - cada objeto o respuesta donde debe quedar, con relaciones espaciales escritas **aparte** de los datos del boceto (si se comparan contra los mismos datos, un error de posición pasa);
+   - un error y un acierto de cada reto, con ratón, dedo (toque y arrastre) y teclado;
+   - una hoja de contacto por perfil que se MIRA ENTERA antes de dársela a Rafael;
+   - un control negativo: una copia rota a propósito que la prueba debe rechazar. Si no la rechaza, la prueba no mira.
+   Los objetos del boceto no son emoji del sistema (cambian entre aparatos): se dibujan por código (SVG) o con Twemoji.
 3. **Prueba de Rafael.** Él (y si puede, el jugador) lo juega 3 minutos:
    - ¿se entiende sin leer instrucciones?
    - ¿pide otra ronda?
