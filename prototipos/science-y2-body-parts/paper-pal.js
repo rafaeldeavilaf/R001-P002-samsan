@@ -36,11 +36,11 @@
   var OBJ = {
     hat:        { n: 'hat',        parte: 'head',  valor: 'gorra',     puestos: [{ x: 72, y: -22, w: 120, h: 72 }] },
     glasses:    { n: 'glasses',    parte: 'eyes',  valor: 'lentes',    puestos: [{ x: 80, y: 30, w: 100, h: 44 }] },
-    headphones: { n: 'headphones', parte: 'ears',  valor: 'audifonos', puestos: [{ x: 0, y: 40, w: 260, h: 120 }] },
+    headphones: { n: 'headphones', parte: 'ears',  valor: 'audifonos', puestos: [{ x: 0, y: -18, w: 260, h: 152 }] },
     apple:      { n: 'apple',      parte: 'mouth', valor: 'manzana',   puestos: [{ x: 108, y: 156, w: 44, h: 48 }] },
     flower:     { n: 'flower',     parte: 'nose',  valor: 'flor',      puestos: [{ x: 106, y: 92, w: 48, h: 48 }] },
     pencil:     { n: 'pencil',     parte: 'hand',  valor: 'lapiz',     puestos: [{ x: 24, y: 288, w: 56, h: 64 }] },
-    trousers:   { n: 'trousers',   parte: 'leg',   valor: 'pantalon',  puestos: [{ x: 80, y: 284, w: 100, h: 96 }] },
+    trousers:   { n: 'trousers',   parte: 'leg',   valor: 'pantalon',  puestos: [{ x: 80, y: 284, w: 100, h: 88 }] },
     shoes:      { n: 'shoes',      parte: 'feet',  valor: 'zapatos',   puestos: [{ x: 66, y: 374, w: 64, h: 44 }, { x: 130, y: 374, w: 64, h: 44 }] }
   };
   var PARTES = ['head', 'eyes', 'ears', 'mouth', 'nose', 'arm', 'hand', 'leg', 'feet'];
@@ -71,10 +71,18 @@
   function vale(soltada, pedida) { return soltada === pedida || (DENTRO[pedida] || []).indexOf(soltada) >= 0; }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+  /* Una pregunta en ingles por objeto, para que el niño piense en la funcion y no solo oiga dos palabras sueltas
+     («Flower. Nose.» no dice nada a un niño de 6 años; «What do we smell a flower with?» si). Rafael lo pidio al jugar. */
+  var PREGUNTA = {
+    hat: 'What do we wear a hat on?', glasses: 'What do we see with?', headphones: 'What do we hear with?',
+    apple: 'What do we eat an apple with?', flower: 'What do we smell a flower with?', pencil: 'What do we hold a pencil with?',
+    trousers: 'What do we wear trousers on?', shoes: 'What do we wear shoes on?'
+  };
+
   /* Ronda 1: el objeto y la parte. «linea» es lo que cuelga del tendedero. */
   function dar(obj, linea, extra) {
-    var o = OBJ[obj], it = { t: 'dar', objeto: obj, parte: o.parte, linea: linea,
-      texto: cap(o.n) + '. ' + cap(o.parte) + '.', voz: o.n + '. ' + o.parte + '.',
+    var o = OBJ[obj], it = { t: 'dar', objeto: obj, parte: o.parte, linea: linea, pregunta: PREGUNTA[obj],
+      texto: cap(o.n) + '. ' + cap(o.parte) + '.', voz: PREGUNTA[obj] + ' ' + cap(o.n) + '. ' + cap(o.parte) + '.',
       bien: 'The ' + o.n + (o.n.slice(-1) === 's' ? ' go' : ' goes') + ' on the ' + o.parte + '.' };
     for (var k in (extra || {})) it[k] = extra[k];
     return it;
@@ -148,7 +156,7 @@
   /* Un objeto de la biblioteca ajustado a una caja de w × h. */
   function pintarObjeto(id, w, h) {
     var pz = C && C.objetoCuerpo({ valor: OBJ[id].valor }), t = (pz && pz.tam) || { w: w, h: h };
-    return lienzo(w, h, 14, function (g) {
+    return lienzo(w, h, 44, function (g) {   /* 44 px de margen: las sombras del papel llegan lejos y con menos se cortaban en seco (un recuadro visible) */
       var sc = Math.min(w / t.w, h / t.h);
       g.translate(w / 2, h / 2); g.scale(sc, sc); pz.dibujar(g, 0, 0);
     });
@@ -261,6 +269,8 @@
     '@media (max-width:480px){.pp-linea{display:grid;width:100%;box-sizing:border-box;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:4px;padding:8px 4px 4px}.pp-obj{min-width:0;min-height:80px;padding:4px 2px}.pp-obj small{font-size:.72rem}.pp-ico{width:56px;height:40px}.pp-carta{min-width:0;font-size:1.2rem}}',
     /* Pantallas bajas (portatiles, telefonos): fuera el titulo de la pagina para que el muñeco entero quede a la vista. */
     '@media (max-height:900px){.k-pagina > header{display:none}.k-pagina{padding-top:8px}.rp-mundo{margin-top:0}}',
+    '.pp-pregunta{margin:0 0 2px;text-align:center;font-weight:800;font-size:1.1rem;line-height:1.2;color:#5C4A3B;text-wrap:balance}',
+    '@media (max-width:480px){.pp-pregunta{font-size:.95rem}}',
     '.pp-burbuja{min-height:52px;margin:0;text-align:center}',
     '.pp-burbuja svg{display:inline-block}',
     /* Jefe en telefono: los tres pasos ya dicen lo que hay que hacer; sin la consigna repetida el muñeco entero cabe sobre la barra. */
@@ -344,7 +354,7 @@
       : esJefe ? '<div class="pp-pasos" id="pp-pasos" aria-live="polite">' + item.pasos.map(function (p, i) { return '<span class="pp-paso' + (i === 0 ? ' is-ahora' : '') + '" data-paso="' + i + '">' + esc(p.voz) + '</span>'; }).join('') + '</div>' : '';
     host.innerHTML =
       '<div class="pp-escena' + (esJefe ? ' pp-jefe' : '') + '" id="pp-escena">' +
-        '<p class="rp-consigna" id="pp-consigna">' + esc(item.texto) + '</p>' + arriba +
+        '<p class="rp-consigna" id="pp-consigna">' + esc(item.texto) + '</p>' + (item.pregunta ? '<p class="pp-pregunta" id="pp-pregunta">' + esc(item.pregunta) + '</p>' : '') + arriba +
         '<div class="pp-juego">' + linea + '<div class="pp-muneco" id="pp-muneco"><span class="pp-arte" id="pp-arte"></span>' + zonasHTML + '</div></div>' +
       '</div>';
     /* La caja de pista de repaso.js queda DESPUES del juego y, tras un error, la barra fija (que crece con el mensaje) la tapa.
@@ -484,7 +494,7 @@
           return;
         }
         marcar('is-no', parte, 400); sacudir('is-mal'); P.sonido('mal');
-        if (vale(parte, o.parte)) ctx.mensaje('That fits! But listen: ' + item.voz, 'mal');           /* una pareja buena, pero no la pedida */
+        if (vale(parte, o.parte)) ctx.mensaje('That fits! But listen: ' + item.texto, 'mal');           /* una pareja buena, pero no la pedida */
         else ctx.fallo('Oops! Not the ' + parte + '. Try again.');
         P.vozEn(item.voz);   /* el objeto elegido sigue elegido: el niño puede tocar enseguida la parte correcta */
       } else if (esRot) {

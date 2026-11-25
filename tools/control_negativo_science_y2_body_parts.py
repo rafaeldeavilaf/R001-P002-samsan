@@ -22,7 +22,11 @@ ROTURAS = {
     "zonas chicas (muñeco a 60 % y sin minimo de 44)": [("k = Math.max(0.72, Math.min(1, libre / MUN.h));", "k = 0.6;"),
                                                         ("Math.max(44, z.w * k), h = Math.max(44, z.h * k)", "(z.w * k), h = (z.h * k)")],
     "sombrero sobre la nariz": [("puestos: [{ x: 72, y: -22, w: 120, h: 72 }]", "puestos: [{ x: 100, y: 96, w: 60, h: 40 }]")],
-    "audifonos chicos (no llegan a las orejas)": [("puestos: [{ x: 0, y: 40, w: 260, h: 120 }]", "puestos: [{ x: 90, y: 40, w: 80, h: 40 }]")],
+    "audifonos chicos (no llegan a las orejas)": [("puestos: [{ x: 0, y: -18, w: 260, h: 152 }]", "puestos: [{ x: 90, y: 40, w: 80, h: 40 }]")],
+    # Lo que vio Rafael en la segunda prueba:
+    "audifonos con la banda sobre los ojos": [("puestos: [{ x: 0, y: -18, w: 260, h: 152 }]", "puestos: [{ x: 0, y: 40, w: 260, h: 152 }]")],
+    "la ronda 1 sin la pregunta que guia al niño (solo «Flower. Nose.»)": [("(item.pregunta ? '<p class=\"pp-pregunta\"", "(false ? '<p class=\"pp-pregunta\"")],
+    "sombra del objeto recortada en un recuadro": [("return lienzo(w, h, 44, function (g) {", "return lienzo(w, h, 14, function (g) {")],
     "zapatos juntos en medio": [("puestos: [{ x: 66, y: 374, w: 64, h: 44 }, { x: 130, y: 374, w: 64, h: 44 }]", "puestos: [{ x: 98, y: 374, w: 64, h: 44 }]")],
     "el muñeco baja y los pies quedan fuera": [("mun.style.marginTop = Math.round(22 * k) + 'px';", "mun.style.marginTop = '240px';")],
     "sin reservar espacio para la caja de pista": [("- arribaY - 22 - reserva;", "- arribaY - 22;")],
@@ -44,8 +48,9 @@ def main():
     os.makedirs(os.path.dirname(TMP), exist_ok=True)
     ciegas = []
     desde = next((int(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("--desde=")), 0)   # reanudar: --desde=5 salta las 5 primeras
+    hasta = next((int(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("--hasta=")), 10 ** 6)   # --desde=3 --hasta=6: solo las roturas 3, 4 y 5
     for n, (nombre, cambios) in enumerate(ROTURAS.items()):
-        if n < desde:
+        if n < desde or n >= hasta:
             continue
         roto = original
         for a, b in cambios:

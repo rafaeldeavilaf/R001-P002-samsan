@@ -133,6 +133,26 @@ PIXELES_JS = """() => { const mal = [];
   return mal.slice(0, 5); }"""
 
 
+# Pixeles opacos del dibujo de un objeto puesto. BORDE_JS: cuantos hay en las 4 orillas de cada lienzo (debe ser 0: si no, la sombra se recorto).
+BORDE_JS = """(id) => [...document.querySelectorAll('.pp-puesto[data-obj="' + id + '"] canvas')].map(c => {
+  const g = c.getContext('2d'), w = c.width, h = c.height; let n = 0;
+  const cuenta = (x, y, ww, hh) => { const d = g.getImageData(x, y, ww, hh).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 6) n++; };
+  cuenta(0, 0, w, 1); cuenta(0, h - 1, w, 1); cuenta(0, 0, 1, h); cuenta(w - 1, 0, 1, h); return n; })"""
+# TAPA_JS: partes ajenas cuya caja queda cubierta por mas de 12 % de pixeles opacos del dibujo del objeto.
+TAPA_JS = """([id, zonas]) => { const mal = [];
+  for (const c of document.querySelectorAll('.pp-puesto[data-obj="' + id + '"] canvas')) {
+    const b = c.getBoundingClientRect(), g = c.getContext('2d'), sx = c.width / b.width, sy = c.height / b.height;
+    for (const z of zonas) {
+      const x0 = Math.max(z.x, b.left), y0 = Math.max(z.y, b.top), x1 = Math.min(z.x + z.w, b.right), y1 = Math.min(z.y + z.h, b.bottom);
+      if (x1 <= x0 || y1 <= y0) continue;
+      const d = g.getImageData(Math.round((x0 - b.left) * sx), Math.round((y0 - b.top) * sy), Math.max(1, Math.round((x1 - x0) * sx)), Math.max(1, Math.round((y1 - y0) * sy))).data;
+      let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++;
+      const f = n / (d.length / 4), area = (x1 - x0) * (y1 - y0) / (z.w * z.h);
+      if (f * area > 0.12) mal.push(z.p + ' ' + Math.round(f * area * 100) + ' %');
+    }
+  } return mal; }"""
+
+
 def esperar_muneco(pg):
     pg.wait_for_selector("#pp-muneco .pp-zona", timeout=8000)
     pg.wait_for_timeout(250)
@@ -217,6 +237,12 @@ def verificar_reto(ctx, perfil, datos, ronda, i, item, hojas):
         caja.comprobar(sorted(o["id"] for o in g["objs"]) == sorted(lista_linea(item)), donde, "el tendedero trae lo del reto", [o["id"] for o in g["objs"]])
     if tipo == "jefe":
         caja.comprobar(len(g["pasos"]) == 3 and "is-ahora" in g["pasos"][0], donde, "el jefe muestra sus 3 pasos y marca el primero", g["pasos"])
+    if tipo == "dar":
+        # Rafael: «Flower. Nose.» no se entiende a los 6 años; hace falta una pregunta en ingles sobre la funcion, visible y bajo la consigna.
+        q = pg.evaluate("() => { const e = document.querySelector('#pp-pregunta'); if (!e) return null; const r = e.getBoundingClientRect(); return { t: e.textContent, w: r.width, h: r.height, y: r.top, fs: parseFloat(getComputedStyle(e).fontSize) }; }")
+        caja.comprobar(bool(q) and q["t"].strip().endswith("?") and q["t"].startswith("What do we") and q["h"] > 0 and q["fs"] >= 15, donde,
+                       "el reto trae una pregunta en ingles sobre la funcion (visible, 15 px o mas)", q, ob)
+        caja.comprobar(bool(q) and q["t"] == item["pregunta"], donde, "la pregunta es la de su objeto", q and q["t"], ob)
     caja.comprobar(not pg.evaluate(PIXELES_JS), donde, "ninguna parte de la pantalla es pixel art", pg.evaluate(PIXELES_JS), ob)
     caja.comprobar(not zonas_descentradas(g, datos), donde, "cada caja de toque esta centrada en su dibujo (±4 px)", zonas_descentradas(g, datos)[:3], ob)
     a = V.auditar(pg, perfil)
@@ -310,7 +336,18 @@ def verificar_reto(ctx, perfil, datos, ronda, i, item, hojas):
                 parte_o = datos["objetos"][ido]["parte"]
                 zs = [z for z in g3["zonas"] if z["p"] == parte_o]
                 x0, y0 = min(z["x"] for z in zs), min(z["y"] for z in zs); x1, y1 = max(z["x"] + z["w"] for z in zs), max(z["y"] + z["h"] for z in zs)
-                caja.comprobar(x0 - 6 <= cx <= x1 + 6 and y0 - 6 <= cy <= y1 + 6, d2, "el centro del objeto cae sobre su parte (o entre sus dos cajas)", "centro %.0f,%.0f caja %.0f-%.0f,%.0f-%.0f" % (cx, cy, x0, x1, y0, y1), ob)
+                # El objeto cubre su parte: su centro cae sobre ella, o (objetos grandes como los audifonos, cuyo dibujo rodea la cabeza)
+                # su caja cubre toda la parte y el centro esta alineado con ella de lado.
+                cubre = p["x"] <= x0 + 6 and p["x"] + p["w"] >= x1 - 6 and p["y"] <= y0 + 6 and p["y"] + p["h"] >= y1 - 6 and x0 - 6 <= cx <= x1 + 6
+                caja.comprobar((x0 - 6 <= cx <= x1 + 6 and y0 - 6 <= cy <= y1 + 6) or cubre, d2, "el objeto esta sobre su parte (centro encima, o su caja la cubre entera)", "centro %.0f,%.0f caja %.0f-%.0f,%.0f-%.0f" % (cx, cy, x0, x1, y0, y1), ob)
+                # Lo que se ve de verdad, medido en los pixeles del dibujo (Rafael vio los audifonos con la banda sobre los ojos
+                # y un recuadro recortado al borde de la sombra): (1) el borde del lienzo esta vacio; (2) el dibujo no tapa las otras partes.
+                borde = pg.evaluate(BORDE_JS, ido)
+                caja.comprobar(all(b == 0 for b in borde), d2, "el dibujo del objeto no se corta en el borde de su lienzo (sombra recortada)", borde, ob)
+                permitidas = {parte_o} | set({"head": ["eyes", "nose", "mouth"]}.get(parte_o, []))
+                ajenas = [z for z in g3["zonas"] if z["p"] not in permitidas and z["p"] != "head"]
+                tapa = pg.evaluate(TAPA_JS, [ido, ajenas])
+                caja.comprobar(not tapa, d2, "el dibujo del objeto no tapa otras partes del muñeco", tapa, ob)
                 m = g3["mun"]
                 caja.comprobar(p["x"] >= m["x"] - 4 and p["x"] + p["w"] <= m["x"] + m["w"] + 4 and p["y"] >= m["y"] - 30 * kk and p["y"] + p["h"] <= m["y"] + m["h"] + 4, d2, "el objeto no se sale del muñeco", obligatorio=ob)
         if tipo == "jefe":

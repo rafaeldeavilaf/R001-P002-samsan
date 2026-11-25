@@ -3160,13 +3160,15 @@
       ]);
       g.tam = { w: 100, h: 44 };
     } else if (v === 'audifonos') {
-      var banda = cinta(curva(function (t) { var a = Math.PI + 0.02 + t * (Math.PI - 0.04); return [104 * Math.cos(a), 6 + 52 * Math.sin(a)]; }, 32), 12);
+      /* La banda pasa por ENCIMA de la cabeza (no por la frente): un arco que sale de las dos copas (a la altura de las orejas)
+         y sube hasta el borde de arriba. El grupo esta centrado en su caja de 260 × 152: copas en y = +42, banda hasta y = -76. */
+      var banda = cinta(curva(function (t) { var a = Math.PI + 0.02 + t * (Math.PI - 0.04); return [104 * Math.cos(a), 42 + 98 * Math.sin(a)]; }, 32), 12);
       g = grupo([
         [s('banda', banda, '#3B3542', 948), 0, 0],
-        [s('copa', rr(40, 66, 16), '#E9B44C', 949, { altura: 3, encima: function (g2) { g2.fillStyle = 'rgba(0,0,0,.12)'; g2.fillRect(8, -34, 14, 70); mancha(g2, -8, -14, 6, 12, 0, 'rgba(255,255,255,.35)'); } }), -104, 24],
-        [s('copa', rr(40, 66, 16), '#E9B44C', 949, { altura: 3, encima: function (g2) { g2.fillStyle = 'rgba(0,0,0,.12)'; g2.fillRect(8, -34, 14, 70); mancha(g2, -8, -14, 6, 12, 0, 'rgba(255,255,255,.35)'); } }), 104, 24]
+        [s('copa', rr(40, 66, 16), '#E9B44C', 949, { altura: 3, encima: function (g2) { g2.fillStyle = 'rgba(0,0,0,.12)'; g2.fillRect(8, -34, 14, 70); mancha(g2, -8, -14, 6, 12, 0, 'rgba(255,255,255,.35)'); } }), -104, 42],
+        [s('copa', rr(40, 66, 16), '#E9B44C', 949, { altura: 3, encima: function (g2) { g2.fillStyle = 'rgba(0,0,0,.12)'; g2.fillRect(8, -34, 14, 70); mancha(g2, -8, -14, 6, 12, 0, 'rgba(255,255,255,.35)'); } }), 104, 42]
       ]);
-      g.tam = { w: 260, h: 120 };
+      g.tam = { w: 260, h: 152 };
     } else if (v === 'manzana') {
       g = C.fruta({ valor: 'manzana' });
       g.tam = { w: 52, h: 62 };
