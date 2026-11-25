@@ -7,7 +7,7 @@ CONTROL NEGATIVO de tools/verify_science_y2_body_parts.py
     python3 tools/control_negativo_science_y2_body_parts.py
 
 Una prueba que siempre da cero fallas puede no estar mirando (skill webapp-verificacion). Aqui se rompe
-a proposito una copia del boceto, de diez maneras, y se exige que el verificador la rechace (codigo 1).
+a proposito una copia del boceto, de doce maneras, y se exige que el verificador la rechace (codigo 1).
 Si alguna pasa, el verificador esta ciego a ese error y hay que arreglarlo antes de fiarse de el.
 Cada vuelta usa --rapido (solo los perfiles obligatorios y una muestra de retos): unos 3 minutos; en total, unos 30.
 """
@@ -31,6 +31,9 @@ ROTURAS = {
     "la palabra de la ronda 3 tapa su parte": [("borde = (MUN.w + 8) * k;", "borde = centroDe(e.getAttribute('data-parte')).x * k;")],
     "el muñeco se corre de lado al aparecer la pista": [("margin:6px 0 0}.pp-juego .rp-caja[hidden]{display:block;visibility:hidden}}", "margin:6px 0 0}.pp-juego .rp-caja[hidden]{display:none}}")],
     "el jefe repite su consigna en el telefono (los pies quedan fuera)": [("'@media (max-width:480px){.pp-jefe .rp-consigna{display:none}}',", "")],
+    # Lo que rechazo Rafael al jugar: el marco de pixel art de la plantilla de repaso:
+    "el marco vuelve a ser pixel art": [("background-position:center;image-rendering:auto;", "background-position:center;image-rendering:pixelated;")],
+    "la estrella vuelve a ser la de pixeles": [("  P.estrellaSVG = function (px) {\n    return iconoPapel(", "  P.estrellaSVG_ = function (px) {\n    return iconoPapel(")],
 }
 
 

@@ -4,8 +4,9 @@
 /* ============================================================
    PAPER PAL — Science Year 2, Body parts (boceto con arte de papel)
    Ficha: docs/temas/science-y2-body-parts.md (secciones 3 y 4).
-   Verbo: dar y usar (place, modo destinos). Un muñeco de papel de colores (piezas de la biblioteca
+   Verbo: dar y usar (place, modo destinos). Un niño de cartón (piezas de la biblioteca
    de papel: C.parteCuerpo y C.objetoCuerpo, dibujadas por codigo) con la cara en piezas sueltas.
+   Todo el juego va en papel: el marco, la gema y la estrella tambien (ver «Cascaron de papel»); nada de pixel art.
    Cada parte del cuerpo es una caja de toque de 44 px o mas (se mide en tools/verify_science_y2_body_parts.py).
    Nueve partes: head, eyes, ears, mouth, nose, arm, hand, leg, feet.
    Ronda 1 «Give it to Paper Pal»: la voz dice el objeto y la parte («Hat. Head.») y el
@@ -168,6 +169,71 @@
     });
   }
 
+  /* ====================== CASCARON DE PAPEL ======================
+     La plantilla comun de repaso (repaso.js) viene vestida con el mundo de pixel art de la Caverna: marco de roca con antorchas,
+     gema y estrella de pixeles, pantalla inicial con el explorador. Aqui todo eso se cambia por papel y carton, para que el
+     juego entero se vea del mismo material que el muñeco (Rafael lo pidio al jugarlo: «el fondo es pixel art y lo demas tiene
+     arte de pc»). La plantilla llama a P.texturaRoca, P.gemaSVG, P.estrellaSVG, P.inicio y P.final en cada pantalla, asi que
+     basta con reemplazarlas aqui, antes de P.repaso. El CSS de las pantallas va al final de los estilos. */
+  var ICONOS = {};
+  /* Un icono de papel de px de ancho (la forma son puntos centrados en 0,0); se dibuja al doble y se reduce, para que el bisel no pese. */
+  function iconoPapel(id, forma, color, px, encima) {
+    if (!PP) return '';
+    var xs = forma.map(function (q) { return q[0]; }), ys = forma.map(function (q) { return q[1]; });
+    var ancho = Math.max.apply(null, xs) - Math.min.apply(null, xs), alto = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+    var k2 = px < 60 ? 2 : 1, s = px * k2 / ancho, f = 1 / k2, clave = id + px, c = ICONOS[clave];
+    if (!c) {
+      var p = PP.pieza({ forma: forma.map(function (q) { return [q[0] * s, q[1] * s]; }), recto: true, color: color, altura: 1, grosor: 2, semilla: 77, clave: 'pp-ico-' + clave,
+        encima: function (g) { g.save(); g.scale(s, s); encima(g); g.restore(); } });
+      if (!p) return '';
+      c = ICONOS[clave] = { p: p, url: p.lienzo.toDataURL() };
+    }
+    var h = alto * px / ancho, q = c.p;
+    return '<span class="pp-icono" aria-hidden="true" style="width:' + px + 'px;height:' + Math.round(h) + 'px"><img alt="" src="' + c.url + '" style="left:' +
+      (px / 2 - q.ox * f).toFixed(1) + 'px;top:' + (h / 2 - q.oy * f).toFixed(1) + 'px;width:' + (q.ancho * f).toFixed(1) + 'px;height:' + (q.alto * f).toFixed(1) + 'px"></span>';
+  }
+  var gemaVieja = P.gemaSVG, estrellaVieja = P.estrellaSVG;
+  P.gemaSVG = function (px) {
+    return iconoPapel('gema', [[-14, -5], [-8, -13], [8, -13], [14, -5], [0, 13]], '#46B9D6', px, function (g) {
+      g.fillStyle = 'rgba(255,255,255,.38)'; g.beginPath(); g.moveTo(-8, -13); g.lineTo(8, -13); g.lineTo(5, -5); g.lineTo(-5, -5); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(20,70,100,.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-14, -5); g.lineTo(14, -5); g.moveTo(-5, -5); g.lineTo(0, 13); g.moveTo(5, -5); g.lineTo(0, 13); g.stroke();
+    }) || (gemaVieja ? gemaVieja(px) : '');
+  };
+  P.estrellaSVG = function (px) {
+    return iconoPapel('estrella', PP ? PP.formas.estrella(15, 5) : [], '#F2C14E', px, function (g) {
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(-3, -3, 3.6, 0, Math.PI * 2); g.fill();
+    }) || (estrellaVieja ? estrellaVieja(px) : '');
+  };
+  /* El marco de las pantallas: un tablero de carton kraft (con fibra y vineta), en vez de la pizarra de la Caverna. */
+  var TABLERO = null;
+  P.texturaRoca = function () {
+    if (TABLERO !== null) return TABLERO;
+    TABLERO = '';
+    try { var t = PP && PP.tablero(320, 240, { color: '#C9A570', dpr: 1 }); if (t) TABLERO = t.lienzo.toDataURL('image/jpeg', 0.78); } catch (e) { TABLERO = ''; }
+    return TABLERO;
+  };
+  /* Pantalla inicial: Paper Pal de cartón, el titulo y PLAY, sobre el tablero. */
+  P.inicio = function (o) {
+    var root = $('#proto');
+    root.innerHTML = P.marcoMundo(
+      '<section class="k-panel pp-inicio">' +
+        '<span class="rp-gemas pp-inicio__gemas" aria-label="Gems">' + P.gemaSVG(22) + '<b id="gems">0</b></span>' +
+        '<div class="pp-inicio__muneco" id="pp-inicio-m" aria-hidden="true"></div>' +
+        '<div class="pp-inicio__texto"><p class="k-rotulo">' + o.rotulo + '</p><h2>' + o.titulo + '</h2><p>' + o.texto + '</p>' +
+        '<div class="k-botones"><button type="button" class="k-boton k-boton--primario" id="play">PLAY</button></div></div>' +
+      '</section>');
+    var m = $('#pp-inicio-m'); if (m && C) m.appendChild(pintarMuneco(0.5));
+    $('#play').addEventListener('click', function () { P.sonido('paso'); o.alJugar(); });
+  };
+  P.final = function (o) {
+    var g = '';
+    for (var k = 0; k < o.gemas; k++) g += P.gemaSVG(40);
+    $('#proto').innerHTML = P.marcoMundo('<section class="k-panel proto-final"><p class="k-rotulo">' + o.rotulo + '</p><h2>' + o.titulo + '</h2>' +
+      '<div class="proto-final__gemas">' + g + '</div><p>' + o.texto + '</p>' +
+      '<div class="k-botones"><button type="button" class="k-boton k-boton--primario" id="otra">PLAY AGAIN</button></div></section>');
+    $('#otra').addEventListener('click', o.otra);
+  };
+
   /* ====================== ESTILOS ====================== */
   var css = document.createElement('style');
   css.textContent = [
@@ -223,7 +289,35 @@
     '@keyframes pp-no{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}',
     '@keyframes pp-aparece{from{transform:scale(.3)}to{transform:scale(1)}}',
     '.pp-etiqueta{animation:none}',
-    '@media (prefers-reduced-motion:reduce){.pp-muneco.is-mal,.pp-muneco.is-bien,.pp-zona.is-no,.pp-puesto,.pp-obj.is-brilla,.pp-zona.is-brilla{animation:none}}'
+    '@media (prefers-reduced-motion:reduce){.pp-muneco.is-mal,.pp-muneco.is-bien,.pp-zona.is-no,.pp-puesto,.pp-obj.is-brilla,.pp-zona.is-brilla{animation:none}}',
+    /* ----- Cascaron de papel: tablero de carton, hoja crema pegada con cinta, sombras de papel en vez de contornos negros ----- */
+    '.rp-mundo{background-size:cover!important;background-position:center;image-rendering:auto;border:0;border-radius:6px;padding:22px;box-shadow:0 1px 2px rgba(42,30,20,.45),0 12px 26px rgba(42,30,20,.28)}',
+    '.rp-mundo::before,.rp-mundo::after{top:8px;width:78px;height:22px;border:0;border-radius:1px;background:rgba(237,224,180,.92);box-shadow:0 1px 2px rgba(42,30,20,.35);z-index:3}',
+    '.rp-mundo::before{left:-18px;transform:rotate(-38deg)}.rp-mundo::after{right:-18px;transform:rotate(38deg)}',
+    '.rp-mundo > .k-panel{border:0;border-radius:3px;box-shadow:0 1px 1px rgba(42,30,20,.5),0 5px 12px rgba(42,30,20,.24)}',
+    '.rp-mundo .k-boton{border:0;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 1px rgba(42,30,20,.5),0 4px 8px rgba(42,30,20,.25)}',
+    '.rp-mundo .k-boton:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 1px rgba(42,30,20,.5)}',
+    '.rp-nivel{border:1px solid rgba(110,80,40,.3);border-radius:8px;box-shadow:0 1px 1px rgba(42,30,20,.5),0 4px 9px rgba(42,30,20,.22)}',
+    '.rp-nivel:active{transform:translateY(2px);box-shadow:0 1px 1px rgba(42,30,20,.5)}',
+    '.rp-nivel.is-sig{border:1px solid rgba(110,80,40,.3);box-shadow:0 1px 1px rgba(42,30,20,.5),0 4px 9px rgba(42,30,20,.22),0 0 0 4px #F2B53A}',
+    '.rp-nivel__n{border:0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 1px 2px rgba(42,30,20,.4)}',
+    '.rp-nivel__e em{border:0;border-radius:6px;box-shadow:0 1px 2px rgba(42,30,20,.4)}',
+    '.rp-gemas{border:0;box-shadow:0 1px 1px rgba(42,30,20,.5),0 3px 7px rgba(42,30,20,.2)}',
+    '.rp-pie{border-top:2px dashed #B48853}',
+    '.pp-obj{border:1px solid rgba(110,80,40,.3);border-radius:8px;box-shadow:0 1px 1px rgba(42,30,20,.5),0 5px 9px rgba(42,30,20,.26)}',
+    '.pp-obj.is-elegido{background:#FFF3C4;transform:translateY(-4px);box-shadow:0 1px 1px rgba(42,30,20,.5),0 11px 14px rgba(42,30,20,.28),0 0 0 4px #F2B53A}',
+    '.pp-fcarta{border:0;border-radius:8px}',
+    '.pp-paso{border:0;box-shadow:0 1px 1px rgba(42,30,20,.5),0 2px 5px rgba(42,30,20,.2)}',
+    '.pp-etiqueta{border:0;border-radius:4px;box-shadow:0 1px 1px rgba(42,30,20,.5),0 3px 7px rgba(42,30,20,.25)}',
+    '.pp-icono{display:inline-block;position:relative;vertical-align:middle;flex:0 0 auto}.pp-icono img{position:absolute;max-width:none;pointer-events:none}',
+    '.rp-gema-grande .pp-icono{margin:0 auto}',
+    /* Pantalla inicial */
+    '.pp-inicio{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:38px 18px 20px;text-align:center}',
+    '.pp-inicio__gemas{position:absolute;top:10px;right:10px}',
+    '.pp-inicio__muneco{position:relative;flex:0 0 auto;width:130px;height:210px;margin:6px auto}',
+    '.pp-inicio__texto{max-width:380px}',
+    '@media (min-width:700px){.pp-inicio{flex-direction:row;justify-content:center;gap:40px;padding:34px 48px 30px;text-align:left}}',
+    '@media (max-height:520px){.pp-inicio__muneco{display:none}}'
   ].join('');
   document.head.appendChild(css);
 

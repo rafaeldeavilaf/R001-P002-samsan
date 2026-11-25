@@ -3041,11 +3041,14 @@
   };
 
   /* ================= H. Muñeco de papel y objetos para aprender las partes del cuerpo =================
-     Pictograma de colores (no color piel) hecho de piezas sueltas, con las partes de la cara como piezas sobre una cabeza lisa.
+     Un niño de cartón: cabeza, manos y piernas de cartón claro (el color del cartón, no un color de piel pintado), pelo castaño,
+     camiseta verde y pantalón corto; las partes de la cara son piezas sueltas sobre la cabeza. Rafael rechazó la primera version
+     (violeta, ojos grandes, nariz de bola): parecia un extraterrestre. Ojos chicos y oscuros, nariz discreta, sonrisa y mejillas.
      Las medidas son px de una caja de 260 × 420 (la del juego Paper Pal, prototipos/science-y2-body-parts/). Cada pieza se dibuja
      centrada en (0, 0). Los objetos traen .tam (su tamaño natural) para que el juego los ajuste a donde los ponga.
-     Sin marcas, sin partes íntimas, sin sangre: el muñeco lleva ropa lisa. */
-  var MC = { cabeza: '#BDB3EB', oreja: '#A79CDC', torso: '#7C70C9', brazo: '#9086D6', mano: '#DAD4F7', pierna: '#A99CE0', pie: '#E6E1FB' };
+     Sin marcas, sin partes íntimas, sin sangre: el muñeco lleva camiseta y pantalón corto. */
+  var MC = { cabeza: '#E8CFA6', oreja: '#D9B88A', camisa: '#4FA38A', camisaOsc: '#2F6F5C', brazo: '#E3C79A', mano: '#EBD3AB', pierna: '#E3C79A', pie: '#EBD3AB',
+    pelo: '#6A4630', corto: '#5B6C8F' };
 
   /* Una parte: valor cabeza, oreja, ojos, nariz, boca, torso, brazo, mano, pierna o pie; lado 'izq' o 'der' donde importa. */
   C.parteCuerpo = function (o) {
@@ -3056,46 +3059,58 @@
     }
     if (v === 'cabeza') {
       return s('cabeza', elipsePlana(84, 104, 0, 0, 64), MC.cabeza, 920, { encima: function (g) {
-        mancha(g, -34, -56, 44, 22, -0.6, 'rgba(255,255,255,.3)');
-        g.fillStyle = 'rgba(30,20,90,.08)'; poli(g, [[24, -118], [96, -118], [96, 118], [12, 118]]); g.fill();
+        mancha(g, -34, -30, 44, 22, -0.6, 'rgba(255,255,255,.28)');
+        g.fillStyle = 'rgba(110,70,20,.08)'; poli(g, [[24, -118], [96, -118], [96, 118], [12, 118]]); g.fill();
+        mancha(g, -50, 34, 13, 9, 0, 'rgba(214,100,90,.38)'); mancha(g, 50, 34, 13, 9, 0, 'rgba(214,100,90,.38)');   /* mejillas */
+        /* Pelo: un casquete castaño con flequillo de picos suaves, que no baja de los ojos. */
+        g.fillStyle = MC.pelo; g.beginPath(); g.moveTo(-96, -124); g.lineTo(96, -124); g.lineTo(96, -78);
+        for (var i = 0; i < 6; i++) { var xa = 96 - i * 32; g.quadraticCurveTo(xa - 16, -64, xa - 32, -78); }
+        g.closePath(); g.fill();
+        mancha(g, -40, -96, 38, 9, -0.35, 'rgba(255,255,255,.2)');
+        [[-62, -112, -56, -90], [-30, -118, -26, -86], [4, -120, 6, -84], [38, -118, 34, -86], [66, -110, 58, -90]].forEach(function (q) { surco(g, [[q[0], q[1]], [q[2], q[3]]], 1.3); });
       } });
     }
     if (v === 'oreja') {
-      return s('oreja', elipsePlana(20, 29, 0, 0, 32), MC.oreja, 921, { encima: function (g) { mancha(g, der ? -3 : 3, 0, 9, 17, 0, '#8D82CC'); } });
+      return s('oreja', elipsePlana(20, 29, 0, 0, 32), MC.oreja, 921, { encima: function (g) { mancha(g, der ? -3 : 3, 0, 9, 17, 0, '#C29A6C'); } });
     }
-    if (v === 'ojos') {
-      var ojo = s('ojo', elipsePlana(21, 14, 0, 0, 28), '#FFFFFF', 922, { altura: 2, encima: function (g) {
-        g.fillStyle = '#3F7CC2'; g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#1E1426'; g.beginPath(); g.arc(0, 0, 4.4, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(-3, -3, 2, 0, Math.PI * 2); g.fill();
+    if (v === 'ojos') {   /* ojos chicos y oscuros, con un brillo */
+      var ojo = s('ojo', elipsePlana(9, 12, 0, 0, 24), '#2B2230', 922, { altura: 1, grosor: 1, encima: function (g) {
+        g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(-2.6, -4, 2.8, 0, Math.PI * 2); g.fill();
       } });
       return grupo([[ojo, -27, 0], [ojo, 27, 0]]);
     }
-    if (v === 'nariz') {
-      return s('nariz', elipsePlana(17, 17, 0, 0, 28), '#E8929F', 923, { encima: function (g) { mancha(g, -5, -5, 6, 4, -0.7, 'rgba(255,255,255,.45)'); } });
+    if (v === 'nariz') {   /* nariz discreta, un tono mas oscuro que la cara */
+      return s('nariz', elipsePlana(12, 10, 0, 0, 24), '#D29A6C', 923, { altura: 1, grosor: 1, encima: function (g) { mancha(g, -3, -3, 4.5, 3, -0.7, 'rgba(255,255,255,.5)'); } });
     }
     if (v === 'boca') {   /* sonrisa: una tira roja curva con puntas redondas */
-      return s('boca', cinta(curva(function (t) { return [-33 + 66 * t, -4 + 14 * (1 - Math.pow(2 * t - 1, 2))]; }, 16), 12), '#D9503F', 924, { altura: 2, grosor: 2, encima: function (g) {
-        g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-18, 3); g.quadraticCurveTo(0, 8, 18, 3); g.stroke();
+      return s('boca', cinta(curva(function (t) { return [-26 + 52 * t, -3 + 11 * (1 - Math.pow(2 * t - 1, 2))]; }, 16), 9), '#C84B3A', 924, { altura: 1, grosor: 1, encima: function (g) {
+        g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-14, 2); g.quadraticCurveTo(0, 6, 14, 2); g.stroke();
       } });
     }
-    if (v === 'torso') {
-      return s('torso', rr(88, 84, 18), MC.torso, 925, { encima: function (g) {
-        g.fillStyle = '#EAE6FB'; poli(g, [[-13, -42], [13, -42], [0, -22]]); g.fill();
-        g.fillStyle = '#EAE6FB'; g.beginPath(); g.arc(0, -4, 3.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(0, 14, 3.2, 0, Math.PI * 2); g.fill();
-        g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-46, -44, 16, 90);
+    if (v === 'torso') {   /* camiseta verde con cuello y botones */
+      return s('torso', rr(88, 84, 18), MC.camisa, 925, { encima: function (g) {
+        g.fillStyle = '#F7EFDD'; poli(g, [[-14, -42], [14, -42], [0, -22]]); g.fill();
+        g.fillStyle = MC.camisaOsc; g.beginPath(); g.arc(0, -4, 3.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(0, 16, 3.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(-46, -44, 16, 90);
+        g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(-46, 34, 92, 10);
       } });
     }
-    if (v === 'brazo') {
-      return s('brazo', rr(44, 80, 18), MC.brazo, 926, { encima: function (g) { g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-24, 26, 48, 10); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-24, -42, 12, 84); } });
+    if (v === 'brazo') {   /* manga corta verde y brazo de cartón */
+      return s('brazo', rr(44, 80, 18), MC.brazo, 926, { encima: function (g) {
+        g.fillStyle = MC.camisa; g.fillRect(-24, -42, 48, 32); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(-24, -12, 48, 3);
+        g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-24, -42, 12, 84);
+      } });
     }
     if (v === 'mano') {
       return s('mano', elipsePlana(22, 22, 0, 0, 28), MC.mano, 927, { encima: function (g) {
-        mancha(g, der ? -15 : 15, 4, 7, 11, der ? -0.5 : 0.5, 'rgba(120,100,200,.28)'); mancha(g, -7, -9, 8, 4, -0.6, 'rgba(255,255,255,.55)');
+        mancha(g, der ? -15 : 15, 4, 7, 11, der ? -0.5 : 0.5, 'rgba(150,100,50,.25)'); mancha(g, -7, -9, 8, 4, -0.6, 'rgba(255,255,255,.55)');
       } });
     }
-    if (v === 'pierna') {
-      return s('pierna', rr(44, 72, 16), MC.pierna, 928, { encima: function (g) { g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-24, -38, 12, 76); surco(g, [[6, -32], [6, 30]], 1.2); } });
+    if (v === 'pierna') {   /* pantalon corto azul grisaceo y pierna de cartón */
+      return s('pierna', rr(44, 72, 16), MC.pierna, 928, { encima: function (g) {
+        g.fillStyle = MC.corto; g.fillRect(-24, -38, 48, 28); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(-24, -12, 48, 3);
+        g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(-24, -38, 12, 76);
+      } });
     }
     /* pie */
     return s('pie', elipsePlana(32, 20, 0, 0, 30), MC.pie, 929, { encima: function (g) {

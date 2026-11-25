@@ -122,6 +122,17 @@ def zonas_descentradas(g, datos, tol=4):
     return malas
 
 
+# Rafael rechazo la primera version porque la plantilla de repaso traia pixel art (marco de roca, gema y estrella de pixeles):
+# ninguna pantalla visible puede tenerlo. Se buscan los rastros: image-rendering pixelado, SVG de pixeles y el lienzo del mundo.
+PIXELES_JS = """() => { const mal = [];
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    if (/pixelated|crisp-edges/.test(cs.imageRendering) || cs.shapeRendering === 'crispEdges' || el.id === 'mundo')
+      mal.push(el.tagName + '.' + String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className));
+  }
+  return mal.slice(0, 5); }"""
+
+
 def esperar_muneco(pg):
     pg.wait_for_selector("#pp-muneco .pp-zona", timeout=8000)
     pg.wait_for_timeout(250)
@@ -206,6 +217,7 @@ def verificar_reto(ctx, perfil, datos, ronda, i, item, hojas):
         caja.comprobar(sorted(o["id"] for o in g["objs"]) == sorted(lista_linea(item)), donde, "el tendedero trae lo del reto", [o["id"] for o in g["objs"]])
     if tipo == "jefe":
         caja.comprobar(len(g["pasos"]) == 3 and "is-ahora" in g["pasos"][0], donde, "el jefe muestra sus 3 pasos y marca el primero", g["pasos"])
+    caja.comprobar(not pg.evaluate(PIXELES_JS), donde, "ninguna parte de la pantalla es pixel art", pg.evaluate(PIXELES_JS), ob)
     caja.comprobar(not zonas_descentradas(g, datos), donde, "cada caja de toque esta centrada en su dibujo (±4 px)", zonas_descentradas(g, datos)[:3], ob)
     a = V.auditar(pg, perfil)
     caja.comprobar(not a["contraste"], donde, "contraste AA", a["contraste"][:2], ob)
@@ -320,7 +332,9 @@ def verificar_reto(ctx, perfil, datos, ronda, i, item, hojas):
             caja.comprobar(e0["x"] >= 0 and e0["x"] + e0["w"] <= g3["w"] + 0.5, donde, "la palabra cabe en la pantalla", "x %.0f-%.0f de %d" % (e0["x"], e0["x"] + e0["w"], g3["w"]), ob)
             caja.comprobar(pg.locator(".pp-guia").count() == 1, donde, "la palabra tiene su linea hasta la parte", obligatorio=ob)
     elif tipo == "usar" and llego:
-        caja.comprobar(pg.locator("#pp-burb svg").count() == 1, donde, "el muñeco reacciona (estrella)", obligatorio=ob)
+        # la estrella es una pieza de papel (una imagen con su sombra), no el SVG de pixeles de la plantilla
+        caja.comprobar(pg.locator("#pp-burb .pp-icono img").count() == 1 and pg.evaluate("() => { const i = document.querySelector('#pp-burb .pp-icono img'); return !!i && i.complete && i.naturalWidth > 0; }"),
+                       donde, "el muñeco reacciona (estrella de papel)", obligatorio=ob)
     tiles.append(foto(pg, os.path.join(CARPETA, "%s_r%d_%d_C.png" % (perfil, ronda, i + 1))))
     pg.close()
     hojas.setdefault((perfil, ronda), []).extend((x, "%s · %s" % (donde.split(" (")[0], e)) for x, e in zip(tiles, ["A al empezar", "B tras un error", "C acierto con " + metodo]))
@@ -398,6 +412,8 @@ def partida_completa(nav, perfil, datos):
                 pg.click("#rp-seguir")
         pg.wait_for_selector(".proto-final", timeout=5000)
         caja.comprobar("Paper Pal is ready" in pg.inner_text(".proto-final h2"), donde, "pantalla final", obligatorio=ob)
+        caja.comprobar(not pg.evaluate(PIXELES_JS), donde, "la pantalla final no es pixel art", pg.evaluate(PIXELES_JS), ob)
+        caja.comprobar(pg.locator(".proto-final .pp-icono img").count() == n, donde, "la pantalla final muestra una gema de papel por ronda (%d)" % n, pg.locator(".proto-final .pp-icono img").count(), ob)
     except Exception as e:
         caja.comprobar(False, donde, "la partida llega hasta el final", str(e).splitlines()[0], ob)
     ctx.close()
@@ -421,6 +437,10 @@ def main():
         datos = pg0.evaluate("window.SAMSAN_PAPERPAL")
         caja.comprobar(bool(datos) and len(datos["rondas"]) == 4 and len(datos["zonas"]) >= 9, "carga", "el boceto trae 4 rondas y las zonas del muñeco")
         caja.comprobar(sorted(set(z["p"] for z in datos["zonas"])) == sorted(datos["partes"]), "carga", "las nueve partes tienen zona", sorted(set(z["p"] for z in datos["zonas"])))
+        caja.comprobar(not pg0.evaluate(PIXELES_JS), "carga", "la pantalla inicial no es pixel art", pg0.evaluate(PIXELES_JS))
+        caja.comprobar(pg0.locator(".pp-inicio__muneco canvas").count() == 1, "carga", "la pantalla inicial muestra al niño de cartón")
+        pg0.click("#play"); pg0.wait_for_selector(".rp-nivel", timeout=4000)
+        caja.comprobar(not pg0.evaluate(PIXELES_JS), "carga", "el menu de rondas no es pixel art", pg0.evaluate(PIXELES_JS))
         ctx0.close()
         hojas = {}
         for perfil in V.PERFILES:
