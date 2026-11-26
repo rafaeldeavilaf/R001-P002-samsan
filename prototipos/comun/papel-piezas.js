@@ -2424,10 +2424,22 @@
     if (P.extra) P.extra(partes, p, { yCab: yCab, yCuerpo: yCuerpo, yPie: yPie });
     return grupo(partes);
   }
-  /* valor: 'bebe', 'nino', 'adulto' o 'adultoMayor'. */
+  /* valor: 'bebe', 'toddler' (25 nov 2026), 'nino', 'teenager' (25 nov 2026), 'adulto' o 'adultoMayor'. */
   C.etapa = function (o) {
     o = o || {};
     var v = o.valor || 'adulto';
+    if (v === 'toddler') {   /* gateador: mas alto que el bebe, enterito azul verdoso con peto, pelo de mechon */
+      return silueta('etapa-toddler', o, {
+        col: '#4FB0C6', piernas: '#4FB0C6', hr: 11, bw: 25, bh: 18, lw: 10, ll: 12, aw: 7, al: 13, mechon: 3.2, pelo: '#8A5A2B',
+        ropa: function (g) { g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(-9, -9, 18, 14); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(-12, 5, 24, 3); }
+      });
+    }
+    if (v === 'teenager') {   /* adolescente: casi tan alto como un adulto, pero delgado, con sudadera y mochila de lado */
+      return silueta('etapa-teenager', o, {
+        col: '#4F7FD0', piernas: '#3A3550', hr: 10.5, bw: 26, bh: 28, lw: 10, ll: 23, aw: 7, al: 26, pelo: '#2A1D18', flequillo: 0.58,
+        ropa: function (g) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-14, -10, 28, 3); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-14, -3, 28, 2.6); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(-16, 12, 32, 4); }
+      });
+    }
     if (v === 'bebe') {
       return silueta('etapa-bebe', o, {
         col: '#F2B83E', piernas: '#F2B83E', hr: 12, bw: 24, bh: 16, lw: 10, ll: 9, aw: 7, al: 11, mechon: 3.4, pelo: '#B5651D',
@@ -3206,6 +3218,245 @@
     return g;
   };
 
+  /* ================= I. Animales (25 nov 2026): granja y hábitats de Science Y2 =================
+     Pictogramas de papel de perfil, cada parte una pieza con su sombra (cuerpo, patas, cabeza, orejas, hocico). Rasgos de dos puntos
+     negros como ojos y ninguna boca dibujada. Formas gordas y de borde redondo, hocicos cortos, ninguna cosa larga con punta.
+     C.animal({ valor }) con valor: cow, sheep, horse, dog, cat, pig, hen, duck y sus crías calf, lamb, foal, puppy, kitten, piglet, chick, duckling.
+     Una cría es el mismo animal a 0,62 con la cabeza más grande y las patas más cortas (así se lee «bebé»). */
+  var ANI = {
+    cow:   { tipo: 'cuad', col: '#F4EFE6', pata: '#D9CDB9', rx: 34, ry: 20, ph: 15, pw: 8, hr: 13, hw: 1.0, oreja: { k: 'lado', col: '#E5A9A0' }, hocico: { k: 'redondo', col: '#F0A9A6' }, cuernos: '#EADFB4', cola: { k: 'cae', col: '#D9CDB9' },
+             manchas: function (g, parte, k) { var c = '#3B3240'; if (parte === 'cuerpo') { mancha(g, -12 * k, -4 * k, 11 * k, 8 * k, 0.4, c); mancha(g, 14 * k, 6 * k, 8 * k, 6 * k, -0.3, c); } else { mancha(g, -6 * k, -6 * k, 5 * k, 4 * k, 0.3, c); } } },
+    sheep: { tipo: 'cuad', nube: true, col: '#F7F3E8', pata: '#4A4046', rx: 32, ry: 20, ph: 14, pw: 6, hr: 10, hw: 0.95, cara: '#4A4046', oreja: { k: 'lado', col: '#4A4046' }, cola: null },
+    horse: { tipo: 'cuad', col: '#A5622F', pata: '#6E3F22', rx: 34, ry: 17, ph: 24, pw: 7, hr: 11, hw: 1.3, oreja: { k: 'punta', col: '#6E3F22' }, hocico: { k: 'redondo', col: '#B9794A' }, melena: '#4B2A18', cola: { k: 'larga', col: '#4B2A18' } },
+    dog:   { tipo: 'cuad', col: '#D1A25E', pata: '#B98443', rx: 28, ry: 15, ph: 13, pw: 8, hr: 12, hw: 1.05, oreja: { k: 'caida', col: '#8A5A2B' }, hocico: { k: 'redondo', col: '#EBD6B0', nariz: true }, cola: { k: 'arriba', col: '#B98443' } },
+    cat:   { tipo: 'cuad', col: '#E58A3A', pata: '#C46F28', rx: 24, ry: 13, ph: 11, pw: 7, hr: 11, hw: 1.0, oreja: { k: 'punta', col: '#C46F28' }, hocico: { k: 'redondo', col: '#F7E2C4', nariz: true, chico: true }, cola: { k: 'arriba', col: '#C46F28' },
+             manchas: function (g, parte, k) { g.fillStyle = 'rgba(120,50,10,.35)'; if (parte === 'cuerpo') { [-14, -4, 6, 16].forEach(function (x) { g.fillRect(x * k - 1.5 * k, -13 * k, 3 * k, 8 * k); }); } else { g.fillRect(-1.5 * k, -11 * k, 3 * k, 6 * k); } } },
+    pig:   { tipo: 'cuad', col: '#F2A7B3', pata: '#E48FA0', rx: 28, ry: 19, ph: 9, pw: 9, hr: 12, hw: 1.0, oreja: { k: 'punta', col: '#E48FA0' }, hocico: { k: 'cerdo', col: '#EE8EA0' }, cola: { k: 'rizo', col: '#E48FA0' } },
+    hen:   { tipo: 'ave', col: '#F1ECE0', colCria: '#F7D54A', ala: '#D9CFB6', rx: 21, ry: 17, hr: 9, ph: 12, pico: '#F2A93B', cresta: '#D9503F', patas: '#E8A23A', cola: '#B9ADA0' },
+    camel: { tipo: 'cuad', col: '#D9A862', pata: '#B88945', rx: 32, ry: 18, ph: 22, pw: 7, hr: 11, hw: 1.2, joroba: true, oreja: { k: 'redonda', col: '#B88945' }, hocico: { k: 'redondo', col: '#E8C896' }, cola: { k: 'cae', col: '#B88945' } },
+    lion:  { tipo: 'cuad', col: '#E0A64A', pata: '#C98A32', rx: 30, ry: 17, ph: 15, pw: 9, hr: 10, hw: 1.0, melenaBola: '#8A4F1E', oreja: { k: 'redonda', col: '#C98A32' }, hocico: { k: 'redondo', col: '#F3DDAE', nariz: true }, cola: { k: 'cae', col: '#C98A32' } },
+    bear:  { tipo: 'cuad', col: '#F4F7FA', pata: '#DAE3EB', rx: 33, ry: 20, ph: 11, pw: 12, hr: 12, hw: 1.0, oreja: { k: 'redonda', col: '#DAE3EB' }, hocico: { k: 'redondo', col: '#DAE3EB', nariz: true } },
+    monkey: { tipo: 'cuad', col: '#8A5A32', pata: '#6E4524', rx: 19, ry: 17, ph: 14, pw: 8, hr: 11, hw: 1.0, oreja: { k: 'redonda', col: '#E3BE93', grande: true }, hocico: { k: 'redondo', col: '#E3BE93', nariz: true }, cola: { k: 'arriba', col: '#6E4524' } },
+    parrot: { tipo: 'ave', col: '#3FA66B', ala: '#2D7D50', colCabeza: '#D9503F', rx: 17, ry: 20, hr: 10, ph: 9, pico: '#F2A93B', patas: '#8A6A3A', cola: '#2F9BB8', colaLarga: true },
+    fish:  { tipo: 'pez', col: '#F08A3E', aleta: '#D96A2A', rx: 28, ry: 17 },
+    turtle: { tipo: 'tortuga', col: '#5FA85B', concha: '#3F7F48', piel: '#9CCB7E', rx: 28, ry: 19, hr: 9 },
+    duck:  { tipo: 'ave', col: '#F6F3EA', colCria: '#F7D54A', ala: '#DCD6C6', rx: 22, ry: 16, hr: 9, ph: 10, pico: '#F29B38', ancho: true, patas: '#F29B38', cola: '#DCD6C6' }
+  };
+  var CRIAS = { calf: 'cow', lamb: 'sheep', foal: 'horse', puppy: 'dog', kitten: 'cat', piglet: 'pig', chick: 'hen', duckling: 'duck' };
+  var AN_OJO = '#2B2230';
+
+  C.animal = function (o) {
+    o = o || {};
+    var v = o.valor || 'cow', cria = false;
+    if (CRIAS[v]) { v = CRIAS[v]; cria = true; }
+    var A = ANI[v], nombre = o.valor || v;
+    function p(parte, forma, color, sem, extra) {
+      return suelta('animal-' + parte, { valor: nombre }, Object.assign({ forma: forma, recto: true, color: color, altura: 2, grosor: 2, semilla: sem }, extra || {}));
+    }
+    var sem = 1000 + Object.keys(ANI).indexOf(v) * 12 + (cria ? 6 : 0);
+    var k = cria ? 0.62 : 1, kc = cria ? 1.34 : 1, kp = cria ? 0.8 : 1;
+    var rx = A.rx * k, ry = A.ry * k, hr = A.hr * k * kc, ph = A.ph * k * kp, hw = hr * (A.hw || 1);
+    var partes = [];
+    function ojos(g, ancho, alto) {   /* dos puntos negros con un brillo */
+      var r = Math.max(1.7, hr * 0.15);
+      [[ancho * 0.1, alto], [ancho * 0.55, alto + 0.5]].forEach(function (q) {
+        g.fillStyle = AN_OJO; g.beginPath(); g.arc(q[0], q[1], r, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(q[0] - r * 0.3, q[1] - r * 0.35, r * 0.38, 0, Math.PI * 2); g.fill();
+      });
+    }
+
+    if (A.tipo === 'ave') {
+      var colA = cria && A.colCria ? A.colCria : A.col, colH = A.colCabeza || colA, alaA = cria && A.colCria ? PP.oscurecer(A.colCria, 0.86) : A.ala;
+      var pico = A.ancho ? rr(hr * 1.1, hr * 0.5, hr * 0.22) : [[0, -hr * 0.28], [hr * 0.95, 0], [0, hr * 0.28]];
+      var hx = rx * 0.72, hy = -ry * 0.9;
+      var largo = ph + ry * 0.4;
+      partes.push([p('cola', A.colaLarga ? [[0, -ry * 0.4], [-rx * 1.1, ry * 1.3], [-rx * 0.5, ry * 1.5], [rx * 0.2, ry * 0.5]] : [[0, 0], [-rx * 0.75, -ry * 0.9], [-rx * 0.95, -ry * 0.1], [-rx * 0.55, ry * 0.45]], A.cola, sem), -rx * 0.55, A.colaLarga ? 0 : -ry * 0.15]);
+      [-rx * 0.28, rx * 0.2].forEach(function (x) {
+        partes.push([p('pata', rr(2.8 * k + 0.6, largo, 1.2), A.patas, sem + 1), x, ry * 0.65 + largo / 2 - 3 * k]);
+        partes.push([p('pie', elipsePlana(5.5 * k + 1, 2.2 * k + 0.6, 0, 0, 16), A.patas, sem + 1), x + 2.5 * k, ry * 0.65 + largo - 3.4 * k]);
+      });
+      partes.push([p('cuerpo', elipsePlana(rx, ry, 0, 0, 44), colA, sem + 2, { encima: function (g) { mancha(g, -rx * 0.08, ry * 0.12, rx * 0.5, ry * 0.5, 0.25, alaA); mancha(g, -rx * 0.4, -ry * 0.4, rx * 0.3, ry * 0.18, -0.5, 'rgba(255,255,255,.4)'); } }), 0, 0]);
+      if (A.cresta && !cria) {
+        [[-hr * 0.25, -hr * 0.95], [hr * 0.15, -hr * 1.15], [hr * 0.5, -hr * 0.95]].forEach(function (q) { partes.push([p('cresta', F.circulo(hr * 0.34), A.cresta, sem + 3, { altura: 1, grosor: 1 }), hx + q[0], hy + q[1]]); });
+        partes.push([p('barbilla', elipsePlana(hr * 0.26, hr * 0.4, 0, 0, 14), A.cresta, sem + 3, { altura: 1, grosor: 1 }), hx + hr * 0.95, hy + hr * 0.75]);
+      }
+      partes.push([p('cabeza', F.circulo(hr), colH, sem + 4, { encima: function (g) { ojos(g, hr, -hr * 0.12); mancha(g, -hr * 0.4, -hr * 0.45, hr * 0.4, hr * 0.2, -0.5, 'rgba(255,255,255,.45)'); } }), hx, hy]);
+      partes.push([p('pico', pico, A.pico, sem + 5, { altura: 1, grosor: 1 }), hx + hr * (A.ancho ? 0.95 : 0.95), hy + hr * 0.18]);
+      return grupo(partes);
+    }
+
+    if (A.tipo === 'pez') {
+      partes.push([p('cola', [[0, 0], [-rx * 0.62, -ry * 0.85], [-rx * 0.5, 0], [-rx * 0.62, ry * 0.85]], A.aleta, sem), -rx * 0.9, 0]);
+      partes.push([p('aleta', [[-rx * 0.35, 0], [rx * 0.35, 0], [rx * 0.1, -ry * 0.7], [-rx * 0.2, -ry * 0.6]], A.aleta, sem + 1, { altura: 1, grosor: 1 }), 0, -ry * 0.85]);
+      partes.push([p('cuerpo', elipsePlana(rx, ry, 0, 0, 44), A.col, sem + 2, { encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.5)'; [-6, 4, 14].forEach(function (x) { g.fillRect(x, -ry * 0.7, 4, ry * 1.4); });
+        mancha(g, -rx * 0.3, -ry * 0.45, rx * 0.4, ry * 0.2, -0.2, 'rgba(255,255,255,.35)');
+        g.fillStyle = AN_OJO; g.beginPath(); g.arc(rx * 0.62, -ry * 0.18, 2.4, 0, Math.PI * 2); g.fill(); g.fillStyle = '#FFF'; g.beginPath(); g.arc(rx * 0.62 - 0.8, -ry * 0.18 - 0.8, 0.9, 0, Math.PI * 2); g.fill();
+      } }), 0, 0]);
+      partes.push([p('aletaLado', elipsePlana(rx * 0.2, ry * 0.3, 0, 0, 16, -0.5), A.aleta, sem + 3, { altura: 1, grosor: 1 }), rx * 0.1, ry * 0.25]);
+      return grupo(partes);
+    }
+    if (A.tipo === 'tortuga') {
+      [[-rx * 0.62, ry * 0.7], [rx * 0.4, ry * 0.75]].forEach(function (q) { partes.push([p('aleta', elipsePlana(rx * 0.22, ry * 0.3, 0, 0, 16, 0.4), A.piel, sem + 1, { altura: 1, grosor: 1 }), q[0], q[1]]); });
+      partes.push([p('cola', [[0, 0], [-6, -3], [-6, 3]], A.piel, sem, { altura: 1, grosor: 1 }), -rx * 1.0, ry * 0.4]);
+      partes.push([p('cabeza', F.circulo(hr * 1.1 + 2), A.piel, sem + 2, { encima: function (g) {
+        g.fillStyle = AN_OJO; [[2, -3], [7, -2.6]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], 1.8, 0, Math.PI * 2); g.fill(); });
+        mancha(g, -3, -6, 4, 2, -0.5, 'rgba(255,255,255,.4)');
+      } }), rx * 0.95, -ry * 0.1]);
+      partes.push([p('concha', elipsePlana(rx, ry, 0, 0, 44), A.concha, sem + 3, { altura: 3, encima: function (g) {
+        g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2; [[-12, -6, 9], [3, -8, 9], [-4, 5, 9], [14, 4, 8], [-17, 7, 6]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], q[2], 0, Math.PI * 2); g.stroke(); });
+        mancha(g, -rx * 0.35, -ry * 0.5, rx * 0.4, ry * 0.2, -0.3, 'rgba(255,255,255,.28)');
+      } }), 0, 0]);
+      return grupo(partes);
+    }
+
+    /* cuadrupedo */
+    var hx = rx * 0.82, hy = -ry * 0.78;
+    var fondoPata = ry + ph * 0.9, arriba = ry * 0.2, hp = fondoPata - arriba, yp = (arriba + fondoPata) / 2;
+    if (A.cola) {
+      var c = A.cola, ancho = Math.max(2.6, 3.4 * k);
+      if (c.k === 'rizo') partes.push([p('cola', F.circulo(3.2 * k + 1), c.col, sem, { altura: 1, grosor: 1 }), -rx * 1.02, -ry * 0.25]);
+      else {
+        var pts = c.k === 'arriba' ? curva(function (t) { return [-rx * (0.85 + 0.35 * t), -ry * (0.1 + 1.25 * t * t)]; }, 14)
+          : c.k === 'larga' ? curva(function (t) { return [-rx * (0.9 + 0.2 * t), -ry * 0.2 + ry * 1.5 * t]; }, 14)
+          : curva(function (t) { return [-rx * (0.92 + 0.08 * t), -ry * 0.2 + ry * 1.2 * t]; }, 12);
+        partes.push([p('cola', cinta(pts, c.k === 'larga' ? ancho * 1.8 : ancho), c.col, sem, { altura: 1, grosor: 1 }), 0, 0]);
+      }
+    }
+    function pata(x, color, lejos) { partes.push([p('pata' + (lejos ? 'L' : ''), rr(A.pw * k * (cria ? 1.15 : 1), hp, A.pw * k * 0.45), color, sem + 1, { altura: 1, grosor: 1 }), x, yp]); }
+    var oscura = PP.oscurecer(A.pata, 0.86);
+    pata(-rx * 0.58, oscura, true); pata(rx * 0.34, oscura, true);
+    if (A.melena && A.melena !== true) partes.push([p('melena', cinta(curva(function (t) { return [(hx - hw * 0.2) * (1 - t) + rx * 0.2 * t, (hy - hr * 0.9) * (1 - t) - ry * 0.95 * t]; }, 10), 5 * k + 1), A.melena, sem, { altura: 1, grosor: 1 }), 0, 0]);
+    if (A.joroba) partes.push([p('joroba', elipsePlana(rx * 0.3, ry * 0.72, 0, 0, 24), A.col, sem + 10), -rx * 0.05, -ry * 0.85]);
+    if (A.nube) {
+      var nube = union([[-rx * 0.55, 0, ry * 0.95], [0, -ry * 0.25, ry * 1.05], [rx * 0.55, 0, ry * 0.95], [-rx * 0.2, ry * 0.45, ry * 0.8], [rx * 0.3, ry * 0.45, ry * 0.8]], 56);
+      partes.push([p('cuerpo', nube, A.col, sem + 2, { encima: function (g) { mancha(g, -rx * 0.35, -ry * 0.55, rx * 0.4, ry * 0.22, -0.3, 'rgba(255,255,255,.55)'); mancha(g, rx * 0.3, ry * 0.1, rx * 0.5, ry * 0.4, 0, 'rgba(120,110,90,.1)'); } }), 0, 0]);
+    } else {
+      partes.push([p('cuerpo', elipsePlana(rx, ry, 0, 0, 44), A.col, sem + 2, { encima: function (g) {
+        if (A.manchas) A.manchas(g, 'cuerpo', k);
+        mancha(g, -rx * 0.3, -ry * 0.45, rx * 0.45, ry * 0.22, -0.2, 'rgba(255,255,255,.3)');
+      } }), 0, 0]);
+    }
+    pata(-rx * 0.36, A.pata, false); pata(rx * 0.58, A.pata, false);
+    if (A.oreja && A.oreja.k === 'lado' && A.nube) { /* la oveja lleva las orejas detras de la cara */ }
+    if (A.melenaBola) partes.push([p('melenaBola', union([[0, 0, hr * 1.5], [-hr * 0.6, -hr * 0.9, hr * 0.7], [hr * 0.6, -hr * 0.9, hr * 0.7], [-hr * 1.2, hr * 0.2, hr * 0.7], [-hr * 0.6, hr * 1.2, hr * 0.7], [hr * 0.7, hr * 1.1, hr * 0.7]], 48), A.melenaBola, sem + 11), hx - hw * 0.15, hy]);
+    var cabForma = A.hw && A.hw !== 1 ? elipsePlana(hw, hr, 0, 0, 36) : F.circulo(hr);
+    if (A.nube) partes.push([p('lana', union([[-hr * 0.5, -hr * 0.6, hr * 0.5], [hr * 0.1, -hr * 0.85, hr * 0.55], [hr * 0.6, -hr * 0.5, hr * 0.45]], 28), A.col, sem + 6, { altura: 1, grosor: 1 }), hx, hy]);
+    partes.push([p('cabeza', cabForma, A.cara || A.col, sem + 4, { encima: function (g) {
+      ojos(g, hw, -hr * 0.12);
+      if (A.manchas) A.manchas(g, 'cabeza', k);
+      if (A.cara) mancha(g, -hw * 0.35, -hr * 0.45, hw * 0.35, hr * 0.18, -0.5, 'rgba(255,255,255,.18)');
+      else mancha(g, -hw * 0.4, -hr * 0.45, hw * 0.4, hr * 0.2, -0.5, 'rgba(255,255,255,.35)');
+    } }), hx, hy]);
+    var O = A.oreja;
+    if (O) {
+      if (O.k === 'lado') partes.push([p('oreja', elipsePlana(hr * 0.55, hr * 0.3, 0, 0, 20, -0.5), O.col, sem + 7, { altura: 1, grosor: 1 }), hx - hw * 0.6, hy - hr * 0.5]);
+      else if (O.k === 'punta') [[-hw * 0.5, 0], [hw * 0.1, 0]].forEach(function (q) { partes.push([p('oreja', [[-hr * 0.3, hr * 0.2], [hr * 0.3, hr * 0.2], [0, -hr * 0.55]], O.col, sem + 7, { altura: 1, grosor: 1 }), hx + q[0], hy - hr * 0.88]); });
+      else if (O.k === 'redonda') [[-hw * 0.55, 0], [hw * 0.3, 0]].forEach(function (q) { partes.push([p('oreja', F.circulo(hr * (O.grande ? 0.5 : 0.32)), O.col, sem + 7, { altura: 1, grosor: 1 }), hx + q[0], hy - hr * 0.78]); });
+      else if (O.k === 'caida') partes.push([p('oreja', elipsePlana(hr * 0.34, hr * 0.62, 0, 0, 20, 0.2), O.col, sem + 7, { altura: 1, grosor: 1 }), hx - hw * 0.62, hy + hr * 0.1]);
+    }
+    if (A.cuernos) [[-hw * 0.3, 0], [hw * 0.2, 0]].forEach(function (q) { partes.push([p('cuerno', elipsePlana(hr * 0.18, hr * 0.3, 0, 0, 12, q[0] < 0 ? -0.3 : 0.3), A.cuernos, sem + 8, { altura: 1, grosor: 1 }), hx + q[0], hy - hr * 1.02]); });
+    var H = A.hocico;
+    if (H) {
+      var hs = H.chico ? 0.4 : 0.55;
+      partes.push([p('hocico', elipsePlana(hr * hs * (H.k === 'cerdo' ? 0.95 : 1.1), hr * hs * (H.k === 'cerdo' ? 0.8 : 0.8), 0, 0, 24), H.col, sem + 9, { altura: 1, grosor: 1, encima: function (g) {
+        g.fillStyle = 'rgba(70,30,40,.55)';
+        if (H.k === 'cerdo') { g.beginPath(); g.arc(-hr * 0.1, 0, hr * 0.07 + 0.4, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(hr * 0.12, 0, hr * 0.07 + 0.4, 0, Math.PI * 2); g.fill(); }
+        else if (H.nariz) { g.fillStyle = '#2B2230'; g.beginPath(); g.arc(hr * hs * 0.55, -hr * 0.04, Math.max(1.5, hr * 0.12), 0, Math.PI * 2); g.fill(); }
+      } }), hx + hw * (H.chico ? 0.78 : 0.8), hy + hr * 0.3]);
+    }
+    return grupo(partes);
+  };
+
+  /* ================= J. Alimentos y hábitos (25 nov 2026): Science Y2 · Healthy habits =================
+     C.alimento({ valor: pan | pastel | galleta }) y C.habito({ valor: diente | pasta | pelota }). Gordos y redondos, sin marcas ni cepillos largos. */
+  C.alimento = function (o) {
+    o = o || {};
+    var v = o.valor || 'pan';
+    function s(n, forma, color, sem, extra) { return suelta('alimento', { valor: v, parte: n }, Object.assign({ forma: forma, recto: true, color: color, altura: 2, grosor: 2, semilla: sem }, extra || {})); }
+    if (v === 'pastel') {
+      return grupo([
+        [s('base', rr(58, 28, 7), '#F3D9A8', 1300, { encima: function (g) { surco(g, [[-20, 4], [20, 4]], 1.2); mancha(g, -18, -6, 8, 3, -0.2, 'rgba(255,255,255,.4)'); } }), 0, 6],
+        [s('crema', rr(62, 14, 7), '#F4A6C0', 1301, { encima: function (g) { mancha(g, -20, -3, 10, 2.4, 0, 'rgba(255,255,255,.45)'); } }), 0, -10],
+        [s('cereza', F.circulo(6), '#D9423A', 1302, { altura: 1, grosor: 1, encima: function (g) { mancha(g, -2, -2, 2, 1.5, -0.5, 'rgba(255,255,255,.6)'); } }), 0, -21]
+      ]);
+    }
+    if (v === 'galleta') {
+      return s('galleta', F.circulo(26), '#C98A4B', 1303, { encima: function (g) {
+        [[-9, -10, 3.6], [8, -6, 3.2], [-4, 6, 3.4], [11, 11, 3], [-14, 5, 2.8], [3, -16, 2.8]].forEach(function (q) { g.fillStyle = '#4A2E1C'; g.beginPath(); g.arc(q[0], q[1], q[2], 0, Math.PI * 2); g.fill(); });
+        mancha(g, -10, -15, 9, 3, -0.5, 'rgba(255,255,255,.3)');
+      } });
+    }
+    return s('pan', rr(72, 38, 17), '#D9A05A', 1304, { encima: function (g) {
+      [-18, 0, 18].forEach(function (x) { surco(g, [[x - 5, -9], [x + 5, 9]], 2); });
+      mancha(g, -18, -12, 14, 3.6, -0.1, 'rgba(255,255,255,.35)');
+    } });
+  };
+  C.habito = function (o) {
+    o = o || {};
+    var v = o.valor || 'diente';
+    function s(n, forma, color, sem, extra) { return suelta('habito', { valor: v, parte: n }, Object.assign({ forma: forma, recto: true, color: color, altura: 2, grosor: 2, semilla: sem }, extra || {})); }
+    if (v === 'pasta') {   /* un tubo ancho y corto (sin cepillo) */
+      return grupo([
+        [s('tubo', rr(58, 28, 10), '#58B6D6', 1310, { altura: 3, encima: function (g) { g.fillStyle = '#FFFFFF'; g.fillRect(-26, -4, 46, 8); mancha(g, -18, -9, 9, 2.6, 0, 'rgba(255,255,255,.4)'); g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(8, -14, 14, 28); } }), -4, 0],
+        [s('tapa', rr(16, 22, 5), '#F2F4F7', 1311, { altura: 3, encima: function (g) { surco(g, [[-3, -8], [-3, 8]], 1.2); } }), 30, 0]
+      ]);
+    }
+    if (v === 'pelota') {
+      return s('pelota', F.circulo(22), '#E8574A', 1312, { altura: 3, encima: function (g) {
+        g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 14, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+        g.beginPath(); g.arc(0, 0, 14, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+        mancha(g, -9, -11, 8, 3.4, -0.7, 'rgba(255,255,255,.45)');
+      } });
+    }
+    return s('diente', union([[-10, -5, 13], [10, -5, 13], [0, -9, 12], [-8, 14, 8], [8, 14, 8]], 60), '#F7FAFF', 1313, { altura: 3, encima: function (g) {
+      mancha(g, -9, -12, 8, 3.4, -0.5, 'rgba(255,255,255,.9)'); g.fillStyle = 'rgba(120,150,200,.18)'; g.fillRect(6, -14, 16, 40);
+      g.strokeStyle = '#FFE98A'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(16, -22); g.lineTo(16, -16); g.moveTo(13, -19); g.lineTo(19, -19); g.stroke();
+    } });
+  };
+
+  /* ================= K. Materiales para probar (25 nov 2026): Science Y2 · Materials =================
+     C.material({ valor: block | stone | sponge | scarf | jar }). Gordos, de borde redondo. La moneda, la tuerca y la pelota ya existen (C.moneda, C.tuerca, C.habito). */
+  C.material = function (o) {
+    o = o || {};
+    var v = o.valor || 'block';
+    function s(n, forma, color, sem, extra) { return suelta('material', { valor: v, parte: n }, Object.assign({ forma: forma, recto: true, color: color, altura: 2, grosor: 3, semilla: sem }, extra || {})); }
+    if (v === 'stone') {
+      return s('piedra', union([[-14, 4, 15], [6, -4, 17], [18, 6, 12], [-2, 10, 14]], 56), '#9A9AA3', 1320, { altura: 3, encima: function (g) {
+        [[-10, -2, 2.2], [6, 6, 2], [14, -6, 1.8], [-4, 10, 1.8], [2, -10, 2]].forEach(function (q) { g.fillStyle = 'rgba(60,60,70,.35)'; g.beginPath(); g.arc(q[0], q[1], q[2], 0, Math.PI * 2); g.fill(); });
+        mancha(g, -8, -10, 12, 4, -0.3, 'rgba(255,255,255,.3)');
+      } });
+    }
+    if (v === 'sponge') {
+      return s('esponja', rr(58, 40, 11), '#F2D04A', 1321, { encima: function (g) {
+        [[-16, -8, 3.4], [-2, -3, 2.8], [12, -9, 3.2], [16, 6, 3], [-10, 8, 3.2], [3, 10, 2.6]].forEach(function (q) { g.fillStyle = 'rgba(160,120,10,.4)'; g.beginPath(); g.arc(q[0], q[1], q[2], 0, Math.PI * 2); g.fill(); });
+        g.fillStyle = '#6DB35B'; g.fillRect(-29, 10, 58, 9); mancha(g, -16, -15, 10, 3, 0, 'rgba(255,255,255,.4)');
+      } });
+    }
+    if (v === 'scarf') {
+      var pts = [], k;
+      for (k = 0; k <= 12; k++) pts.push([-34 + k * 5.7, -15 + Math.sin(k * 0.9) * 3]);
+      for (k = 12; k >= 0; k--) pts.push([-34 + k * 5.7, 15 + Math.sin(k * 0.9 + 1) * 3]);
+      return s('bufanda', pts, '#D9534F', 1322, { encima: function (g) {
+        g.fillStyle = 'rgba(255,255,255,.55)'; [-22, -2, 18].forEach(function (x) { g.fillRect(x, -20, 6, 40); });
+        g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(-36, 8, 72, 8); mancha(g, -20, -10, 10, 3, 0, 'rgba(255,255,255,.3)');
+      } });
+    }
+    if (v === 'jar') {
+      return grupo([
+        [s('frasco', rr(38, 48, 9), '#D5ECF5', 1323, { altura: 2, encima: function (g) {
+          g.fillStyle = 'rgba(255,255,255,.65)'; poli(g, [[-14, -18], [-7, -20], [-7, 14], [-14, 16]]); g.fill();
+          g.strokeStyle = 'rgba(80,140,170,.45)'; g.lineWidth = 2; g.strokeRect(-17, -21, 34, 42);
+        } }), 0, 4],
+        [s('tapa', rr(34, 11, 4), '#8D96A3', 1324, { altura: 2, encima: function (g) { surco(g, [[-12, 0], [12, 0]], 1); } }), 0, -24]
+      ]);
+    }
+    return s('bloque', rr(54, 42, 6), '#C48A52', 1325, { altura: 3, encima: function (g) {
+      surco(g, [[-22, -8], [-6, -10], [8, -7], [22, -9]], 1.4); surco(g, [[-22, 4], [-4, 2], [10, 5], [22, 3]], 1.4); surco(g, [[-22, 14], [0, 12], [22, 14]], 1.2);
+      g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-27, -21, 54, 9);
+    } });
+  };
+
   /* Índice por categoría: la hoja del catálogo y quien busque piezas lo usan. */
   C.categorias = {
     mateNumeros: ['tarjeta', 'numero:42', 'numero:3.5', 'simbolo:mas', 'simbolo:menos', 'simbolo:por', 'simbolo:entre', 'simbolo:igual', 'simbolo:menor', 'simbolo:mayor', 'simbolo:%', 'digitos'],
@@ -3233,10 +3484,13 @@
     cienciasEspacio: ['sol', 'planetaSolar:mercurio', 'planetaSolar:venus', 'planetaSolar:tierra', 'planetaSolar:marte', 'planetaSolar:jupiter', 'planetaSolar:saturno',
       'planetaSolar:urano', 'planetaSolar:neptuno', 'luna:nueva', 'luna:cuartoCreciente', 'luna:llena', 'luna:cuartoMenguante', 'estrellas', 'cohete'],
     cienciasCuerpo: ['corazon', 'pulmones', 'cerebro', 'estomago', 'intestino'],
-    cienciasVida: ['etapa:bebe', 'etapa:nino', 'etapa:adulto', 'etapa:adultoMayor', 'huevo', 'semilla', 'brote', 'planta', 'oruga', 'crisalida', 'mariposa', 'huevo:mariposa'],
-    cienciasSalud: ['fruta:manzana', 'fruta:banano', 'fruta:uvas', 'verdura:zanahoria', 'verdura:brocoli', 'vasoAgua', 'jabon', 'germen', 'cama', 'relojSueno'],
+    cienciasVida: ['etapa:bebe', 'etapa:toddler', 'etapa:nino', 'etapa:teenager', 'etapa:adulto', 'etapa:adultoMayor', 'huevo', 'semilla', 'brote', 'planta', 'oruga', 'crisalida', 'mariposa', 'huevo:mariposa'],
+    cienciasSalud: ['fruta:manzana', 'fruta:banano', 'fruta:uvas', 'verdura:zanahoria', 'verdura:brocoli', 'vasoAgua', 'jabon', 'germen', 'cama', 'relojSueno',
+      'alimento:pan', 'alimento:pastel', 'alimento:galleta', 'habito:diente', 'habito:pasta', 'habito:pelota'],
     cienciasHabitat: ['cactus', 'olaMar', 'tempano', 'hojaSelva', 'duna'],
-    cienciasLaboratorio: ['lupa', 'tuboEnsayo', 'matraz', 'termometro', 'microscopio', 'iman'],
+    cienciasLaboratorio: ['lupa', 'tuboEnsayo', 'matraz', 'termometro', 'microscopio', 'iman', 'material:block', 'material:stone', 'material:sponge', 'material:scarf', 'material:jar'],
+    cienciasAnimales: ['animal:cow', 'animal:calf', 'animal:sheep', 'animal:lamb', 'animal:horse', 'animal:foal', 'animal:dog', 'animal:puppy', 'animal:cat', 'animal:kitten',
+      'animal:pig', 'animal:piglet', 'animal:hen', 'animal:chick', 'animal:duck', 'animal:duckling', 'animal:camel', 'animal:lion', 'animal:bear', 'animal:monkey', 'animal:parrot', 'animal:fish', 'animal:turtle'],
     cienciasMuneco: ['muneco', 'parteCuerpo:cabeza', 'parteCuerpo:oreja', 'parteCuerpo:ojos', 'parteCuerpo:nariz', 'parteCuerpo:boca', 'parteCuerpo:torso', 'parteCuerpo:brazo',
       'parteCuerpo:mano', 'parteCuerpo:pierna', 'parteCuerpo:pie', 'objetoCuerpo:gorra', 'objetoCuerpo:lentes', 'objetoCuerpo:audifonos', 'objetoCuerpo:manzana',
       'objetoCuerpo:flor', 'objetoCuerpo:lapiz', 'objetoCuerpo:pantalon', 'objetoCuerpo:zapatos']
@@ -3267,7 +3521,7 @@
     sol: 'sun', luna: 'moon', nubeLluvia: 'rain cloud', arcoiris: 'rainbow', estanque: 'pond', charco: 'puddle',
     /* ciencias */
     planetaSolar: 'solar planet', estrellas: 'stars', cohete: 'rocket', corazon: 'heart', pulmones: 'lungs', cerebro: 'brain', estomago: 'stomach',
-    intestino: 'intestines', etapa: 'life stage', huevo: 'egg', semilla: 'seed', brote: 'sprout', planta: 'potted plant', oruga: 'caterpillar',
+    intestino: 'intestines', animal: 'animal', material: 'material', alimento: 'food', habito: 'healthy habit', etapa: 'life stage', huevo: 'egg', semilla: 'seed', brote: 'sprout', planta: 'potted plant', oruga: 'caterpillar',
     crisalida: 'chrysalis', mariposa: 'butterfly', fruta: 'fruit', verdura: 'vegetable', vasoAgua: 'glass of water', jabon: 'soap', germen: 'germ',
     cama: 'bed', relojSueno: 'bedtime clock', cactus: 'cactus', olaMar: 'ocean wave', tempano: 'iceberg', hojaSelva: 'jungle leaf', duna: 'sand dune',
     lupa: 'magnifying glass', tuboEnsayo: 'test tube', matraz: 'flask', termometro: 'thermometer', microscopio: 'microscope', iman: 'horseshoe magnet',
@@ -3295,7 +3549,7 @@
     creciente: 'crescent', llena: 'full',
     /* ciencias */
     mercurio: 'Mercury', venus: 'Venus', tierra: 'Earth', marte: 'Mars', jupiter: 'Jupiter', saturno: 'Saturn', urano: 'Uranus', neptuno: 'Neptune',
-    nueva: 'new', cuartoCreciente: 'first quarter', cuartoMenguante: 'last quarter', bebe: 'baby', nino: 'child', adulto: 'adult', adultoMayor: 'older adult',
+    nueva: 'new', cuartoCreciente: 'first quarter', cuartoMenguante: 'last quarter', bebe: 'baby', toddler: 'toddler', teenager: 'teenager', nino: 'child', adulto: 'adult', adultoMayor: 'older adult',
     manzana: 'apple', banano: 'banana', uvas: 'grapes', zanahoria: 'carrot', brocoli: 'broccoli', mariposa: 'butterfly',
     cabeza: 'head', oreja: 'ear', ojos: 'eyes', nariz: 'nose', boca: 'mouth', torso: 'torso', brazo: 'arm', mano: 'hand', pierna: 'leg', pie: 'foot',
     gorra: 'cap', lentes: 'glasses', audifonos: 'headphones', flor: 'flower', lapiz: 'pencil', pantalon: 'trousers', zapatos: 'shoes'

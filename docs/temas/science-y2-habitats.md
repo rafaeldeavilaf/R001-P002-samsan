@@ -1,7 +1,7 @@
 ---
 estado: vigente
 actualizado: 2026-11-25
-descripcion: Ficha del tema Science Y2 (Habitats and environments) y de su juego "Home for Everyone". Borrador a la espera de la compuerta 1 de Rafael; sin boceto.
+descripcion: Ficha del tema Science Y2 (Habitats and environments) y de su juego "Home for Everyone". Compuerta 1 aprobada; boceto de papel hecho, a la espera de la prueba de Rafael.
 materia: science
 tema: y2-habitats
 jugador: menor (Year 2, 6 a 7 años)
@@ -95,4 +95,6 @@ Todo por código, cero PixelLab. Existen `cactus`, `olaMar`, `hojaSelva`, `duna`
 
 ## 8. Estado
 
-Borrador del 25 nov 2026. Falta la compuerta 1 de Rafael (ficha de juego y las decisiones). Sin boceto, sin generador, sin publicar.
+**Compuerta 1 aprobada (25 nov 2026, «dale con todas»).** Se tomó lo recomendado: cinco hábitats (desert, ocean, jungle, grassland, ice), una adaptación por animal en una frase, los animales de Animal babies reutilizados más siete nuevos (camel, fish, turtle, monkey, parrot, lion, bear; la tortuga es de mar y el oso es polar), sin serpientes ni arañas.
+
+**Boceto de papel hecho (25 nov 2026):** `prototipos/science-y2-habitats/home-for-everyone.js` sobre `prototipos/comun/destinos.js`. Hábitats con las piezas de la biblioteca (`duna`, `olaMar`, `hojaSelva`, `hojaPasto`, `tempano`) y `cactus` como planta. Se verifica con `python3 tools/verify_science_y2_ciencias.py habitats`. **Pendiente:** la prueba de Rafael y la revisión de exactitud por un agente independiente (qué animal vive en qué hábitat). Sin generador, sin publicar.

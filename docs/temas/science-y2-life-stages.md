@@ -1,7 +1,7 @@
 ---
 estado: vigente
 actualizado: 2026-11-25
-descripcion: Ficha del tema Science Y2 (Stages of human life) y de su juego "Family Album". Borrador a la espera de la compuerta 1 de Rafael; sin boceto.
+descripcion: Ficha del tema Science Y2 (Stages of human life) y de su juego "Family Album". Compuerta 1 aprobada; boceto de papel hecho, a la espera de la prueba de Rafael.
 materia: science
 tema: y2-life-stages
 jugador: menor (Year 2, 6 a 7 años)
@@ -95,4 +95,6 @@ Todo por código, cero generaciones de PixelLab. Existen `etapa:bebe`, `nino`, `
 
 ## 8. Estado
 
-Borrador del 25 nov 2026. Falta la compuerta 1 de Rafael (ficha de juego y las tres decisiones). Sin boceto, sin generador, sin publicar.
+**Compuerta 1 aprobada (25 nov 2026, «dale con todas»).** Rafael no contestó las tres decisiones una por una; se tomó lo recomendado: las seis etapas dibujadas (se sumaron `etapa:toddler` y `etapa:teenager` a la biblioteca de papel), etapas por lo que hacen y llevan (no por años) y una fila de siluetas sin cara para el jefe.
+
+**Boceto de papel hecho (25 nov 2026):** `prototipos/science-y2-life-stages/family-album.js` sobre `prototipos/comun/destinos.js`, se construye en `_local/proto-science-y2-life-stages-family-album.html`. Cuatro rondas de 8, 8, 8 y 3 retos con jefe de 3 pasos. Se verifica con `python3 tools/verify_science_y2_ciencias.py life-stages` en Chrome real (ver la sección de verificación de la ficha de Body parts: mismos perfiles y reglas). **Pendiente:** la prueba de Rafael (3 minutos: ¿se entiende sin leer instrucciones?, ¿pide otra ronda?). Sin generador, sin publicar.

@@ -1,7 +1,7 @@
 ---
 estado: vigente
 actualizado: 2026-11-25
-descripcion: Ficha del tema Science Y2 (Animals and their babies) y de su juego "Night Barn". Borrador a la espera de la compuerta 1 de Rafael; sin boceto.
+descripcion: Ficha del tema Science Y2 (Animals and their babies) y de su juego "Night Barn". Compuerta 1 aprobada; boceto de papel hecho, a la espera de la prueba de Rafael.
 materia: science
 tema: y2-animal-babies
 jugador: menor (Year 2, 6 a 7 años)
@@ -96,4 +96,6 @@ Todo por código, cero PixelLab. Nuevas: 8 animales grandes y 8 bebés (las mism
 
 ## 8. Estado
 
-Borrador del 25 nov 2026. Falta la compuerta 1 de Rafael (ficha de juego y las tres decisiones). Sin boceto, sin generador, sin publicar.
+**Compuerta 1 aprobada (25 nov 2026, «dale con todas»).** Se tomó lo recomendado: animales con dos puntos negros por ojos y sin boca, los ocho pares de granja (ranas y mariposas quedan para el tema de ciclos de vida de English) y pistas en palabras, sin sonidos de animales. **Si Rafael prefiere animales sin ojos, es cambiar `AN_OJO` y la función `ojos` de `C.animal`.**
+
+**Boceto de papel hecho (25 nov 2026):** `prototipos/science-y2-animal-babies/night-barn.js` sobre `prototipos/comun/destinos.js`. Los 16 animales (ocho mamás y ocho crías) salen de `C.animal` en la biblioteca de papel (categoría `cienciasAnimales`). Cuatro rondas de 8, 8, 8 y 3 retos con jefe de 3 pasos. Se verifica con `python3 tools/verify_science_y2_ciencias.py animal-babies`. **Pendiente:** la prueba de Rafael y la revisión infantil y de exactitud de los animales (colores y nombres de las crías). Sin generador, sin publicar.

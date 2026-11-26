@@ -421,6 +421,10 @@ PUBLICAR_RE = re.compile(r"^\s*/[/*]\s*publicar:\s*true\s*(?:\*/)?\s*$", re.M)
 USA_RE = re.compile(r"^\s*/[/*]\s*usa:\s*repaso\s*(?:\*/)?\s*$", re.M)
 #   // usa: papel       incluye prototipos/comun/papel.js (papel y cartón en Canvas, 24 nov 2026).
 USA_PAPEL_RE = re.compile(r"^\s*/[/*]\s*usa:\s*papel\s*(?:\*/)?\s*$", re.M)
+#   // usa: cascaron    marco, gema, estrella y pantallas de papel (prototipos/comun/cascaron-papel.js); trae papel.
+#   // usa: destinos    boceto de «llevar cada carta a su lugar» (prototipos/comun/destinos.js); trae repaso, papel y cascaron.
+USA_CASCARON_RE = re.compile(r"^\s*/[/*]\s*usa:\s*cascaron\s*(?:\*/)?\s*$", re.M)
+USA_DESTINOS_RE = re.compile(r"^\s*/[/*]\s*usa:\s*destinos\s*(?:\*/)?\s*$", re.M)
 # `// incluye: carpeta/archivo.js otra/archivo.js` mete esos bocetos en la misma pagina (menu de juegos).
 INCLUYE_RE = re.compile(r"^\s*//\s*incluye:\s*(.+?)\s*$", re.M)
 
@@ -458,11 +462,17 @@ def build_proto(kit, ui, brand, credits, carpeta, nombre, materia):
     page += '<script>\n' + ui + '\n</script>\n'
     page += mundo_scripts(materia)
     page += '<script>\n' + read(PROTO, "comun", "proto-comun.js") + '\n</script>\n'
-    if USA_RE.search(js):
+    destinos = USA_DESTINOS_RE.search(js) is not None
+    cascaron = destinos or USA_CASCARON_RE.search(js) is not None
+    if USA_RE.search(js) or destinos:
         page += '<script>\n' + read(PROTO, "comun", "repaso.js") + '\n</script>\n'
-    if USA_PAPEL_RE.search(js):
+    if USA_PAPEL_RE.search(js) or cascaron:
         page += '<script>\n' + read(PROTO, "comun", "papel.js") + '\n</script>\n'
         page += '<script>\n' + read(PROTO, "comun", "papel-piezas.js") + '\n</script>\n'
+    if cascaron:
+        page += '<script>\n' + read(PROTO, "comun", "cascaron-papel.js") + '\n</script>\n'
+    if destinos:
+        page += '<script>\n' + read(PROTO, "comun", "destinos.js") + '\n</script>\n'
     inc = INCLUYE_RE.search(js)
     if inc:
         page += '<script>window.SAMSAN_MENU = true;</script>\n'

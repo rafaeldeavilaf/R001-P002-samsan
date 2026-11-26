@@ -1,7 +1,7 @@
 ---
 estado: vigente
 actualizado: 2026-11-25
-descripcion: Ficha del tema Science Y2 (Healthy habits) y de su juego "My Healthy Day". Borrador a la espera de la compuerta 1 de Rafael; sin boceto.
+descripcion: Ficha del tema Science Y2 (Healthy habits) y de su juego "My Healthy Day". Compuerta 1 aprobada; boceto de papel hecho, a la espera de la prueba de Rafael.
 materia: science
 tema: y2-healthy-habits
 jugador: menor (Year 2, 6 a 7 años)
@@ -97,4 +97,6 @@ Todo por código, cero PixelLab. Existen `fruta:manzana|banano|uvas`, `verdura:z
 
 ## 8. Estado
 
-Borrador del 25 nov 2026. Falta la compuerta 1 de Rafael (ficha de juego y las tres decisiones). Sin boceto, sin generador, sin publicar.
+**Compuerta 1 aprobada (25 nov 2026, «dale con todas»).** Se tomó lo recomendado: dos cestas *every day* y *sometimes* (sin «buena» ni «mala»), diente de papel y tubo de pasta ancho (sin cepillo) y ejercicio con una pelota (la cuerda de saltar se dejó: es una tira larga y fina).
+
+**Boceto de papel hecho (25 nov 2026):** `prototipos/science-y2-healthy-habits/my-healthy-day.js` sobre `prototipos/comun/destinos.js`. Piezas nuevas `C.alimento` (pan, pastel, galleta) y `C.habito` (diente, pasta, pelota). Las rondas 2 y 3 trabajan los momentos del día (morning, lunch, afternoon, night) con y sin palabras, y la 4 es el jefe de 3 pasos. Se verifica con `python3 tools/verify_science_y2_ciencias.py healthy-habits`. **Pendiente:** la prueba de Rafael y la revisión infantil (comida, dientes). Sin generador, sin publicar.

@@ -1,7 +1,7 @@
 ---
 estado: vigente
 actualizado: 2026-11-25
-descripcion: Ficha del tema Science Y2 (Materials: characteristics and properties) y de su juego "Test Bench". Borrador a la espera de la compuerta 1 de Rafael; sin boceto.
+descripcion: Ficha del tema Science Y2 (Materials: characteristics and properties) y de su juego "Test Bench". Compuerta 1 aprobada; boceto de papel hecho, a la espera de la prueba de Rafael.
 materia: science
 tema: y2-materials
 jugador: menor (Year 2, 6 a 7 años)
@@ -100,4 +100,6 @@ Todo por código, cero PixelLab. Existen `iman`, `lupa`, `tuboEnsayo` y `vasoAgu
 
 ## 8. Estado
 
-Borrador del 25 nov 2026. Falta la compuerta 1 de Rafael (ficha de juego y las tres decisiones). Sin boceto, sin generador, sin publicar.
+**Compuerta 1 aprobada (25 nov 2026, «dale con todas»).** Se tomó lo recomendado: seis propiedades (hard/soft, float/sink, see-through, magnetic; rough/smooth y bendy/stiff quedan para una segunda vuelta porque no se prueban con las herramientas de hoy) y las propiedades se descubren probando.
+
+**Boceto de papel hecho (25 nov 2026):** `prototipos/science-y2-materials/test-bench.js`, con su propio banco de pruebas (cuatro herramientas dibujadas por código: apretar, agua, luz, imán) y una **tabla de propiedades** de la que sale cada resultado (no una tarjeta con la respuesta). Objetos: block, ball, stone, sponge, scarf, jar, nut y coin (`C.material`, `C.habito`, `C.tuerca`, `C.moneda`). Diferencia con la ficha: el jefe «The right material» son tres trabajos de un objeto cada uno (la ventana, la balsa, la almohada), no tres pasos; en cada trabajo se prueba con las cuatro herramientas y se lleva el objeto que sirve. La moneda no se prueba con el imán (depende de la moneda). Se verifica con `python3 tools/verify_science_y2_ciencias.py materials`. **Pendiente:** la prueba de Rafael y la confirmación de exactitud por un agente independiente (qué flota, qué se pega al imán). Sin generador, sin publicar.
