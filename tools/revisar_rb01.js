@@ -49,7 +49,8 @@ Object.keys(HUELLAS).forEach(f => {
    aquí una página hecha por RB01. */
 const AJENAS = {
   'guia-y6-espanol.html': '6ffd8e1, Year 6 Español (PR #1, fusionado en origin/main)',
-  'guia-y2-social.html': 'Y2 Social Studies (29 nov 2026, guía para el examen)'
+  'guia-y2-social.html': 'Y2 Social Studies (29 nov 2026, guía para el examen)',
+  'guia-y6-social.html': 'Y6 Estudios Sociales (29 nov 2026, guía para el examen)'
 };
 const raiz = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort();
 const nuevas = raiz.filter(f => !HUELLAS[f] && !AJENAS[f]);
