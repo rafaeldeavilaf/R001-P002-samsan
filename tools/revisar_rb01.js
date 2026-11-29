@@ -31,8 +31,8 @@ const HUELLAS = {
   'legal.html': '1e8419f146d9626e7aafbae0300e06ee55ec21e723a8391a761bea5351352894',
   'guia-y2-english.html': 'ab65579cd59f012ff8e0e24b290e1ca9f52e7c9a1e0361b8372e04bc6baa17e9',
   'guia-y2-english-v2.html': '3d68381dd55ae461669012040a0fecd3b7d3b61debba212e695a62d962d06cc3',
-  'guia-y2-english-v3.html': '11982933f4e383c9cc728e2cc0b155b257255af52d5467e3559e81866ea6b7b9',
-  'guia-y2-english-aprende.html': '4cff5e90a07c147d8aaedf5d423123372807079a0cd37a71dd8308fb5c1d51c1',
+  'guia-y2-english-v3.html': '5ba335e652843972c4d04d1261bf1b09c971bb299a87048b65e454cd806cbe91',
+  'guia-y2-english-aprende.html': 'eaba30efc4968433c10f08a9fae965766da1269204d0f166f83752032b31b65f',
   'guia-y6-english.html': '1d404db27c67cae0bb04ee0edc8441bbdac3f40a5a94c94a2df6e714889f1b6b',
   'guia-y6-english-v2.html': 'b132991b7568af19c3c78ee581058aa4ab26997cb042f3aad129d5e82775a631',
   'maths-y2-repaso-juegos.html': '19d529c80ba4d492b72ab182889bfe69ff50fcbf45ef2f738628c46e49de6c08'

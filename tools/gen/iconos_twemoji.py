@@ -184,7 +184,7 @@ ICONOS.update({
     "then": "1f570", "now": "231a", "steamtrain": "1f682", "sailboat": "26f5", "candle": "1f56f", "oldtv": "1f4fa",
     "bullettrain": "1f684", "robot": "1f916", "flattv": "1f5a5", "donkey": "1facf", "oldphone": "260e", "radio": "1f4fb",
     "quill": "1fab6", "oillamp": "1fa94", "bus": "1f68c", "helicopter": "1f681", "mobile": "1f4f1", "laptop": "1f4bb",
-    "videogame": "1f3ae", "motorbike": "1f3cd", "oldphoto": "1f5bc", "drops": "1f4a7",
+    "videogame": "1f3ae", "motorbike": "1f3cd", "oldphoto": "1f5bc", "drops": "1f4a7", "mountain": "26f0", "parasol": "26f1", "whale2": "1f433", "ox": "1f402", "ferry": "26f4",
     # comunidad
     "bath": "1f6c1", "sofa": "1f6cb", "abacus": "1f9ee", "church": "26ea",
 })

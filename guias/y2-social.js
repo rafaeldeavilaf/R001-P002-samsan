@@ -113,7 +113,7 @@ GUIA.iniciar({
    "ico": "map_caribe",
    "color": "#A16207",
    "pide": "arriba, junto al mar Caribe",
-   "regla": "La región Caribe está arriba, en el norte, junto al mar Caribe. Hace calor y tiene playas y un desierto.",
+   "regla": "La región Caribe está arriba, en el norte, junto al mar. Tiene playas y hace calor.",
    "q": "This is the Caribbean region."
   },
   "andina": {
@@ -131,7 +131,7 @@ GUIA.iniciar({
    "ico": "map_pacifico",
    "color": "#6D28D9",
    "pide": "a la izquierda, junto al océano Pacífico",
-   "regla": "La región Pacífica está a la izquierda, en el oeste, junto al océano Pacífico. Llueve muchísimo y llegan ballenas.",
+   "regla": "La región Pacífica está a la izquierda, junto al océano Pacífico. Llegan ballenas y llueve muchísimo.",
    "q": "This is the Pacific region."
   },
   "orinoquia": {
@@ -158,7 +158,7 @@ GUIA.iniciar({
    "ico": "map_insular",
    "color": "#0E7490",
    "pide": "las islas",
-   "regla": "La región Insular son las islas de Colombia, rodeadas de mar, como San Andrés.",
+   "regla": "La región Insular son las islas de Colombia, rodeadas de mar.",
    "q": "This is the Insular region."
   },
   "then": {
@@ -701,7 +701,7 @@ GUIA.iniciar({
    "unidad": "regions",
    "titulo": "Caribe, Andina y Amazonía",
    "en": "Caribbean, Andean and Amazon",
-   "calco": "flamingo",
+   "calco": "parrot",
    "escena": "habitat",
    "icoGrande": true,
    "zonas": [
@@ -710,45 +710,30 @@ GUIA.iniciar({
     "amazonia"
    ],
    "por": {
-    "caribe": "Es de la región Caribe, en el norte, junto al mar.",
-    "andina": "Es de la región Andina, en las montañas.",
-    "amazonia": "Es de la Amazonía, la gran selva del sur."
+    "caribe": "Playa, mar y calor: es la región Caribe.",
+    "andina": "Montañas y frío: es la región Andina.",
+    "amazonia": "Selva con árboles enormes y animales: es la Amazonía."
    },
-   "piensa": "Lleva cada dibujo a su casa. ¿Es del mar del norte, de las montañas o de la selva?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Es playa y calor, montañas y frío, o selva?",
    "mira": [
     {
      "es": "Colombia tiene seis regiones naturales. Mira el mapa.",
      "ico": "mapa"
     },
     {
-     "es": "Hoy aprendes tres. Arriba, junto al mar Caribe, está la región Caribe: «Caribbean».",
+     "es": "Arriba, junto al mar, está la región Caribe: «Caribbean». Tiene playas y hace calor.",
      "zona": "caribe"
     },
     {
-     "en": "The Caribbean region has hot beaches.",
-     "ico": "map_caribe",
-     "zona": "caribe"
-    },
-    {
-     "es": "En el centro, en las montañas, está la región Andina: «Andean».",
+     "es": "En el centro, en las montañas, está la región Andina: «Andean». Hace frío.",
      "zona": "andina"
     },
     {
-     "en": "The Andean region has high mountains.",
-     "ico": "map_andina",
-     "zona": "andina"
-    },
-    {
-     "es": "Abajo, en el sur, está la selva de la Amazonía: «Amazon».",
+     "es": "Abajo está la selva de la Amazonía: «Amazon».",
      "zona": "amazonia"
     },
     {
-     "en": "The Amazon region has a big rainforest.",
-     "ico": "map_amazonia",
-     "zona": "amazonia"
-    },
-    {
-     "es": "Recuerda. Mar y playa del norte, «Caribbean». Montañas, «Andean». Selva, «Amazon»."
+     "es": "Recuerda. Playa y calor, «Caribbean». Montañas y frío, «Andean». Selva, «Amazon»."
     }
    ],
    "yo": [
@@ -758,8 +743,8 @@ GUIA.iniciar({
      "zona": "caribe"
     },
     {
-     "en": "high mountains with snow",
-     "ico": "peak",
+     "en": "high mountains",
+     "ico": "mountain",
      "zona": "andina"
     }
    ],
@@ -770,60 +755,59 @@ GUIA.iniciar({
      "zona": "amazonia"
     },
     {
-     "en": "pink flamingos",
-     "ico": "flamingo",
+     "en": "the old castle of Cartagena, by the sea",
+     "ico": "castle",
      "zona": "caribe",
-     "nota": "Los flamencos rosados viven en La Guajira, en la región Caribe."
+     "nota": "El castillo de San Felipe está en Cartagena, junto al mar Caribe: es la región Caribe."
     },
     {
-     "en": "coffee from the mountains",
-     "ico": "coffee",
+     "en": "Bogotá, a big city in the mountains",
+     "ico": "city",
      "zona": "andina",
-     "nota": "El café crece en las montañas de la región Andina."
+     "nota": "Bogotá está en las montañas, donde hace frío: es la región Andina."
     },
     {
-     "en": "a canoe on a very big river",
-     "ico": "canoe",
-     "zona": "amazonia",
-     "nota": "En la selva se viaja en canoa por el río Amazonas."
+     "en": "a big rainforest",
+     "ico": "tree",
+     "zona": "amazonia"
     }
    ],
    "tu": [
     {
-     "en": "a desert by the sea",
+     "en": "the desert of La Guajira",
      "ico": "desert",
      "zona": "caribe",
-     "nota": "El desierto de La Guajira está en la región Caribe."
+     "nota": "La Guajira está arriba, junto al mar Caribe, y allí hace mucho calor: es la región Caribe."
     },
     {
-     "en": "people wear a coat because it is cold",
+     "en": "we wear a coat in the cold mountains",
      "ico": "coat",
      "zona": "andina",
-     "nota": "En lo alto de las montañas hace frío: es la región Andina."
+     "nota": "En las montañas hace frío y usamos chaqueta: es la región Andina."
     },
     {
-     "en": "a sloth in a tall tree",
+     "en": "a sloth in the rainforest",
      "ico": "sloth",
      "zona": "amazonia",
-     "nota": "El perezoso vive en los árboles de la selva amazónica."
+     "nota": "El perezoso vive en los árboles de la selva: es la Amazonía."
     },
     {
-     "en": "an old castle by the sea",
-     "ico": "castle",
+     "en": "we swim in the warm sea",
+     "ico": "swim",
      "zona": "caribe",
-     "nota": "En Cartagena, junto al mar Caribe, hay un castillo antiguo."
+     "nota": "Nadamos en el mar calientito: es la región Caribe."
     },
     {
-     "en": "a big city in the mountains",
-     "ico": "city",
+     "en": "Nevado del Ruiz, a mountain with snow",
+     "ico": "peak",
      "zona": "andina",
-     "nota": "Bogotá es una ciudad grande en las montañas: región Andina."
+     "nota": "El Nevado del Ruiz es una montaña tan alta que tiene nieve: es la región Andina."
     },
     {
-     "en": "very tall trees in the rainforest",
-     "ico": "tree",
+     "en": "parrots in the rainforest",
+     "ico": "parrot",
      "zona": "amazonia",
-     "nota": "La selva tiene árboles altísimos: es la Amazonía."
+     "nota": "Los loros viven en la selva: es la Amazonía."
     }
    ],
    "resumen": [
@@ -835,8 +819,8 @@ GUIA.iniciar({
        "en": "a hot sunny beach"
       },
       {
-       "ico": "flamingo",
-       "en": "pink flamingos"
+       "ico": "castle",
+       "en": "the old castle of Cartagena"
       }
      ]
     },
@@ -844,12 +828,12 @@ GUIA.iniciar({
      "zona": "andina",
      "ej": [
       {
-       "ico": "peak",
-       "en": "high mountains with snow"
+       "ico": "mountain",
+       "en": "high mountains"
       },
       {
-       "ico": "coffee",
-       "en": "coffee from the mountains"
+       "ico": "city",
+       "en": "Bogotá, a big city in the mountains"
       }
      ]
     },
@@ -861,8 +845,8 @@ GUIA.iniciar({
        "en": "monkeys in the rainforest"
       },
       {
-       "ico": "canoe",
-       "en": "a canoe on a very big river"
+       "ico": "tree",
+       "en": "a big rainforest"
       }
      ]
     }
@@ -882,32 +866,22 @@ GUIA.iniciar({
     "insular"
    ],
    "por": {
-    "pacifico": "Es de la región Pacífica, junto al océano Pacífico, donde llueve mucho.",
-    "orinoquia": "Es de la Orinoquía, los llanos: tierras planas.",
-    "insular": "Es de la región Insular: las islas."
+    "pacifico": "Ballenas en el océano y mucha lluvia: es la región Pacífica.",
+    "orinoquia": "Llanos planos con vacas y caballos: es la Orinoquía.",
+    "insular": "Islas en el mar: es la región Insular."
    },
-   "piensa": "Lleva cada dibujo a su casa. ¿Es del océano Pacífico, de los llanos o de las islas?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Son ballenas y lluvia, llanos con vacas, o islas?",
    "mira": [
     {
-     "es": "Ahora aprendes las otras tres regiones.",
+     "es": "Ahora las otras tres regiones.",
      "ico": "mapa"
     },
     {
-     "es": "A la izquierda, junto al océano Pacífico, está la región Pacífica: «Pacific».",
+     "es": "A la izquierda, junto al océano Pacífico, está la región Pacífica: «Pacific». Llegan ballenas y llueve mucho.",
      "zona": "pacifico"
     },
     {
-     "en": "Whales swim in the Pacific Ocean.",
-     "ico": "map_pacifico",
-     "zona": "pacifico"
-    },
-    {
-     "es": "A la derecha están los llanos, tierras planas: la Orinoquía.",
-     "zona": "orinoquia"
-    },
-    {
-     "en": "The Orinoquía region has flat plains.",
-     "ico": "map_orinoquia",
+     "es": "A la derecha están los llanos, tierras planas con vacas y caballos: la Orinoquía.",
      "zona": "orinoquia"
     },
     {
@@ -915,12 +889,7 @@ GUIA.iniciar({
      "zona": "insular"
     },
     {
-     "en": "The Insular region is the islands.",
-     "ico": "map_insular",
-     "zona": "insular"
-    },
-    {
-     "es": "Recuerda. Ballenas y mucha lluvia, «Pacific». Llanos con vacas, Orinoquía. Islas, «Insular»."
+     "es": "Recuerda. Ballenas y lluvia, «Pacific». Llanos con vacas, Orinoquía. Islas, «Insular»."
     }
    ],
    "yo": [
@@ -937,21 +906,21 @@ GUIA.iniciar({
    ],
    "juntos": [
     {
-     "en": "a small island in the sea",
+     "en": "San Andrés, an island in the sea",
      "ico": "island",
-     "zona": "insular"
+     "zona": "insular",
+     "nota": "San Andrés es una isla en el mar Caribe: es la región Insular."
     },
     {
-     "en": "it rains almost every day",
+     "en": "in Chocó it rains almost every day",
      "ico": "rain",
      "zona": "pacifico",
-     "nota": "En la región Pacífica llueve casi todos los días."
+     "nota": "El Chocó está junto al océano Pacífico y allí llueve casi todos los días: es la región Pacífica."
     },
     {
-     "en": "a cowboy called a llanero",
-     "ico": "cowboy",
-     "zona": "orinoquia",
-     "nota": "El llanero es el vaquero de los llanos."
+     "en": "horses run on the plains",
+     "ico": "horse",
+     "zona": "orinoquia"
     },
     {
      "en": "coconuts on an island",
@@ -961,40 +930,37 @@ GUIA.iniciar({
    ],
    "tu": [
     {
-     "en": "tiny frogs in a rainy jungle",
-     "ico": "frog",
-     "zona": "pacifico",
-     "nota": "En la selva lluviosa del Pacífico viven ranitas de colores."
+     "en": "a whale jumps out of the ocean",
+     "ico": "whale2",
+     "zona": "pacifico"
     },
     {
-     "en": "people ride horses on the plains",
-     "ico": "horse",
+     "en": "a llanero, the cowboy of the plains",
+     "ico": "cowboy",
      "zona": "orinoquia",
-     "nota": "En los llanos la gente monta a caballo."
+     "nota": "El llanero es el vaquero de los llanos: es la Orinoquía."
     },
     {
-     "en": "the sea of seven colours",
+     "en": "the sea of seven colours in San Andrés",
      "ico": "tropicalfish",
      "zona": "insular",
-     "nota": "El mar de San Andrés tiene muchos colores azules: es la región Insular."
+     "nota": "El mar de San Andrés tiene muchos colores: es la región Insular."
     },
     {
-     "en": "marimba and drum music",
-     "ico": "drum",
+     "en": "we need an umbrella, it rains a lot",
+     "ico": "raining",
      "zona": "pacifico",
-     "nota": "La marimba y los tambores son la música del Pacífico."
+     "nota": "Llueve muchísimo: es la región Pacífica."
     },
     {
-     "en": "a big crocodile in a river on the plains",
-     "ico": "crocodile",
-     "zona": "orinoquia",
-     "nota": "El caimán vive en los ríos de los llanos."
+     "en": "a big bull on the flat plains",
+     "ico": "ox",
+     "zona": "orinoquia"
     },
     {
-     "en": "shells on the sand of an island",
-     "ico": "shell",
-     "zona": "insular",
-     "nota": "Conchas en la arena de una isla: región Insular."
+     "en": "a turtle swims around the island",
+     "ico": "turtle",
+     "zona": "insular"
     }
    ],
    "resumen": [
@@ -1007,7 +973,7 @@ GUIA.iniciar({
       },
       {
        "ico": "rain",
-       "en": "it rains almost every day"
+       "en": "in Chocó it rains almost every day"
       }
      ]
     },
@@ -1020,7 +986,7 @@ GUIA.iniciar({
       },
       {
        "ico": "cowboy",
-       "en": "a cowboy called a llanero"
+       "en": "a llanero, the cowboy of the plains"
       }
      ]
     },
@@ -1029,7 +995,7 @@ GUIA.iniciar({
      "ej": [
       {
        "ico": "island",
-       "en": "a small island in the sea"
+       "en": "San Andrés, an island in the sea"
       },
       {
        "ico": "coconut",
