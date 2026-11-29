@@ -20,6 +20,7 @@ GUIA.iniciar({
  "musica": "alegre",
  "velocidad": 0.85,
  "codigoLibre": true,
+ "directo": true,
  "unidades": [
   {
    "id": "weather",
@@ -225,7 +226,7 @@ GUIA.iniciar({
     "cold": "Hace frío.",
     "mild": "No hace calor ni frío. Está templado."
    },
-   "piensa": "Piensa. ¿Hace calor, hace frío o no hace ni calor ni frío?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Hace calor, hace frío o no hace ni calor ni frío?",
    "mira": [
     {
      "es": "Hoy vas a aprender a decir en inglés si hace calor o frío."
@@ -397,7 +398,7 @@ GUIA.iniciar({
     "windy": "Sopla el viento.",
     "cloudy": "Las nubes tapan el sol."
    },
-   "piensa": "Piensa. ¿Hay sol, lluvia, viento o nubes?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Hay sol, lluvia, viento o nubes?",
    "mira": [
     {
      "es": "Hoy vas a aprender cuatro palabras para el tiempo que hace afuera."
@@ -571,7 +572,7 @@ GUIA.iniciar({
     "hot": "Lo usamos cuando hace calor.",
     "cold": "Lo usamos cuando hace frío."
    },
-   "piensa": "Piensa. ¿Lo usamos cuando hace calor o cuando hace frío?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Lo usamos cuando hace calor o cuando hace frío?",
    "mira": [
     {
      "es": "Hoy vas a aprender qué ropa usamos con calor y con frío."
@@ -713,7 +714,7 @@ GUIA.iniciar({
     "andina": "Es de la región Andina, en las montañas.",
     "amazonia": "Es de la Amazonía, la gran selva del sur."
    },
-   "piensa": "Piensa. ¿Es del mar del norte, de las montañas o de la selva?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Es del mar del norte, de las montañas o de la selva?",
    "mira": [
     {
      "es": "Colombia tiene seis regiones naturales. Mira el mapa.",
@@ -885,7 +886,7 @@ GUIA.iniciar({
     "orinoquia": "Es de la Orinoquía, los llanos: tierras planas.",
     "insular": "Es de la región Insular: las islas."
    },
-   "piensa": "Piensa. ¿Es del océano Pacífico, de los llanos o de las islas?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Es del océano Pacífico, de los llanos o de las islas?",
    "mira": [
     {
      "es": "Ahora aprendes las otras tres regiones.",
@@ -1054,7 +1055,7 @@ GUIA.iniciar({
     "then": "Es de hace mucho tiempo.",
     "now": "Lo usamos hoy."
    },
-   "piensa": "Piensa. ¿Es de hace mucho tiempo o de hoy?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Es de hace mucho tiempo o de hoy?",
    "mira": [
     {
      "es": "«The past», el pasado, es hace mucho tiempo: «long ago». Lo decimos «THEN».",
@@ -1229,7 +1230,7 @@ GUIA.iniciar({
     "then": "Es de hace mucho tiempo.",
     "now": "Lo usamos hoy."
    },
-   "piensa": "Piensa. ¿Lo usaban los abuelos cuando eran niños, o lo usamos hoy?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Lo usaban los abuelos cuando eran niños, o lo usamos hoy?",
    "mira": [
     {
      "es": "Los abuelos jugaban y vivían distinto. Vamos a comparar."
@@ -1374,7 +1375,7 @@ GUIA.iniciar({
     "school": "Lo hacemos en el colegio.",
     "park": "Lo hacemos en el parque."
    },
-   "piensa": "Piensa. ¿Lo hacemos en casa, en el colegio o en el parque?",
+   "piensa": "Lleva cada dibujo a su casa. ¿Lo hacemos en casa, en el colegio o en el parque?",
    "mira": [
     {
      "es": "Una comunidad, «community», es el grupo de personas y lugares donde vivimos."

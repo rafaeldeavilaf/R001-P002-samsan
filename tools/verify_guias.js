@@ -406,8 +406,10 @@ async function jugarLeccion(nombre, cfg) {
     }
     if (P()) pasos.push(P().paso());
     const salieron = P().salieron.filter(x => /^tu:/.test(x)).map(x => x.slice(3));
-    check(nombre + '/' + L.id + ': recorre los 5 pasos en orden', pasos.join(',') === 'mira,yo,juntos,tu,aprendi', pasos.join(','));
-    check(nombre + '/' + L.id + ': «Otra vez» en medio de cada paso no deja la leccion parada', ['mira', 'yo', 'juntos', 'tu'].every(x => otraEn.has(x)) && P().paso() === 'aprendi', [...otraEn].join(',') + ' -> ' + P().paso());
+    /* modo directo (cfg.directo): sin mira, yo ni juntos; se juega con todos los ejemplos */
+    const DIR = !!cfg.directo && !PAR && !CUE && !FIC, nTu = DIR ? L.yo.length + L.juntos.length + L.tu.length : L.tu.length;
+    check(nombre + '/' + L.id + ': recorre los pasos en orden', pasos.join(',') === (DIR ? 'tu,aprendi' : 'mira,yo,juntos,tu,aprendi'), pasos.join(','));
+    check(nombre + '/' + L.id + ': «Otra vez» en medio de cada paso no deja la leccion parada', (DIR ? ['tu'] : ['mira', 'yo', 'juntos', 'tu']).every(x => otraEn.has(x)) && P().paso() === 'aprendi', [...otraEn].join(',') + ' -> ' + P().paso());
     if (FIC) {
       check(nombre + '/' + L.id + ': la ficha mal puesta vuelve a su sitio y Pip re-explica', fic.devuelta === true && /Mira otra vez/.test(fic.explica) && (fic.hueco0 !== 0 || /palabra que pregunta/.test(fic.explica)), fic.explica);
       check(nombre + '/' + L.id + ': la pregunta fallada vuelve al final una vez', salieron.length === L.tu.length + 1 && salieron[salieron.length - 1] === tu[0], salieron.join(',') + ' fallo ' + tu[0]);
@@ -431,7 +433,7 @@ async function jugarLeccion(nombre, cfg) {
       check(nombre + '/' + L.id + ': cada pregunta tiene su razon en la ronda y llegan tarjetas nuevas', fuera === 0 && juegos.tu.size === L.tu.length && juegos.juntos.size === L.juntos.length, 'fuera ' + fuera + ' rondas tu ' + juegos.tu.size);
       check(nombre + '/' + L.id + ': el resumen trae 3 parejas que suenan', d.querySelectorAll('.le-resumen .le-par').length === 3);
     } else
-    check(nombre + '/' + L.id + ': el ejemplo fallado vuelve al final', salieron.length === L.tu.length + 1 && salieron[salieron.length - 1] === tu[0], salieron.join(',') + ' fallo ' + tu[0]);
+    check(nombre + '/' + L.id + ': el ejemplo fallado vuelve al final', salieron.length === nTu + 1 && salieron[salieron.length - 1] === tu[0], salieron.join(',') + ' fallo ' + tu[0]);
     check(nombre + '/' + L.id + ': termina con resumen y calcomania', !!d.querySelector('.le-resumen .le-calco'));
     const visible = d.body.cloneNode(true); visible.querySelectorAll('script, style').forEach(n => n.remove());
     check(nombre + '/' + L.id + ': no muestra puntajes ni porcentajes', !/\d+\s*%|score|puntos|aciertos/i.test(visible.textContent), (visible.textContent.match(/\d+\s*%|score|puntos|aciertos/i) || [''])[0]);

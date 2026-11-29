@@ -2106,11 +2106,15 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
       var A = K(), L = cfg.lecciones[li], mio = token;
       if (L.mecanica === 'cuento') { leccionCuento(li); return; }
       if (L.mecanica === 'fichas') { leccionFichas(li); return; }
+      /* modo directo (aditivo, 29 nov 2026, pedido de Rafael para Y2 Social Studies):
+         sin mira, yo ni juntos. El niño juega de una vez con todos los ejemplos y
+         la explicacion llega con cada ejercicio (al acertar y al equivocarse). */
+      var DIRECTO = !!cfg.directo && L.mecanica !== 'parejas';
       var p = el('section', { class: 'al-pantalla le-pantalla' });
       var bar = el('div', { class: 'al-barra' });
       bar.appendChild(el('button', { class: 'g-icono', 'aria-label': t('atras'), html: ICO.atras, onclick: function () { ir({}); } }));
       var pasosBar = el('ol', { class: 'le-pasos', 'aria-label': 'Pasos' });
-      PASOS.forEach(function (k, i) { pasosBar.appendChild(el('li', { class: 'le-paso', 'data-paso': k, html: '<span>' + (i + 1) + '</span><small>' + NOMBRE_PASO[k] + '</small>' })); });
+      (DIRECTO ? ['tu', 'aprendi'] : PASOS).forEach(function (k, i) { pasosBar.appendChild(el('li', { class: 'le-paso', 'data-paso': k, html: '<span>' + (i + 1) + '</span><small>' + (DIRECTO && k === 'tu' ? 'Juega' : NOMBRE_PASO[k]) + '</small>' })); });
       bar.appendChild(pasosBar);
       var bAyuda = el('button', { class: 'g-icono al-bombilla', 'aria-label': t('ayuda'), html: ICO.bombilla });
       bar.appendChild(bAyuda);
@@ -2269,7 +2273,7 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
       function ronda(k, items, siguiente, op) {
         marcarPaso(k);
         cola = items; var repetidos = {};
-        var intro = op && op.primera === false ? null : k === 'juntos' ? ((L.textos && L.textos.juntos) || 'Ahora lo hacemos juntos. La casa que brilla es la correcta. Lleva el globo.') : 'Ahora tú solo. ' + (L.piensa || 'Piensa bien antes de soltar.');
+        var intro = op && op.primera === false ? null : k === 'juntos' ? ((L.textos && L.textos.juntos) || 'Ahora lo hacemos juntos. La casa que brilla es la correcta. Lleva el globo.') : (DIRECTO ? '' : 'Ahora tú solo. ') + (L.piensa || 'Piensa bien antes de soltar.');
         if (intro) guion([{ es: intro }], sacar); else sacar();
         function sacar() {
           if (!cola.length && op && op.alVaciar) { activo = null; quitarCarta(); op.alVaciar(); return; }
@@ -2351,12 +2355,13 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
         box.appendChild(el('button', { class: 'g-btn g-btn--suave', html: ICO.otra + ' Repetir la lección', onclick: function () { capa.remove(); ir({ l: li }, true); } }));
         box.appendChild(el('button', { class: 'g-btn' + (sigL === null ? '' : ' g-btn--suave'), text: 'Lecciones', onclick: function () { capa.remove(); ir({}); } }));
         capa.appendChild(box); document.body.appendChild(capa);
+        if (DIRECTO) { guion([{ es: '¡Muy bien! Esto es lo que repasaste.' }]); return; }
         guion([{ es: 'Esto es lo que aprendiste hoy.' }].concat((PAR ? L.zonas.map(function (z) { return { zona: z }; }) : L.resumen).map(function (r) { return { es: (LIBRE() ? '«' + C(r.zona).t + '»' : C(r.zona).t) + ' significa ' + C(r.zona).es.replace(/[¿?]/g, '') + '. ' + C(r.zona).regla }; })));
       }
 
       G._leccion_pantalla = { salieron: salieron, paso: function () { return paso; }, activo: function () { return activo; }, seguir: function () { bSeguir.click(); }, soltar: soltar,
         razones: function () { return Object.keys(porZona); }, otra: function () { bOtra.click(); }, hablando: function () { return !!pendiente; } };   /* solo pruebas */
-      mira();
+      if (DIRECTO) ronda('tu', mezclar([].concat(L.yo, L.juntos, L.tu)), aprendi); else mira();
     }
 
     /* ---------- mecanica «cuento» (lecciones 4 y 6, aditiva) ----------

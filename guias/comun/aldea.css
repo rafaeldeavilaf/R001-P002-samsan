@@ -550,4 +550,9 @@ body.al-jugando .site-foot { display: none; }
 /* Casas con un mapa en el letrero (Y2 Social Studies, regiones de Colombia, 29 nov 2026):
    el mapa es lo que se aprende, asi que se muestra grande sobre el nombre. */
 .al-escena[data-ico="grande"] .al-letrero { flex-direction: column; gap: .1em; }
-.al-escena[data-ico="grande"] .al-letrero .al-letrero__ico { width: calc(var(--ancho-lugar) * .62); height: calc(var(--ancho-lugar) * .62); }
+.al-escena[data-ico="grande"] .al-letrero .al-letrero__ico { width: calc(var(--ancho-lugar) * .5); height: calc(var(--ancho-lugar) * .5); }
+/* el letrero con mapa es mas alto: el cielo (Pip y el globo) termina mas arriba
+   y la carta se achica para no tapar los mapas */
+.al-escena[data-ico="grande"] .al-cielo { bottom: calc(var(--base) + var(--ancho-lugar) * 2.15 + 10px); }
+.al-escena[data-ico="grande"] .al-carta__dibujo { width: min(30cqw, 13cqh, 150px); height: min(30cqw, 13cqh, 150px); }
+.al-escena[data-ico="grande"] .al-carta__palabra { font-size: min(9cqw, 5.2cqh, 2.6rem, calc(var(--pal, 12) * 1cqw)); }

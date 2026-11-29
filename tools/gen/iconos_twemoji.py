@@ -114,29 +114,13 @@ PROPIOS["market"] = ('<path d="M7 13h2.4v21H7zM26.6 13h2.4v21h-2.4z" fill="#8B5E
 
 
 # ---------- Y2 Social Studies (29 nov 2026) ----------
-# Mapa SIMPLIFICADO de Colombia con sus seis regiones naturales, dibujado por
-# codigo a partir de coordenadas aproximadas (longitud, latitud). Es un esquema
-# para ubicar cada region, no un mapa exacto. Lo dicen la cabecera de iconos.js
-# y docs/licencias.md.
-_CONTORNO = [  # en el sentido del reloj desde el Cabo Tiburon
-    (-77.36, 8.67), (-76.85, 8.05), (-75.7, 9.45), (-75.5, 10.4), (-74.8, 11.05), (-74.2, 11.3), (-72.9, 11.6),
-    (-71.7, 12.45), (-71.3, 11.85), (-72.2, 11.1), (-72.85, 10.0), (-72.95, 9.2), (-72.45, 8.3), (-72.45, 7.4),
-    (-71.0, 7.0), (-69.5, 6.15), (-67.5, 6.2), (-67.85, 4.5), (-67.7, 4.0), (-67.35, 2.2), (-66.9, 1.2),
-    (-69.4, 1.05), (-69.5, -1.0), (-69.95, -4.2), (-70.7, -3.8), (-72.0, -2.4), (-73.6, -1.3), (-75.3, -0.1),
-    (-77.0, 0.7), (-77.9, 0.85), (-78.85, 1.45), (-78.7, 2.4), (-77.6, 3.2), (-77.2, 3.9), (-77.45, 5.0),
-    (-77.4, 6.3), (-77.9, 7.25), (-77.55, 8.0)]
-_C = _CONTORNO
-_SUR_CARIBE = [(-73.4, 8.2), (-74.4, 7.5), (-75.5, 7.5), (-76.1, 7.8)]           # de _C[11] a _C[1]
-_ESTE_PACIFICO = [(-76.1, 7.8), (-75.95, 6.5), (-75.9, 5.2), (-76.2, 4.0), (-76.6, 2.8), (-77.2, 1.4)]  # de _C[1] a _C[29]
-_ESTE_ANDES = [(-72.6, 6.2), (-73.3, 4.9), (-74.1, 3.6), (-75.2, 2.2), (-76.2, 1.2)]  # de _C[13] a _C[28]
-_NORTE_AMAZONIA = [(-74.1, 3.6), (-72.5, 2.6), (-70.0, 2.9)]                    # del triple punto a _C[18]
-_REGIONES = {
-    "caribe": _C[1:12] + _SUR_CARIBE,
-    "pacifico": _C[29:] + _C[0:2] + _ESTE_PACIFICO,
-    "andina": _C[11:14] + _ESTE_ANDES + _C[28:30] + _ESTE_PACIFICO[::-1] + _SUR_CARIBE[::-1],
-    "orinoquia": _C[13:19] + _NORTE_AMAZONIA[::-1] + _ESTE_ANDES[1::-1],
-    "amazonia": _C[18:29] + _ESTE_ANDES[:1:-1] + _NORTE_AMAZONIA[1:],
-}
+# Mapa de Colombia con sus seis regiones naturales, dibujado por codigo. El
+# contorno sale de Natural Earth (dominio publico) y los limites entre regiones
+# son aproximados: ver tools/gen/mapa_colombia.py. Lo dicen la cabecera de
+# iconos.js y docs/licencias.md.
+import mapa_colombia as _MC
+_CONTORNO = _MC.contorno()
+_REGIONES = _MC.regiones()
 _COLOR_REGION = {"caribe": "#FFCC4D", "andina": "#DD2E44", "pacifico": "#AA8DD8", "orinoquia": "#F4900C", "amazonia": "#5C913B", "insular": "#55ACEE"}
 
 

@@ -392,7 +392,7 @@ def construir():
         assert L["calco"] in codigo and L.get("piensa"), k
         lecciones.append({
             "id": k, "unidad": L["unidad"], "titulo": L["titulo"], "en": L["en"], "calco": L["calco"], "escena": L["escena"], "icoGrande": bool(L.get("icoGrande")),
-            "zonas": L["zonas"], "por": L["por"], "piensa": L["piensa"], "mira": L["mira"],
+            "zonas": L["zonas"], "por": L["por"], "piensa": "Lleva cada dibujo a su casa. " + L["piensa"].replace("Piensa. ", ""), "mira": L["mira"],
             "yo": [item(x) for x in L["yo"]], "juntos": [item(x) for x in L["juntos"]], "tu": [item(x) for x in L["tu"]],
             "resumen": [{"zona": z, "ej": [{"ico": i, "en": t} for t, i in L["resumen"][z]]} for z in L["zonas"]],
         })
@@ -429,7 +429,7 @@ def main():
         "modo": "leccion", "id": "y2-social", "lang": "en-GB", "langExplica": "es-ES", "tema": "y2",
         "mascota": "pip", "mascotaNombre": "Pip", "titulo": "Social Studies with Pip", "subtitulo": "Repasa Social Studies con Pip",
         "saludo": "¡Hola! Soy Pip. Vamos a repasar Social Studies paso a paso. Primero miras, luego lo hacemos juntos y después tú solo.",
-        "musica": "alegre", "velocidad": 0.85, "codigoLibre": True,
+        "musica": "alegre", "velocidad": 0.85, "codigoLibre": True, "directo": True,
         "unidades": UNIDADES, "codigo": CODIGO, "lecciones": construir(),
     }
     js = ("// titulo: Social Studies with Pip · Year 2\n// lang: en\n// usa: aldea\n"

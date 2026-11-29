@@ -28,13 +28,13 @@ function check(n, c, d) { if (c) { ok++; console.log('  ok   ' + n); } else { fa
 
 const HUELLAS = {
   'index.html': '568671dc1eeaf621e19c0085023b760aa535d1cb0f068a21802c280e7ade1729',
-  'legal.html': '4de804682d2aec47df4125fc5205ea209994d0b815c8ff984bf9b1d342bc4158',
+  'legal.html': '1e8419f146d9626e7aafbae0300e06ee55ec21e723a8391a761bea5351352894',
   'guia-y2-english.html': 'ab65579cd59f012ff8e0e24b290e1ca9f52e7c9a1e0361b8372e04bc6baa17e9',
-  'guia-y2-english-v2.html': 'ff8d3c9755085ef4a75c22eac53bb9943796809eff39da1eea9b9a56945d3219',
-  'guia-y2-english-v3.html': 'fc84db0d2194d0f23b10500265803a9fd661ae58c7cafa491639e1d6f6d3a335',
-  'guia-y2-english-aprende.html': '52b9a56c5a38f40f5c6f986cb78f592ff0b3ede7c9c2e82dff3b5cceb001f3eb',
+  'guia-y2-english-v2.html': '3d68381dd55ae461669012040a0fecd3b7d3b61debba212e695a62d962d06cc3',
+  'guia-y2-english-v3.html': '11982933f4e383c9cc728e2cc0b155b257255af52d5467e3559e81866ea6b7b9',
+  'guia-y2-english-aprende.html': '4cff5e90a07c147d8aaedf5d423123372807079a0cd37a71dd8308fb5c1d51c1',
   'guia-y6-english.html': '1d404db27c67cae0bb04ee0edc8441bbdac3f40a5a94c94a2df6e714889f1b6b',
-  'guia-y6-english-v2.html': '108f17c6959adfcab6de22d44260291905a2115158ab4e8046c271bc37a18047',
+  'guia-y6-english-v2.html': 'b132991b7568af19c3c78ee581058aa4ab26997cb042f3aad129d5e82775a631',
   'maths-y2-repaso-juegos.html': '19d529c80ba4d492b72ab182889bfe69ff50fcbf45ef2f738628c46e49de6c08'
 };
 
