@@ -25,7 +25,7 @@ import argparse, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SALIDA = os.path.join(ROOT, "guias", "comun", "iconos.js")
-TOPE_KB = 260
+TOPE_KB = 360
 
 # nombre -> codigo de Twemoji. El banco de cada guia (tools/gen/guia_*.py)
 # nombra sus dibujos con estas claves; solo se incrustan los que usa.
@@ -111,6 +111,99 @@ PROPIOS["market"] = ('<path d="M7 13h2.4v21H7zM26.6 13h2.4v21h-2.4z" fill="#8B5E
                      '<circle cx="9" cy="21" r="3.2" fill="#F4900C"/><circle cx="15.6" cy="21" r="3.2" fill="#77B255"/><circle cx="22.2" cy="21" r="3.2" fill="#FFCC4D"/><circle cx="28.4" cy="21.4" r="2.8" fill="#F4900C"/>'
                      '<path d="M15.6 17.8v-1.6" stroke="#3E721D" stroke-width="1.2" stroke-linecap="round"/>')
 
+
+
+# ---------- Y2 Social Studies (29 nov 2026) ----------
+# Mapa SIMPLIFICADO de Colombia con sus seis regiones naturales, dibujado por
+# codigo a partir de coordenadas aproximadas (longitud, latitud). Es un esquema
+# para ubicar cada region, no un mapa exacto. Lo dicen la cabecera de iconos.js
+# y docs/licencias.md.
+_CONTORNO = [  # en el sentido del reloj desde el Cabo Tiburon
+    (-77.36, 8.67), (-76.85, 8.05), (-75.7, 9.45), (-75.5, 10.4), (-74.8, 11.05), (-74.2, 11.3), (-72.9, 11.6),
+    (-71.7, 12.45), (-71.3, 11.85), (-72.2, 11.1), (-72.85, 10.0), (-72.95, 9.2), (-72.45, 8.3), (-72.45, 7.4),
+    (-71.0, 7.0), (-69.5, 6.15), (-67.5, 6.2), (-67.85, 4.5), (-67.7, 4.0), (-67.35, 2.2), (-66.9, 1.2),
+    (-69.4, 1.05), (-69.5, -1.0), (-69.95, -4.2), (-70.7, -3.8), (-72.0, -2.4), (-73.6, -1.3), (-75.3, -0.1),
+    (-77.0, 0.7), (-77.9, 0.85), (-78.85, 1.45), (-78.7, 2.4), (-77.6, 3.2), (-77.2, 3.9), (-77.45, 5.0),
+    (-77.4, 6.3), (-77.9, 7.25), (-77.55, 8.0)]
+_C = _CONTORNO
+_SUR_CARIBE = [(-73.4, 8.2), (-74.4, 7.5), (-75.5, 7.5), (-76.1, 7.8)]           # de _C[11] a _C[1]
+_ESTE_PACIFICO = [(-76.1, 7.8), (-75.95, 6.5), (-75.9, 5.2), (-76.2, 4.0), (-76.6, 2.8), (-77.2, 1.4)]  # de _C[1] a _C[29]
+_ESTE_ANDES = [(-72.6, 6.2), (-73.3, 4.9), (-74.1, 3.6), (-75.2, 2.2), (-76.2, 1.2)]  # de _C[13] a _C[28]
+_NORTE_AMAZONIA = [(-74.1, 3.6), (-72.5, 2.6), (-70.0, 2.9)]                    # del triple punto a _C[18]
+_REGIONES = {
+    "caribe": _C[1:12] + _SUR_CARIBE,
+    "pacifico": _C[29:] + _C[0:2] + _ESTE_PACIFICO,
+    "andina": _C[11:14] + _ESTE_ANDES + _C[28:30] + _ESTE_PACIFICO[::-1] + _SUR_CARIBE[::-1],
+    "orinoquia": _C[13:19] + _NORTE_AMAZONIA[::-1] + _ESTE_ANDES[1::-1],
+    "amazonia": _C[18:29] + _ESTE_ANDES[:1:-1] + _NORTE_AMAZONIA[1:],
+}
+_COLOR_REGION = {"caribe": "#FFCC4D", "andina": "#DD2E44", "pacifico": "#AA8DD8", "orinoquia": "#F4900C", "amazonia": "#5C913B", "insular": "#55ACEE"}
+
+
+def _xy(lon, lat):
+    return round(6.3 + (lon + 79.1) * 1.89, 2), round(2.0 + (12.6 - lat) * 1.89, 2)
+
+
+def _poli(puntos, color, borde="#292F33", ancho=0.7):
+    d = "M" + "L".join("%s %s" % _xy(*p) for p in puntos) + "z"
+    return '<path d="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (d, color, borde, ancho)
+
+
+def mapa(resaltar=None):
+    """Mapa esquematico de 36 x 36. resaltar: una region en color y las demas en
+    gris; sin resaltar, todas en color (mapa de las seis regiones)."""
+    gris, partes = "#E1E8ED", []
+    partes.append('<rect x="0" y="0" width="36" height="36" rx="3" fill="#BBDDF5"/>')   # mar
+    for r, pts in _REGIONES.items():
+        partes.append(_poli(pts, _COLOR_REGION[r] if resaltar in (None, r) else gris, "#66757F", 0.35))
+    partes.append(_poli(_CONTORNO, "none", "#292F33", 0.6))
+    # region insular: San Andres y Providencia (recuadro arriba a la izquierda) y
+    # Gorgona y Malpelo en el Pacifico
+    isla = _COLOR_REGION["insular"] if resaltar in (None, "insular") else "#99AAB5"
+    partes.append('<rect x="0.8" y="0.8" width="5.6" height="7.4" rx="1" fill="#BBDDF5" stroke="#292F33" stroke-width=".6"/>')
+    r = 1.25 if resaltar == "insular" else 0.95
+    for x, y in ((2.6, 5.6), (4.6, 2.8), (2.2, 18.6), (7.4, 20.6)):
+        partes.append('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="#292F33" stroke-width=".5"/>' % (x, y, r, isla))
+    return "".join(partes)
+
+
+PROPIOS["mapa"] = mapa()
+for _r in ("caribe", "andina", "pacifico", "orinoquia", "amazonia", "insular"):
+    PROPIOS["map_" + _r] = mapa(_r)
+# canicas (marbles), trompo (spinning top), gorro de lana y cielo nublado
+PROPIOS["marbles"] = ("".join('<circle cx="%s" cy="%s" r="6.4" fill="%s"/><path d="M%s %sq3 -4 7 -1" fill="none" stroke="%s" stroke-width="1.8" stroke-linecap="round"/>'
+                              '<circle cx="%s" cy="%s" r="1.6" fill="#FFF" opacity=".85"/>' % (x, y, c, x - 4, y + 1, h, x - 2.4, y - 2.6)
+                              for x, y, c, h in ((10, 25, "#3B88C3", "#BBDDF5"), (25, 26, "#DD2E44", "#FFD1D7"), (18, 12, "#77B255", "#C9F2A9"))))
+PROPIOS["spintop"] = ('<path d="M18 3v6" stroke="#8B5E3C" stroke-width="2.6" stroke-linecap="round"/>'
+                      '<path d="M5 12c0-2 6-3 13-3s13 1 13 3c0 7-8 13-13 20C13 25 5 19 5 12z" fill="#DD2E44"/>'
+                      '<path d="M6.6 16.5c5 2 17.8 2 22.8 0M10 22c4 1.6 12 1.6 16 0" fill="none" stroke="#FFCC4D" stroke-width="2.2" stroke-linecap="round"/>'
+                      '<path d="M18 32v3" stroke="#66757F" stroke-width="2" stroke-linecap="round"/>')
+PROPIOS["woollyhat"] = ('<circle cx="18" cy="6" r="4.4" fill="#F4F7F9" stroke="#99AAB5" stroke-width=".8"/>'
+                        '<path d="M5 26c0-10 6-17 13-17s13 7 13 17z" fill="#3B88C3"/>'
+                        '<path d="M10 14l3 12M18 9.5V26M26 14l-3 12" stroke="#2A6797" stroke-width="1.4"/>'
+                        '<rect x="3" y="24" width="30" height="8" rx="3" fill="#DD2E44"/><path d="M6 28h24" stroke="#BE1931" stroke-width="1.2" stroke-dasharray="2 1.6"/>')
+PROPIOS["clouds"] = ('<ellipse cx="12" cy="13" rx="9" ry="5.6" fill="#99AAB5"/><circle cx="14" cy="9" r="5" fill="#99AAB5"/>'
+                     '<ellipse cx="22" cy="24" rx="12" ry="7" fill="#CCD6DD"/><circle cx="18" cy="19" r="6" fill="#CCD6DD"/><circle cx="26" cy="18.5" r="5" fill="#CCD6DD"/>'
+                     '<ellipse cx="7" cy="27" rx="6" ry="3.6" fill="#AAB8C2"/>')
+
+ICONOS.update({
+    # tiempo y ropa
+    "mild": "1f642", "desert": "1f3dc", "peak": "1f3d4", "penguin": "1f427", "flowers": "1f337",
+    "autumn": "1f342", "suncloud": "1f324", "sunface": "1f31e", "storm": "26c8", "leaves": "1f343", "cloud": "2601",
+    "cloudsun": "1f325", "abc": "1f524", "shorts": "1fa73", "flipflops": "1fa74", "sunhat": "1f452", "tshirt": "1f455",
+    "darkglasses": "1f576", "swimsuit": "1fa71", "scarf": "1f9e3", "boots": "1f97e", "socks": "1f9e6", "thermo": "1f321",
+    "rainbow": "1f308",
+    # regiones
+    "flamingo": "1f9a9", "coffee": "2615", "city": "1f3d9", "canoe": "1f6f6", "horse": "1f40e", "cowboy": "1f920",
+    "crocodile": "1f40a", "coconut": "1f965", "tropicalfish": "1f420",
+    # antes y ahora
+    "then": "1f570", "now": "231a", "steamtrain": "1f682", "sailboat": "26f5", "candle": "1f56f", "oldtv": "1f4fa",
+    "bullettrain": "1f684", "robot": "1f916", "flattv": "1f5a5", "donkey": "1facf", "oldphone": "260e", "radio": "1f4fb",
+    "quill": "1fab6", "oillamp": "1fa94", "bus": "1f68c", "helicopter": "1f681", "mobile": "1f4f1", "laptop": "1f4bb",
+    "videogame": "1f3ae", "motorbike": "1f3cd", "oldphoto": "1f5bc", "drops": "1f4a7",
+    # comunidad
+    "bath": "1f6c1", "sofa": "1f6cb", "abacus": "1f9ee", "church": "26ea",
+})
 
 
 def reloj(hora):
@@ -201,7 +294,8 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from guia_y2_english_v3 import iconos_usados
     from guia_y2_english_aprende import iconos_usados as usados_aprende
-    usados = iconos_usados() | usados_aprende()
+    from guia_y2_social import iconos_usados as usados_social
+    usados = iconos_usados() | usados_aprende() | usados_social()
     if not a.fuente:
         # Actions corre cada generador sin argumentos: ahi se comprueba que el
         # archivo versionado tenga justo los dibujos que usa el banco.

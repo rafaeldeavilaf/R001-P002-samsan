@@ -7,6 +7,8 @@
      RB01 (otra sesión cambió guías y legal.html encima del inicio 9fe2df2).
      Si otra sesión vuelve a cambiar una página publicada, se actualiza
      su huella aquí con el commit de esa sesión, nunca con el de RB01.
+     El 29 nov 2026 la guía Y2 Social Studies (otra línea, no RB01) cambió el
+     motor compartido de las guías y legal.html: sus huellas son las de ese commit.
      Vale solo mientras dure RB01: en RB02 esas páginas pueden cambiar
      con razón, por eso este archivo no se llama verify_*.js.
    - H03.4 y H04.3: privado/rb01-resultados.md (ignorado por git) tiene
@@ -26,13 +28,13 @@ function check(n, c, d) { if (c) { ok++; console.log('  ok   ' + n); } else { fa
 
 const HUELLAS = {
   'index.html': '568671dc1eeaf621e19c0085023b760aa535d1cb0f068a21802c280e7ade1729',
-  'legal.html': '27f069acd1ba17706dc5842bbce009bdaf35c78863a26b452ff518a67dcc5c31',
+  'legal.html': '4de804682d2aec47df4125fc5205ea209994d0b815c8ff984bf9b1d342bc4158',
   'guia-y2-english.html': 'ab65579cd59f012ff8e0e24b290e1ca9f52e7c9a1e0361b8372e04bc6baa17e9',
-  'guia-y2-english-v2.html': '140223f0bb1016733804857e5757af6d107aff749193c9ca2efa18b4b345e905',
-  'guia-y2-english-v3.html': 'cbf83dec88a104e34033137d2e97a019b3779c43a93defceb525ceb5840a4342',
-  'guia-y2-english-aprende.html': 'b914af28ce95fafec4c5c4a6f53095af99ccc835c581086343ecac1bcda74713',
+  'guia-y2-english-v2.html': 'ff8d3c9755085ef4a75c22eac53bb9943796809eff39da1eea9b9a56945d3219',
+  'guia-y2-english-v3.html': 'fc84db0d2194d0f23b10500265803a9fd661ae58c7cafa491639e1d6f6d3a335',
+  'guia-y2-english-aprende.html': '52b9a56c5a38f40f5c6f986cb78f592ff0b3ede7c9c2e82dff3b5cceb001f3eb',
   'guia-y6-english.html': '1d404db27c67cae0bb04ee0edc8441bbdac3f40a5a94c94a2df6e714889f1b6b',
-  'guia-y6-english-v2.html': 'de947e640ce088aded13d0c429d6fca3963c8adac7d55d1d93543922ec1b7ec3',
+  'guia-y6-english-v2.html': '108f17c6959adfcab6de22d44260291905a2115158ab4e8046c271bc37a18047',
   'maths-y2-repaso-juegos.html': '19d529c80ba4d492b72ab182889bfe69ff50fcbf45ef2f738628c46e49de6c08'
 };
 
@@ -46,7 +48,8 @@ Object.keys(HUELLAS).forEach(f => {
    páginas de RB01. Cada una va con el commit que la trajo; nunca se agrega
    aquí una página hecha por RB01. */
 const AJENAS = {
-  'guia-y6-espanol.html': '6ffd8e1, Year 6 Español (PR #1, fusionado en origin/main)'
+  'guia-y6-espanol.html': '6ffd8e1, Year 6 Español (PR #1, fusionado en origin/main)',
+  'guia-y2-social.html': 'Y2 Social Studies (29 nov 2026, guía para el examen)'
 };
 const raiz = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort();
 const nuevas = raiz.filter(f => !HUELLAS[f] && !AJENAS[f]);

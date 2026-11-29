@@ -1997,6 +1997,10 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
     function rapido() { return !!window.__SAMSAN_RAPIDO; }   /* solo pruebas: acorta las esperas */
     function espera(ms) { return rapido() ? Math.min(ms, 30) : ms; }
     function C(z) { return cfg.codigo[z]; }
+    /* codigo libre (aditivo, 29 nov 2026): guias de otras materias cuyas casas no
+       son preguntas Wh (hot, cold, Caribbean, THEN...). Sin «?» en el letrero y el
+       nombre de la casa lo dice la voz inglesa dentro de las frases en español. */
+    function LIBRE() { return !!cfg.codigoLibre; }
 
     /* Pip dice una linea (es o en) y la muestra; alFin cuando termina de hablar
        (o despues de un tiempo de lectura si el telefono no tiene esa voz). */
@@ -2031,6 +2035,7 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
     function palabrasWh(html) {
       return html.replace(/\b(Who|What|Where|When|Why|because)\b/g, function (w) {
         var z = { Who: 'who', What: 'what', Where: 'where', When: 'when', Why: 'why', because: 'why' }[w];
+        if (!C(z)) return w;   /* codigo libre sin las preguntas Wh */
         return '<b class="le-palabra" style="--c:' + C(z).color + '" lang="en">' + w + '</b>';
       });
     }
@@ -2055,7 +2060,7 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
       s.appendChild(barra(cfg.titulo, cfg.subtitulo));
       var hola = el('div', { class: 'al-hola' });
       var pc = el('button', { class: 'al-pip-caja al-hola__pip', 'aria-label': 'Pip', html: vestir(A.pip('Pip'), null) });
-      var saludo = '¡Hola! Soy Pip. Te voy a enseñar inglés paso a paso. Primero miras, luego lo hacemos juntos y después tú solo.';
+      var saludo = cfg.saludo || '¡Hola! Soy Pip. Te voy a enseñar inglés paso a paso. Primero miras, luego lo hacemos juntos y después tú solo.';
       pc.addEventListener('click', function () { hablar(saludo, { lang: cfg.langExplica }); A.celebrar(pc.querySelector('.al-pip')); });
       hola.appendChild(pc);
       hola.appendChild(el('p', { class: 'al-globo-texto g-globo', text: saludo }));
@@ -2068,7 +2073,10 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
         s.appendChild(el('h2', { class: 'g-seccion', html: esc(u.titulo) + ' <small>' + esc(u.es) + '</small>' }));
         /* el codigo fijo, siempre a la vista */
         var cod = el('div', { class: 'le-codigo' });
-        Object.keys(cfg.codigo).forEach(function (z) { cod.appendChild(tarjetaCodigo(z, true)); });
+        /* codigo libre (guias de otras materias): solo las casas de esta unidad */
+        var deUnidad = Object.keys(cfg.codigo);
+        if (LIBRE()) { deUnidad = []; cfg.lecciones.forEach(function (L) { if (L.unidad === u.id) L.zonas.forEach(function (z) { if (deUnidad.indexOf(z) < 0) deUnidad.push(z); }); }); }
+        deUnidad.forEach(function (z) { cod.appendChild(tarjetaCodigo(z, true)); });
         s.appendChild(cod);
         var ol = el('ol', { class: 'le-lecciones' });
         cfg.lecciones.forEach(function (L, li) {
@@ -2087,7 +2095,7 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
     function tarjetaCodigo(z, chica) {
       var c = C(z), A = K();
       var b = el('button', { class: 'le-cod' + (chica ? ' le-cod--chica' : ''), 'aria-label': c.t + ', ' + c.es, html:
-        '<span class="le-cod__ico">' + A.icono(IC(c.ico), 'al-ico') + '</span><b lang="en">' + esc(c.t) + '?</b><span lang="es">' + esc(c.es) + '</span>' + (chica ? '' : '<small>' + esc(c.pide) + '</small>') });
+        '<span class="le-cod__ico">' + A.icono(IC(c.ico), 'al-ico') + '</span><b lang="en">' + esc(c.t) + (LIBRE() ? '' : '?') + '</b><span lang="es">' + esc(c.es) + '</span>' + (chica ? '' : '<small>' + esc(c.pide) + '</small>') });
       b.style.setProperty('--c', c.color);
       b.addEventListener('click', function () { hablar(c.t, { lang: cfg.lang }); hablar(c.es, { lang: cfg.langExplica, cola: true }); partir(c.regla).forEach(function (tr) { hablar(tr.t, { lang: tr.lang, cola: true }); }); });
       return b;
@@ -2110,9 +2118,10 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
       var esc2 = A.escena(L.escena || 'calle'); esc2.nodo.setAttribute('data-n', String(L.zonas.length));
       var porZona = {}, PAR = L.mecanica === 'parejas';
       if (PAR) esc2.nodo.setAttribute('data-mec', 'parejas');
+      if (L.icoGrande) esc2.nodo.setAttribute('data-ico', 'grande');   /* aditivo: el dibujo de la casa es un mapa y se ve grande */
       if (!PAR) L.zonas.forEach(function (z) {
         var c = C(z);
-        var l = A.lugar({ id: z, tipo: 'casa', color: c.color, letrero: c.t + '?', ejemplo: IC(c.ico), etiqueta: c.t + ', ' + c.es });
+        var l = A.lugar({ id: z, tipo: 'casa', color: c.color, letrero: c.t + (LIBRE() ? '' : '?'), ejemplo: IC(c.ico), etiqueta: c.t + ', ' + c.es });
         l.insertBefore(el('span', { class: 'le-traduccion', lang: 'es', 'aria-hidden': 'true', text: c.es, style: '--c:' + c.color }), l.querySelector('.al-dibujo-lugar'));
         l.addEventListener('click', function (ev) {
           if (ev.target && ev.target.closest && ev.target.closest('.al-letrero, .le-traduccion')) { hablar(c.t, { lang: cfg.lang }); hablar(c.es, { lang: cfg.langExplica, cola: true }); partir(c.regla).forEach(function (tr) { hablar(tr.t, { lang: tr.lang, cola: true }); }); return; }
@@ -2208,7 +2217,7 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
       }
       function frase(it) { return PAR ? it.en + ' ' + it.razon : C(it.zona).q + ' ' + it.en.charAt(0).toUpperCase() + it.en.slice(1) + '.'; }
       function por(it) { return PAR ? it.esRazon : it.nota || L.por[it.zona]; }
-      function porque(it) { return por(it) + ' Va en la casa de ' + C(it.zona).t + '.'; }
+      function porque(it) { return por(it) + ' Va en la casa de ' + (LIBRE() ? '«' + C(it.zona).t + '»' : C(it.zona).t) + '.'; }
       function llevar(it, alFin) {
         var g = globo, l = porZona[it.zona];
         ocupado = true;
@@ -2342,7 +2351,7 @@ html[data-tema="y6"] .g-etapa--aqui { color: #0B1120; }
         box.appendChild(el('button', { class: 'g-btn g-btn--suave', html: ICO.otra + ' Repetir la lección', onclick: function () { capa.remove(); ir({ l: li }, true); } }));
         box.appendChild(el('button', { class: 'g-btn' + (sigL === null ? '' : ' g-btn--suave'), text: 'Lecciones', onclick: function () { capa.remove(); ir({}); } }));
         capa.appendChild(box); document.body.appendChild(capa);
-        guion([{ es: 'Esto es lo que aprendiste hoy.' }].concat((PAR ? L.zonas.map(function (z) { return { zona: z }; }) : L.resumen).map(function (r) { return { es: C(r.zona).t + ' significa ' + C(r.zona).es.replace(/[¿?]/g, '') + '. ' + C(r.zona).regla }; })));
+        guion([{ es: 'Esto es lo que aprendiste hoy.' }].concat((PAR ? L.zonas.map(function (z) { return { zona: z }; }) : L.resumen).map(function (r) { return { es: (LIBRE() ? '«' + C(r.zona).t + '»' : C(r.zona).t) + ' significa ' + C(r.zona).es.replace(/[¿?]/g, '') + '. ' + C(r.zona).regla }; })));
       }
 
       G._leccion_pantalla = { salieron: salieron, paso: function () { return paso; }, activo: function () { return activo; }, seguir: function () { bSeguir.click(); }, soltar: soltar,

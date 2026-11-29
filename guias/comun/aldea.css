@@ -546,3 +546,8 @@ body.al-jugando .site-foot { display: none; }
   .le-ficha.le-guia { box-shadow: 0 4px 0 #1F2937, 0 0 0 7px rgba(245,158,11,.65); }
   .le-hueco.le-guia { background: #FEF3C7; box-shadow: 0 0 0 6px rgba(245,158,11,.6); }
 }
+
+/* Casas con un mapa en el letrero (Y2 Social Studies, regiones de Colombia, 29 nov 2026):
+   el mapa es lo que se aprende, asi que se muestra grande sobre el nombre. */
+.al-escena[data-ico="grande"] .al-letrero { flex-direction: column; gap: .1em; }
+.al-escena[data-ico="grande"] .al-letrero .al-letrero__ico { width: calc(var(--ancho-lugar) * .62); height: calc(var(--ancho-lugar) * .62); }
