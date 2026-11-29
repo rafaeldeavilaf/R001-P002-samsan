@@ -42,8 +42,14 @@ Object.keys(HUELLAS).forEach(f => {
   const h = fs.existsSync(ruta) ? crypto.createHash('sha256').update(fs.readFileSync(ruta)).digest('hex') : 'no existe';
   check(f + ' sin cambios', h === HUELLAS[f], h.slice(0, 12));
 });
+/* Páginas nuevas que publicó otra sesión durante RB01. No cuentan como
+   páginas de RB01. Cada una va con el commit que la trajo; nunca se agrega
+   aquí una página hecha por RB01. */
+const AJENAS = {
+  'guia-y6-espanol.html': '6ffd8e1, Year 6 Español (PR #1, fusionado en origin/main)'
+};
 const raiz = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort();
-const nuevas = raiz.filter(f => !HUELLAS[f]);
+const nuevas = raiz.filter(f => !HUELLAS[f] && !AJENAS[f]);
 check('la única página nueva de la raíz es maths-estilos-rendimiento.html', nuevas.join(',') === 'maths-estilos-rendimiento.html', nuevas.join(', '));
 
 console.log('H03.4 y H04.3 · resultados anotados');
