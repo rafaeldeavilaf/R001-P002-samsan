@@ -34,7 +34,7 @@
   var CINCO = ['baby', 'toddler', 'child', 'adult', 'elder'];
   function pagina(k, cartas) {
     return { t: 'poner', carta: k, destino: k, cartas: cartas, destinos: CINCO, rotulos: false, arteDestino: false, numeros: true,
-      texto: PISTA[k], voz: PISTA[k], bien: 'A ' + k + ' goes on page ' + (CINCO.indexOf(k) + 1) + '.', pregunta: 'Which page is it?' };
+      texto: PISTA[k], voz: PISTA[k], bien: (/^[aeiou]/.test(k) ? 'An ' : 'A ') + k + ' goes on page ' + (CINCO.indexOf(k) + 1) + '.', pregunta: 'Which page is it?' };
   }
   /* Ronda 3: seis dibujos sin palabra; se lleva la palabra. */
   function palabra(k, cartas) {

@@ -2,7 +2,8 @@
 /* ============================================================
    HUMO — bocetos de prototipos/ (solo local)
    Abre en jsdom cada pagina que tools/build.py dejo en
-   _local/prototipos.json, pulsa PLAY y falla si hay errores de JS.
+   _local/prototipos.json, pulsa PLAY y falla si hay errores de JS
+   o algún console.error.
    Es la unica prueba de un boceto: la diversion la juzga Rafael
    jugando, no una suite (docs/decisiones-vigentes.md).
 
@@ -22,6 +23,8 @@ async function probar(rel) {
   const errores = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', e => { const m = String(e && e.message); if (!/Not implemented|getContext/i.test(m)) errores.push(m); });
+  /* Un console.error del boceto también es un error: antes pasaba el humo sin que nadie lo viera. */
+  vc.on('error', (...a) => errores.push('console.error: ' + a.map(x => x && x.stack ? x.stack.split('\n')[0] : String(x)).join(' ')));
   const dom = new JSDOM(fs.readFileSync(path.resolve(ROOT, rel), 'utf8'), {
     url: 'https://example.test/' + path.basename(rel), runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {

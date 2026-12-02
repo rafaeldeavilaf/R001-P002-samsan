@@ -5,6 +5,9 @@
    Todas devuelven un objeto con .dibujar(ctx, x, y, angulo).
      var C = window.SAMSAN_PAPEL.catalogo;
      C.tarjeta({ texto: '47' }).dibujar(ctx, 120, 80);
+     C.palabra({ texto: 'toddler', ancho: 120, alto: 46 })   // cualquier palabra, la letra se ajusta al ancho
+   Letra: las piezas con texto (tarjetas, palabras, números, rótulos de instrumentos) pedidas antes de que
+   cargue Nunito salen con la letra del sistema y el núcleo las repinta solas cuando carga (PP.conLetra).
    Grupos: A instrumentos de Maths, B aldea (Y2), D construcción, E vehículos, C estación (Y6), F naturaleza, G ciencias.
    C.categorias lista los nombres por categoría.
    Sin personajes ni caras. Los números son de ejemplo.
@@ -16,13 +19,18 @@
   var F = PP.formas;
   var C = PP.catalogo = {};
   var TINTA = '#1E1426';
-  var FUENTE = "'Nunito', system-ui, sans-serif";
+  var FUENTE = PP.letra || "'Nunito', system-ui, sans-serif";
+  var conTexto = false;        /* lo pone texto(): la pieza que se está dibujando lleva letra */
 
   function clave(nombre, o) { return 'cat:' + nombre + ':' + JSON.stringify(o || {}); }
-  /* Una pieza suelta que también sabe dibujarse. */
+  /* Una pieza suelta que también sabe dibujarse. Si al dibujarla escribió texto y la letra aún no
+     cargó, el núcleo la repinta cuando cargue (PP.conLetra). */
   function suelta(nombre, o, opciones) {
     opciones.clave = clave(nombre, o);
+    conTexto = false;
     var p = PP.pieza(opciones);
+    if (p && conTexto && PP.conLetra) PP.conLetra(p);
+    conTexto = false;
     if (p && !p.dibujar) p.dibujar = function (ctx, x, y, a) { PP.dibujar(ctx, p, x, y, a); };
     return p || { dibujar: function () {} };
   }
@@ -40,6 +48,7 @@
   }
   function texto(g, t, x, y, tam, color) {
     if (!g.fillText) return;
+    conTexto = true;
     g.save(); g.fillStyle = color || TINTA; g.font = '900 ' + tam + 'px ' + FUENTE;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); g.restore();
   }
@@ -89,6 +98,35 @@
       }
     });
   };
+
+  /* 1b. Palabra impresa: la misma cartulina que C.tarjeta, con cualquier texto en una línea. La letra es tan
+     grande como quepa a lo ancho (hasta el 55 % del alto); se mide al dibujar, así que si la letra se repinta al
+     cargar (PP.conLetra), se vuelve a ajustar. o = { texto, ancho (160), alto (64), color (la letra, tinta),
+     fondo (la cartulina, crema), altura (2) }. El texto lo pone el juego: el catálogo no trae palabras. */
+  C.palabra = function (o) {
+    o = o || {};
+    var t = String(o.texto === undefined ? '' : o.texto), w = o.ancho || 160, h = o.alto || 64;
+    var borde = Math.max(6, Math.min(16, h * 0.2));
+    return suelta('palabra', o, {
+      forma: F.rect(w, h), color: o.fondo || '#FFF6DC', altura: o.altura || 2, semilla: 31,
+      encima: function (g) { if (t) textoAjustado(g, t, 0, 2, w - 2 * borde, h * 0.55, o.color || TINTA); }
+    });
+  };
+  /* Texto centrado en una línea, del tamaño más grande que quepa en maxW (sin pasar de maxTam ni bajar de 6). */
+  function textoAjustado(g, t, x, y, maxW, maxTam, color) {
+    if (!g.fillText) return;
+    var tam = maxTam, med;
+    g.save(); g.font = '900 ' + tam + 'px ' + FUENTE;
+    med = g.measureText ? g.measureText(t).width : 0;
+    if (med > maxW && maxW > 0) {
+      tam = Math.max(6, Math.floor(tam * maxW / med * 2) / 2);
+      g.font = '900 ' + tam + 'px ' + FUENTE;
+      /* la letra no crece justo en proporción: se baja de a medio píxel hasta que quepa */
+      while (tam > 6 && g.measureText(t).width > maxW) { tam -= 0.5; g.font = '900 ' + tam + 'px ' + FUENTE; }
+    }
+    g.restore();
+    texto(g, t, x, y, tam, color);
+  }
 
   /* 2. Recta numérica de cartón. p.xDe(v) da la x local de un valor. */
   C.recta = function (o) {
@@ -185,19 +223,29 @@
   var nada = { dibujar: function () {} };
   /* Números y signos recortados en papel a partir de la letra (Nunito). Misma receta que
      PP.pieza: tres sombras, canto abajo a la derecha y brillo arriba a la izquierda.
-     Conviene dibujarlos después de document.fonts.ready para que salga la letra correcta. */
+     Si se piden antes de que cargue la letra, salen con la del sistema y se rehacen solas cuando carga
+     (PP.conLetra): otro lienzo, y su ancho puede cambiar un poco. */
   function piezaTexto(nombre, o, t, color, tam) {
     var k = clave(nombre, o);
     if (cacheTexto[k]) return cacheTexto[k];
-    var dpr = PP.dpr(), h = o.altura || 2, font = '900 ' + tam + 'px ' + FUENTE;
+    var h = o.altura || 2, p = {};
+    if (!pintarTexto(p, t, color, tam, h)) return nada;
+    p.dibujar = function (ctx, x, y, a) { PP.dibujar(ctx, p, x, y, a); };
+    cacheTexto[k] = p;
+    if (PP.conLetra) PP.conLetra(p, function (q) { pintarTexto(q, t, color, tam, h); });
+    return p;
+  }
+  /* Dibuja el texto recortado en un lienzo nuevo y lo deja en p (lienzo, ox, oy, ancho, alto, altura). */
+  function pintarTexto(p, t, color, tam, h) {
+    var dpr = PP.dpr(), font = '900 ' + tam + 'px ' + FUENTE;
     var med = document.createElement('canvas'), mg = med.getContext ? med.getContext('2d') : null;
-    if (!mg) return nada;
+    if (!mg) return false;
     mg.font = font;
     var ancho = mg.measureText ? mg.measureText(t).width : tam * 0.6 * t.length;
     var margen = 8 + h * 9 + 3, w = ancho + margen * 2, alto = tam * 1.2 + margen * 2;
     var c = document.createElement('canvas'); c.width = Math.ceil(w * dpr); c.height = Math.ceil(alto * dpr);
     var g = c.getContext('2d');
-    if (!g) return nada;
+    if (!g) return false;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
     var cx = w / 2, cy = alto / 2, LEJOS = 100000;
@@ -213,9 +261,8 @@
     var gr = g.createLinearGradient ? g.createLinearGradient(cx - ancho / 2, cy - tam / 2, cx + ancho / 2, cy + tam / 2) : null;
     if (gr && gr.addColorStop) { gr.addColorStop(0, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(0,0,0,.10)'); g.fillStyle = gr; g.fillRect(0, 0, w, alto); }
     g.restore();
-    var p = { lienzo: c, ox: cx, oy: cy, ancho: w, alto: alto };
-    p.dibujar = function (ctx, x, y, a) { PP.dibujar(ctx, p, x, y, a); };
-    return (cacheTexto[k] = p);
+    p.lienzo = c; p.ox = cx; p.oy = cy; p.ancho = w; p.alto = alto; p.altura = h;   /* altura: para que PP.medida descuente bien el margen de sombra */
+    return true;
   }
   var COLORES_NUM = ['#E05A3A', '#F08A3C', '#E9B44C', '#8DB84A', '#3E8E7E', '#3F7CC2', '#7A5CA8', '#D9638A', '#B5553C', '#2F9BB8'];
 
@@ -3459,7 +3506,7 @@
 
   /* Índice por categoría: la hoja del catálogo y quien busque piezas lo usan. */
   C.categorias = {
-    mateNumeros: ['tarjeta', 'numero:42', 'numero:3.5', 'simbolo:mas', 'simbolo:menos', 'simbolo:por', 'simbolo:entre', 'simbolo:igual', 'simbolo:menor', 'simbolo:mayor', 'simbolo:%', 'digitos'],
+    mateNumeros: ['tarjeta', 'palabra', 'numero:42', 'numero:3.5', 'simbolo:mas', 'simbolo:menos', 'simbolo:por', 'simbolo:entre', 'simbolo:igual', 'simbolo:menor', 'simbolo:mayor', 'simbolo:%', 'digitos'],
     mateInstrumentos: ['calculadora', 'regla', 'transportador', 'escuadra', 'reloj', 'balanza', 'pizarra', 'marcador', 'recta'],
     mateConteo: ['cuenta', 'varilla', 'marco10', 'ficha', 'dado:5', 'moneda:100', 'base10:unidad', 'base10:decena', 'base10:centena', 'gema'],
     mateFiguras: ['figura:circulo', 'figura:cuadrado', 'figura:rectangulo', 'figura:triangulo', 'figura:pentagono', 'figura:hexagono', 'figura:rombo', 'figura:ovalo', 'figura:estrella'],
@@ -3503,7 +3550,7 @@
        C.en.shape({ value: 'triangle' })  ≡  C.figura({ valor: 'triangulo' })
        C.en.wall({ material: 'logs' })    ≡  C.muro({ material: 'troncos' }) */
   C.ingles = {
-    tarjeta: 'number card', recta: 'number line', marcador: 'pointer', cuenta: 'bead', varilla: 'rod', marco10: 'ten frame', gema: 'gem',
+    tarjeta: 'number card', palabra: 'word card', recta: 'number line', marcador: 'pointer', cuenta: 'bead', varilla: 'rod', marco10: 'ten frame', gema: 'gem',
     numero: 'number', simbolo: 'symbol', digitos: 'digits 0-9', calculadora: 'calculator', regla: 'ruler', transportador: 'protractor',
     escuadra: 'set square', reloj: 'clock', balanza: 'balance scale', pizarra: 'chalkboard', ficha: 'counters', dado: 'dice', moneda: 'coin',
     base10: 'base-ten block', figura: 'shape', fraccion: 'fraction', grafica: 'bar chart', solido: 'solid', desarrollo: 'net', solidosOcultas: 'hidden edges',
@@ -3564,7 +3611,7 @@
     Object.keys(C.inglesValores).forEach(function (k) { deValor[C.inglesValores[k]] = k; });
     function camello(s) { return s.replace(/[^a-zA-Z0-9]+(.)?/g, function (m, c) { return c ? c.toUpperCase() : ''; }).replace(/^./, function (c) { return c.toLowerCase(); }); }
     var CLAVES = { value: 'valor', text: 'texto', shape: 'forma', roof: 'techo', hiddenEdges: 'aristasOcultas', start: 'inicio', end: 'fin', step: 'paso',
-      length: 'largo', width: 'ancho', height: 'alto', hour: 'hora', minute: 'minuto', screen: 'pantalla', values: 'valores', filled: 'llenos', side: 'lado' };
+      length: 'largo', width: 'ancho', height: 'alto', hour: 'hora', minute: 'minuto', screen: 'pantalla', values: 'valores', filled: 'llenos', side: 'lado', background: 'fondo' };
     function traducir(o) {
       var r = {};
       Object.keys(o || {}).forEach(function (k) {

@@ -2,7 +2,7 @@
 // usa: papel
 /* ============================================================
    HOJA DEL CATÁLOGO DE PIEZAS DE PAPEL (solo _local/, no se publica)
-   Todas las piezas de prototipos/comun/papel-piezas.js, por categoría,
+   Todas las piezas de assets/papel/piezas.js, por categoría,
    numeradas y con su nombre, sobre el tablero de cartón. Sirve también
    como hoja para la revisión de contenido infantil.
    Para sumar una pieza: agrégala al catálogo y a C.categorias, y aquí
@@ -37,6 +37,7 @@
   function una(fn) { return function (ctx) { fn().dibujar(ctx, 0, 0); }; }
   var MUESTRA = {
     tarjeta: [function (ctx) { C.tarjeta({ texto: '47' }).dibujar(ctx, -46, 0); C.tarjeta({ texto: '3/4' }).dibujar(ctx, 30, 0); }, 0.8, 'tarjeta 47 / 3/4'],
+    palabra: [function (ctx) { C.palabra({ texto: 'word', ancho: 120, alto: 46 }).dibujar(ctx, 0, 0); }, 1, 'palabra'],
     marcador: [una(function () { return C.marcador(); }), 1],
     cuenta: [function (ctx) { ['u', 'd', 'c'].forEach(function (v, i) { C.cuenta({ valor: v }).dibujar(ctx, -30 + i * 30, 0); }); }, 1, 'cuenta u / d / c'],
     varilla: [function (ctx) { C.varilla({ largo: 120 }).dibujar(ctx, 0, 0); [-40, -12, 16].forEach(function (y) { C.cuenta({ valor: 'd' }).dibujar(ctx, 0, y); }); }, 1, 'varilla con cuentas'],

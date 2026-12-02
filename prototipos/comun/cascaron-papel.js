@@ -6,6 +6,8 @@
    P.estrellaSVG, P.inicio y P.final, que repaso.js llama en cada pantalla. No se toca el motor ni repaso.js.
    Uso: `// usa: cascaron` en la cabecera del boceto (tambien necesita `// usa: repaso` y `// usa: papel`; `// usa: destinos` los trae todos).
    La pantalla inicial dibuja su ilustracion con P.inicioArte(host), que cada boceto define antes de P.repaso.
+   Un boceto con el motor de papel (`// usa: motor-papel` mas `// usa: cascaron`) tiene ademas P.gemaPapel(E, x, y, alTerminar, o):
+   la gema de acierto dentro de la escena, con PP.anim y PP.particulas, en vez de P.gemaCentro (pixel art y setTimeout).
    ============================================================ */
 (function () {
   'use strict';
@@ -101,6 +103,36 @@
       var sc = Math.min(w / t.w, h / t.h);
       g.translate(w / 2, h / 2); g.scale(sc, sc); g.translate(-(t.cx || 0), -(t.cy || 0)); pz.dibujar(g, 0, 0);
     });
+  };
+
+  /* Gema de acierto para los bocetos con el motor de papel (`// usa: motor-papel`), en vez de P.gemaCentro (pixel art y setTimeout):
+       P.gemaPapel(E, x, y, alTerminar, o) -> { nodo, anim }
+     La gema del catalogo (C.gema) aparece en la escena con PP.anim.pop, suelta un brillo de PP.particulas y, tras una pausa
+     para mirarla, llama a alTerminar(nodo). Todo va en un PP.anim.sec (de nadie): con movimiento reducido el pop salta al
+     final, el brillo sale quieto y la pausa dura lo mismo. Sin escena o sin PP.anim llama a alTerminar(null) en el acto.
+     o = { escala (1.6), z (5), capa, color, pausa (1300 ms), particulas (las del juego; sin ellas se crean unas y se
+           destruyen al terminar), alAparecer(nodo) (cuando acaba el pop: subir el contador), sonido (false: sin P.sonido) }
+     La gema queda en la escena: el juego la quita con E.quitar(nodo) o al destruir la escena. */
+  P.gemaPapel = function (E, x, y, alTerminar, o) {
+    o = o || {};
+    var A = PP.anim, C = PP.catalogo, gema = null, pa = o.particulas || null, propias = false, h, op;
+    function avisar(fn, arg) { if (typeof fn === 'function') fn(arg); }
+    if (!E || E.destruida || typeof E.nodo !== 'function' || !A || !C) { avisar(alTerminar, null); return { nodo: null, anim: null }; }
+    op = { pieza: C.gema(o.color ? { color: o.color } : undefined), x: x, y: y, escala: o.escala || 1.6, alfa: 0, z: o.z === undefined ? 5 : o.z };
+    if (o.capa) op.capa = o.capa;
+    gema = E.nodo(op);
+    if (!gema) { avisar(alTerminar, null); return { nodo: null, anim: null }; }
+    if (!pa && typeof PP.particulas === 'function') { pa = PP.particulas(E); propias = !!pa; }
+    if (o.sonido !== false && typeof P.sonido === 'function') P.sonido('gema');
+    h = A.sec([
+      function () { return A.pop(gema); },
+      function () { if (pa && gema.escena) pa.brillo(gema.x, gema.y); avisar(o.alAparecer, gema); },
+      o.pausa === undefined ? 1300 : o.pausa,
+      function () { if (propias) { pa.destruir(); propias = false; } avisar(alTerminar, gema); }
+    ], { de: [] });
+    /* Si la secuencia se corta (pararTodo, escena destruida), las particulas propias no quedan colgadas. */
+    h.luego(function () { if (propias) { pa.destruir(); propias = false; } });
+    return { nodo: gema, anim: h };
   };
 
   var css = document.createElement('style');

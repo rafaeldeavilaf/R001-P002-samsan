@@ -419,12 +419,22 @@ TITULO_RE = re.compile(r"^\s*/[/*]\s*titulo:\s*(.+?)\s*(?:\*/)?\s*$", re.M)
 #   // usa: repaso      incluye prototipos/comun/repaso.js (pistas, teclado, rondas, voz en ingles).
 PUBLICAR_RE = re.compile(r"^\s*/[/*]\s*publicar:\s*true\s*(?:\*/)?\s*$", re.M)
 USA_RE = re.compile(r"^\s*/[/*]\s*usa:\s*repaso\s*(?:\*/)?\s*$", re.M)
-#   // usa: papel       incluye prototipos/comun/papel.js (papel y cartón en Canvas, 24 nov 2026).
+#   // usa: papel       incluye el nucleo y el catalogo de papel (assets/papel/papel.js y piezas.js).
 USA_PAPEL_RE = re.compile(r"^\s*/[/*]\s*usa:\s*papel\s*(?:\*/)?\s*$", re.M)
-#   // usa: cascaron    marco, gema, estrella y pantallas de papel (prototipos/comun/cascaron-papel.js); trae papel.
+#   // usa: motor-papel incluye el motor de papel completo (assets/papel/, 1 dic 2026): nucleo, catalogo y los
+#                      modulos de MOTOR_PAPEL en ese orden. Contrato en docs/motor-papel.md.
+USA_MOTOR_PAPEL_RE = re.compile(r"^\s*/[/*]\s*usa:\s*motor-papel\s*(?:\*/)?\s*$", re.M)
+PAPEL = ("assets", "papel")
+PAPEL_NUCLEO = ("papel.js", "piezas.js")
+MOTOR_PAPEL = ("reloj.js", "calidad.js", "anim.js", "escena.js", "entrada.js", "particulas.js",
+               "titere.js", "diorama.js", "interfaz.js")
+#   // usa: cascaron    marco, gema, estrella y pantallas de papel (prototipos/comun/cascaron-papel.js); trae el papel.
 #   // usa: destinos    boceto de «llevar cada carta a su lugar» (prototipos/comun/destinos.js); trae repaso, papel y cascaron.
 USA_CASCARON_RE = re.compile(r"^\s*/[/*]\s*usa:\s*cascaron\s*(?:\*/)?\s*$", re.M)
 USA_DESTINOS_RE = re.compile(r"^\s*/[/*]\s*usa:\s*destinos\s*(?:\*/)?\s*$", re.M)
+#   // usa: destinos-escena   el mismo boceto de destinos sobre el motor de papel (prototipos/comun/destinos-escena.js):
+#                             mismas opciones de P.destinos; trae repaso, el motor de papel entero y el cascaron.
+USA_DESTINOS_ESCENA_RE = re.compile(r"^\s*/[/*]\s*usa:\s*destinos-escena\s*(?:\*/)?\s*$", re.M)
 # `// incluye: carpeta/archivo.js otra/archivo.js` mete esos bocetos en la misma pagina (menu de juegos).
 INCLUYE_RE = re.compile(r"^\s*//\s*incluye:\s*(.+?)\s*$", re.M)
 
@@ -463,16 +473,25 @@ def build_proto(kit, ui, brand, credits, carpeta, nombre, materia):
     page += mundo_scripts(materia)
     page += '<script>\n' + read(PROTO, "comun", "proto-comun.js") + '\n</script>\n'
     destinos = USA_DESTINOS_RE.search(js) is not None
-    cascaron = destinos or USA_CASCARON_RE.search(js) is not None
-    if USA_RE.search(js) or destinos:
+    destinos_escena = USA_DESTINOS_ESCENA_RE.search(js) is not None
+    cascaron = destinos or destinos_escena or USA_CASCARON_RE.search(js) is not None
+    if USA_RE.search(js) or destinos or destinos_escena:
         page += '<script>\n' + read(PROTO, "comun", "repaso.js") + '\n</script>\n'
-    if USA_PAPEL_RE.search(js) or cascaron:
-        page += '<script>\n' + read(PROTO, "comun", "papel.js") + '\n</script>\n'
-        page += '<script>\n' + read(PROTO, "comun", "papel-piezas.js") + '\n</script>\n'
+    motor_papel = destinos_escena or USA_MOTOR_PAPEL_RE.search(js) is not None
+    if USA_PAPEL_RE.search(js) or cascaron or motor_papel:
+        for archivo in PAPEL_NUCLEO:
+            page += '<script>\n' + read(*PAPEL, archivo) + '\n</script>\n'
+    if motor_papel:
+        for archivo in MOTOR_PAPEL:
+            if not os.path.exists(os.path.join(ROOT, *PAPEL, archivo)):
+                fail("%s/%s pide el motor de papel y falta assets/papel/%s." % (carpeta, nombre, archivo))
+            page += '<script>\n' + read(*PAPEL, archivo) + '\n</script>\n'
     if cascaron:
         page += '<script>\n' + read(PROTO, "comun", "cascaron-papel.js") + '\n</script>\n'
     if destinos:
         page += '<script>\n' + read(PROTO, "comun", "destinos.js") + '\n</script>\n'
+    if destinos_escena:
+        page += '<script>\n' + read(PROTO, "comun", "destinos-escena.js") + '\n</script>\n'
     inc = INCLUYE_RE.search(js)
     if inc:
         page += '<script>window.SAMSAN_MENU = true;</script>\n'
@@ -570,7 +589,28 @@ def guard(rel):
         fail("%s pesa %.2f MB; el maximo es 1,5 MB." % (rel, size / 1024 / 1024))
 
 
+def solo_boceto(ruta):
+    """python3 tools/build.py --boceto <carpeta>/<nombre>: construye un solo boceto en
+    _local/ y nada mas (ni las paginas de la raiz ni _local/prototipos.json). Para
+    iterar rapido en un boceto sin rehacer el sitio."""
+    partes = ruta.replace("\\", "/").split("/")
+    if len(partes) != 2:
+        fail("--boceto espera <carpeta>/<nombre>, por ejemplo maths-papel/sala.")
+    carpeta, nombre = partes[0], partes[1][:-3] if partes[1].endswith(".js") else partes[1]
+    hallado = [b for b in bocetos() if b[0] == carpeta and b[1] == nombre]
+    if not hallado:
+        fail("No existe el boceto %s/%s/%s.js." % (PROTO, carpeta, nombre))
+    ui = read("assets", "ui.js")
+    kit = inline_fonts(read("assets", "kit.css"))
+    rel = LOCAL + "/proto-" + carpeta + "-" + nombre + ".html"
+    size = write(rel, build_proto(kit, ui, brand_from_ui(ui), credits_from_ui(ui), carpeta, nombre, hallado[0][2]))
+    guard(rel)
+    print("  [local  ] %-44s %7.1f KB" % (rel, size / 1024))
+
+
 def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "--boceto":
+        return solo_boceto(sys.argv[2])
     css = inline_fonts(read("assets", "engine.css"))
     ui = read("assets", "ui.js")
     props = read("assets", "props.js")

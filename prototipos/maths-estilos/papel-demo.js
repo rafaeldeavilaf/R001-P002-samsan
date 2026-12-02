@@ -3,7 +3,7 @@
 /* ============================================================
    DEMO DE LA BIBLIOTECA DE PAPEL (solo _local/, no se publica)
    La misma estación del fotograma aprobado, pero hecha con
-   prototipos/comun/papel.js en Canvas: cada pieza se dibuja una vez
+   assets/papel/papel.js en Canvas: cada pieza se dibuja una vez
    y en cada cuadro solo se copia. La nave flota y el panel de repuesto
    se arrastra al hueco, para ver que se mueve sin costo.
    ============================================================ */
@@ -12,7 +12,7 @@
   var P = window.PROTO_COMUN, PP = window.SAMSAN_PAPEL;
   var W = 800, H = 450;
 
-  /* Todas las piezas salen del catálogo (prototipos/comun/papel-piezas.js). */
+  /* Todas las piezas salen del catálogo (assets/papel/piezas.js). */
   function armar() {
     var C = PP.catalogo;
     return {

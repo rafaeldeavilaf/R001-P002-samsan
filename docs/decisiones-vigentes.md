@@ -1,6 +1,6 @@
 ---
 estado: vigente
-actualizado: 2026-11-29
+actualizado: 2026-12-01
 descripcion: Estado real, decisiones y plan por etapas de SAMSAN. Gana sobre cualquier otro documento. Lo leen el proyecto de Claude (integración de GitHub) y Claude Code.
 ---
 
@@ -227,7 +227,7 @@ Verificación: `node tools/verify_repaso_y2.js` (corre también `tools/verify_ab
 - Hay dos rebanadas antes de una compuerta (hito HT01): cada niño vuelve solo dos veces en siete días, y una hoja de retención en papel a los 21 días sale mejor en el tema jugado que en uno de control.
   - RB01: mirar y probar el estilo de papel.
   - RB02: boceto gris de un bucle diario «Hoy» sobre `prototipos/comun/repaso.js` y `guias/comun/guia.js`.
-- El motor de papel y un proyecto nuevo quedan detrás de esa compuerta.
+- El motor de papel y un proyecto nuevo quedan detrás de esa compuerta. El motor de papel se adelantó el 1 dic 2026 por decisión de Rafael (ver «Motor de papel» más abajo).
 
 **RB01 «Mirar y probar» (construida el 23 nov 2026, plan en `lylo/planes/RB01.md`).** Ninguna página publicada cambia.
 - `imprimibles/` (no se publica): una hoja de observación para dos sesiones por niño y la guía de una prueba de papel de una hora, con plantillas de recorte. Las hojas llenas se quedan en papel.
@@ -296,6 +296,33 @@ Verificación: `node tools/verify_repaso_y2.js` (corre también `tools/verify_ab
 - Verificación:
   - `node tools/verify_rb01.js` (corre en Actions);
   - `node tools/revisar_rb01.js` (solo local): comprueba que las páginas publicadas antes sigan idénticas y que los resultados estén anotados.
+
+**Motor de papel (1 dic 2026, decisión de Rafael).** Rafael decidió construir el motor de papel completo antes de la compuerta HT01, que lo dejaba para después. La validación con los niños sigue pendiente y sigue siendo lo que decide qué juegos se construyen; el motor solo deja lista la herramienta.
+- **Dónde vive.** El papel deja de ser boceto y pasa a motor: `assets/papel/`. `papel.js` (núcleo) y `piezas.js` (catálogo) se movieron allí desde `prototipos/comun/`; ninguna página publicada cambió.
+- **Contrato.** `docs/motor-papel.md`: reglas comunes, presupuesto de rendimiento y la API de cada módulo. Lo fino queda en la cabecera de cada archivo.
+- **Módulos.** Todo cuelga de `window.SAMSAN_PAPEL`:
+  - `reloj.js`: un solo bucle de cuadros para todo el motor; se duerme cuando nadie lo pide.
+  - `papel.js`: además de las piezas, sombras que se separan al levantar una pieza, precalentado por tandas y tope de memoria.
+  - `calidad.js`: tres niveles (bajo, medio, alto), prueba de arranque de menos de un segundo y vigilancia que solo baja.
+  - `anim.js`: interpolación, secuencias y los gestos del papel (levantar, posar, volver, sacudir, voltear, latir, flotar).
+  - `escena.js`: un lienzo con nodos, capas y cámara, que dibuja solo cuando algo cambia y lleva un espejo de botones HTML para toque, teclado y lectores de pantalla.
+  - `entrada.js`: arrastrar, tocar y tocar, y teclado, siempre las tres; soltar mal sacude y devuelve, sin castigo.
+  - `particulas.js`: confeti, recortes, destellos y lluvia de papel, con reserva fija.
+  - `titere.js`: personajes articulados; trae el muñeco de cartón aprobado y títeres simples para los animales del catálogo.
+  - `diorama.js`: mundo por capas con parallax; trae una aldea y una estación hechas solo con el catálogo.
+  - `interfaz.js`: botones, paneles, barra, globos, gemas y pasos con aspecto de papel, en HTML con contraste AA.
+- **Cómo se usa.** Un boceto pide el motor entero con `// usa: motor-papel`; `// usa: papel` sigue trayendo solo núcleo y catálogo. `python3 tools/build.py --boceto <carpeta>/<nombre>` construye un solo boceto en `_local/`.
+- **Cómo se prueba.**
+  - `node tools/verify_papel.js` corre en Actions: una prueba por módulo en jsdom, con un Canvas falso que anota cada dibujo (`tools/papel/banco.js`).
+  - `python3 tools/verify_papel_motor.py` corre a mano en Chrome real: zonas de toque, contraste, FPS con la CPU frenada ×6 y hoja de contacto, con su control negativo.
+- **Cómo se construyó.** Con varios agentes en paralelo, un módulo cada uno, y un revisor independiente por módulo. Es una excepción, pedida por Rafael para este día, a la regla del 28 sep de no usar agentes múltiples.
+- **Primeros usos (bocetos, solo en `_local/`).**
+  - Sala de demostración: `prototipos/maths-papel/sala.js`, siete secciones y un picnic que junta todo.
+  - Plantilla de arranque: `prototipos/maths-plantilla/papel.js`; la receta está en el contrato.
+  - Family Album portado a la escena (`prototipos/comun/destinos-escena.js` y `family-album-escena.js`), con su verificador en Chrome real y control negativo. Portar un boceto de destinos es cambiar su línea `// usa:`. El original no cambia, salvo el «An» corregido en su mensaje de acierto.
+- **Lo que falta medir.** Todo el rendimiento se midió en Chrome con la CPU frenada, que no frena el procesador gráfico. Los umbrales de `calidad.js` (que ahora mira también el tiempo de CPU por cuadro) no se han probado en un teléfono de entrada real.
+- **Decisiones de Rafael pendientes.** La pose «piensa» del muñeco (la mano se funde con la cara); `C.nave`, que se lee como una flecha; las sombras del picnic, nítidas o difusas; el broche de las manos del muñeco. Y si el arrastre en papel se siente mejor que la versión DOM del álbum.
+- **Estado.** Nada publicado ni confirmado en git: los bocetos del motor se construyen solo en `_local/`.
 
 ## 8. Preguntas abiertas
 
