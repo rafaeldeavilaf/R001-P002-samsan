@@ -32,6 +32,8 @@ ROTURAS = [
     ("chico", "botones de menos de 44 px", "min-height:44px;font:800 16px", "min-height:24px;font:800 16px"),
     ("foco", "el foco se pierde al repintar", "k[i].focus({ preventScroll: true });", ""),
     ("raros", "pierde lo que no entiende", "raros: raros }", "raros: {} }"),
+    ("cuerpos", "cambiar de cuerpo no limpia lo anterior", "delete j.cuerpo; delete j.proporciones; delete j.piel; delete j.piel2;", ""),
+    ("quitar", "no se puede quitar la cola", "else poner(j, 'cuerpo.' + slot, null); });", "else poner(j, 'cuerpo.' + slot, undefined); });"),
     ("azar", "el azar hace personajes malos", "j.piel = unoDe(R.tonos);", "j.piel = 'azul';"),
 ]
 
@@ -146,6 +148,31 @@ def correr(nav, pagina, detalle=True, capturas=False):
                 r3 = os.path.join(os.path.dirname(ruta), nombre + ".json"); open(r3, "w", encoding="utf-8").write(contenido)
                 a0 = js(); pg.set_input_files("#ep-archivo", r3); pg.wait_for_timeout(250)
                 ok(js() == a0 and queda in nota(), "archivo malo (%s): se rechaza y se explica" % nombre, nota())
+        # --- cuatro patas y criatura
+        for esq, slots, quita, hueso in (("cuadrupedo", ("cuerpo:troncoManchas", "orejas:orejaCaida", "hocico:hocicoGato", "pata:pataPezuna", "cola:colaEsponja"), "cola", "cola"), ("criatura", ("cuerpo:bultoRobot", "brazo:brazoResorte", "mano:manoPinza", "pierna:piernaResorte", "pie:piePlaca"), "pierna", "piernaIzq")):
+            tab("cuerpo"); clic("esq:" + esq); pg.wait_for_timeout(300)
+            ok(js()["esqueleto"] == esq and "peinado" not in js() and not js().get("cuerpo") and ejecuta("() => __editor.titere().estado().nodo"), "pasa a " + esq)
+            for k in slots:
+                clic(k); pg.wait_for_timeout(120)
+            ok(all(js()["cuerpo"][k.split(":")[0]]["rasgo"] == k.split(":")[1] for k in slots), esq + ": cambia cada parte", js().get("cuerpo"))
+            s = pg.locator("[data-k^='proporciones.']").first; v0 = ejecuta("() => __editor.titere().reposo.w * __editor.titere().reposo.h"); s.focus()
+            for _ in range(25):
+                pg.keyboard.press("ArrowRight")
+            pg.wait_for_timeout(250); ok(ejecuta("() => __editor.titere().reposo.w * __editor.titere().reposo.h") > v0 * 1.03, esq + ": una proporcion cambia el tamano")
+            clic("con:" + quita); pg.wait_for_timeout(200); ok(js()["cuerpo"][quita] is None and not ejecuta("() => !!__editor.titere().hueso('%s')" % hueso), esq + ": quita " + quita)
+            clic("con:" + quita); pg.wait_for_timeout(200); ok(ejecuta("() => !!__editor.titere().hueso('%s')" % hueso), esq + ": lo vuelve a poner")
+            for k in ("cuerpo", "pelo", "cara", "ropa", "extras", "caracter"):
+                tab(k); a = BV.auditar(pg, "pc")
+                ok(not a["toque"] and not a["contraste"] and a["desborde"] <= 0, "%s, pestana %s: toque, contraste y sin desborde" % (esq, k), a); cap("%s-%s" % (esq, k))
+            tab("extras"); clic("mas:antenas"); clic("mas:bufanda"); pg.wait_for_timeout(250); ok(ejecuta("() => __editor.titere().hueso('p' + (__editor.json().partes.length - 1)).escena !== undefined") and ejecuta("() => SAMSAN_PAPEL.personaje.validar(__editor.json()).ok"), esq + ": lleva accesorios")
+            for k in ("saluda", "celebra", "piensa", "senalaDer", "asiente", "niega"):
+                clic("pose:" + k); pg.wait_for_timeout(120)
+            clic("camina"); pg.wait_for_timeout(200); ok(ejecuta("() => __editor.titere().estado().ciclo") == "camina", esq + ": camina"); clic("camina"); cap(esq + "-armado")
+            vistos, malos = set(), 0
+            for _ in range(30):
+                clic("azar"); pg.wait_for_timeout(45); vistos.add(json.dumps(js(), sort_keys=True))
+                malos += 0 if ejecuta("() => SAMSAN_PAPEL.personaje.validar(__editor.json()).ok && __editor.titere().estado().nodo") else 1
+            ok(malos == 0 and len(vistos) > 25 and js()["esqueleto"] == esq, esq + ": 30 al azar, todos validos y distintos", [malos, len(vistos)]); cap(esq + "-azar")
         # --- objeto, personajes del juego, azar
         tab("cuerpo"); clic("esq:objeto"); pg.wait_for_timeout(250); ok(js()["esqueleto"] == "objeto" and "piel" not in js(), "pasa a objeto")
         clic("objeto:roca"); tab("extras"); clic("mas:gorra"); pg.wait_for_timeout(250); ok(ejecuta("() => !!__editor.titere().hueso('p0')"), "el objeto lleva gorra"); cap("objeto")

@@ -1,6 +1,6 @@
 // titulo: Paper cast
 // usa: motor-papel
-// personajes: pompon chispa rebote
+// personajes: pompon chispa rebote terron canelo tuerca gomi
 /* ============================================================
    ELENCO DE PAPEL (solo _local/, no se publica)
    Los personajes guardados en assets/papel/personajes/, vivos: miran al
@@ -29,20 +29,22 @@
     raiz().textContent = '';
     tab = UI.tablero({ contenido: [host, f1, f2] }); tab.classList.add('el-raiz');
     raiz().appendChild(tab);
-    var v = window.innerWidth < 640, W = v ? 400 : 900, H = v ? 460 : 440;
+    /* Una fila en ancho, de a dos en el teléfono: cada uno cabe en su sitio. */
+    var v = window.innerWidth < 640, col = v ? 2 : ids.length, W = v ? 400 : 1120, alto = v ? 200 : 400, H = v ? Math.ceil(ids.length / 2) * alto + 10 : 420;
     E = PP.escena(host, { ancho: W, alto: H, nombre: 'Elenco de papel' });
     if (!E) return;
     en = PP.entrada(E);
-    var sitios = v ? [[110, 235, 0.5], [285, 232, 0.5], [205, 405, 0.6]] : [[190, 300, 0.82], [470, 296, 0.82], [740, 330, 1.05]];
     ids.forEach(function (id, i) {
-      var t = PP.personajes.crear(id), s = sitios[i % sitios.length], n, abajo;
+      var t = PP.personajes.crear(id), n, abajo, ancho = W / col, fila = Math.floor(i / col), k;
       if (!t) return;
-      n = t.nodo(E, { id: id, x: s[0], y: 0, escala: s[2], toque: true, nombre: id });
+      k = Math.min(v ? 0.5 : 0.8, (ancho - 12) / t.reposo.w, (alto - 30) / t.reposo.h);
+      n = t.nodo(E, { id: id, x: ancho * (i % col + 0.5) - t.reposo.cx * k, y: 0, escala: k, toque: true, nombre: id });
       if (!n) return;
       abajo = t.reposo.cy + t.reposo.h / 2;
-      n.pon({ y: (v && i < 2 ? 280 : H - 22) - abajo * s[2] });
+      n.pon({ y: (v ? (fila + 1) * alto - 8 : H - 22) - abajo * k });
       todos.push({ t: t, n: n });
       if (t.ciclos.respira) t.ciclo('respira');
+      if (t.ciclos.cola) t.ciclo('cola');
       if (t.cara) t.cara.vida(true);
       en.tocable(n, function () { t.pose(t.poses.saluda ? 'saluda' : 'rueda'); if (t.cara) t.cara.expresion('feliz'); });
     });

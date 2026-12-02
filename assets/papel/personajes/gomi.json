@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "gomi",
+  "esqueleto": "criatura",
+  "piel": "#b06aa8",
+  "piel2": "#f2c14e",
+  "proporciones": {
+    "brazoLargo": 1.15,
+    "piernaLargo": 0.8
+  },
+  "cuerpo": {
+    "cuerpo": {
+      "rasgo": "bultoPeludo"
+    },
+    "brazo": {
+      "rasgo": "brazoAnillos"
+    },
+    "mano": {
+      "rasgo": "manoTres"
+    }
+  },
+  "partes": [
+    {
+      "rasgo": "cuernitos"
+    }
+  ],
+  "cara": {
+    "semilla": 33
+  },
+  "caracter": {
+    "exagera": 1.4,
+    "ritmo": 1.1
+  }
+}

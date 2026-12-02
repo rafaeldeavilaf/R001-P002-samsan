@@ -16,7 +16,8 @@
    - Cada pieza va centrada en (0, 0). Los pelos y los gorros se centran en la cabeza y reciben SU ancho y alto.
    - sinClave: true no la guarda en la caché (el editor, mientras se arrastra un control).
    - Un grupo es el sitio donde va: cabeza, oreja, torso, brazo, mano, pierna y pie son del cuerpo de una persona;
-     objeto es el cuerpo de un objeto; pelo, gorro, cara y adorno son extras que se cuelgan de un hueso.
+     tronco, cuello, pata, orejas, hocico y cola, de un animal de cuatro patas; bulto, brazoC, manoC, piernaC y pieC, de una
+     criatura o robot; objeto es el cuerpo de un objeto; pelo, gorro, cara, antena y adorno son extras que se cuelgan de un hueso.
 
    CONTENIDO INFANTIL: sin marcas, sin armas, nada que cuelgue del cuello como cuerda, nada largo con punta. El torso
    y las piernas van siempre con ropa pintada. Un rasgo nuevo pasa por la revisión infantil y por Rafael.
@@ -402,6 +403,212 @@
     var f = [], k, a, r, n = 80;
     for (k = 0; k < n; k++) { a = k * DOS_PI / n - Math.PI / 2; r = 0.82 + 0.18 * Math.cos(5 * (a + Math.PI / 2)); f.push([p.w / 2 * r * Math.cos(a), p.h / 2 * r * Math.sin(a)]); }
     return { forma: f, recto: true, altura: 3, grosor: 2, encima: function (g) { claro(g, p.w, p.h); } };
+  });
+
+  /* ================= ETAPA 5 (2 dic 2026): animal de cuatro patas =================
+     piel: va del color principal del animal (d.piel). piel2: su color2 va del segundo color (d.piel2);
+     piel2: 'color' lo pone como color principal (el hocico). */
+  function bezier(a, b, c, n) { return U.curva(function (t) { var u = 1 - t; return [u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]]; }, n || 24); }
+  function escalar(pts, w, h) { return pts.map(function (q) { return [q[0] * w, q[1] * h]; }); }
+  function tronco(forma, detalle) {
+    return function (p) {
+      return { forma: forma(p.w, p.h), recto: true, altura: 3, grosor: 3, encima: function (g) {
+        mancha(g, 0, p.h * 0.52, p.w * 0.4, p.h * 0.17, 0, p.color2);
+        if (detalle) detalle(g, p.w, p.h, p);
+        mancha(g, -p.w * 0.16, -p.h * 0.32, p.w * 0.24, p.h * 0.07, -0.08, 'rgba(255,255,255,.28)');
+      } };
+    };
+  }
+  function tro() { return { hueso: 'cuerpo', ancho: 190, alto: 98, color: '#D1A25E', color2: '#F3E2C0', piel: 1, piel2: 1 }; }
+  function lomo(w, h) { return superelipse(w, h, 3.2); }
+  def('troncoLiso', 'tronco', tro(), tronco(lomo));
+  def('troncoManchas', 'tronco', tro(), tronco(lomo, function (g, w, h, p) {
+    [[-0.32, -0.16, 0.12, 0.2], [-0.04, -0.3, 0.1, 0.14], [-0.14, 0.14, 0.08, 0.13], [0.24, -0.1, 0.09, 0.15]].forEach(function (q) { mancha(g, w * q[0], h * q[1], w * q[2], h * q[3], 0.2, p.color2); });
+  }));
+  def('troncoRayas', 'tronco', tro(), tronco(lomo, function (g, w, h, p) {
+    g.fillStyle = PP.oscurecer(p.color, 0.62);
+    [-0.36, -0.2, -0.04, 0.12].forEach(function (x) { poli(g, [[w * (x - 0.035), -h], [w * (x + 0.035), -h], [w * (x + 0.02), -h * 0.12], [w * x, -h * 0.02], [w * (x - 0.02), -h * 0.12]]); g.fill(); });
+  }));
+  def('troncoLana', 'tronco', tro(), tronco(function (w, h) { return bultos(0, 0, w * 0.47, h * 0.46, 16, 0.07); }, function (g, w, h) { rizitos(g, 0, -h * 0.06, w * 0.42, h * 0.36, 20, Math.min(w, h) * 0.06); }));
+  def('cuelloLiso', 'cuello', { hueso: 'cuello', ancho: 62, alto: 70, color: '#D1A25E', piel: 1 }, function (p) {
+    return { forma: rr(p.w, p.h, Math.min(18, p.w * 0.3, p.h * 0.3)), recto: true, altura: 2, grosor: 2, encima: function (g) { luzLado(g, p.w, p.h); } };
+  });
+
+  function pata(pie) {
+    return function (p) {
+      /* La pierna y, abajo, el pie un poco más ancho que asoma hacia delante (la derecha). */
+      var w = p.w, h = p.h, a = w * 0.42, f = [], k, t, y = h / 2 - w * 0.5;
+      for (k = 0; k <= 16; k++) { t = Math.PI + Math.PI * k / 16; f.push([a * Math.cos(t), -h / 2 + a + a * Math.sin(t)]); }
+      f.push([a, y]);
+      for (k = 0; k <= 12; k++) { t = -Math.PI / 2 + Math.PI * k / 12; f.push([a * 0.75 + w * 0.28 * Math.cos(t) * 1.1, h / 2 - w * 0.25 + w * 0.25 * Math.sin(t)]); }
+      for (k = 0; k <= 8; k++) { t = Math.PI / 2 + Math.PI / 2 * k / 8; f.push([-a * 0.6 + a * 0.4 * Math.cos(t), h / 2 - w * 0.2 + w * 0.2 * Math.sin(t)]); }
+      return { forma: f, recto: true, altura: 3, grosor: 3, encima: function (g) { pie(g, w, h, p); luzLado(g, w * 0.84, h + 8); } };
+    };
+  }
+  function pat() { return { hueso: 'pataDel', ancho: 34, alto: 106, color: '#D1A25E', color2: '#F3E2C0', piel: 1, piel2: 1 }; }
+  def('pataSuave', 'pata', pat(), pata(function (g, w, h, p) { g.fillStyle = PP.oscurecer(p.color, 0.8); g.fillRect(-w, h / 2 - w * 0.56, w * 2, w); [0.12, 0.34].forEach(function (x) { surco(g, [[w * x, h / 2 - w * 0.3], [w * x, h / 2 - w * 0.06]], 1.3); }); }));
+  def('pataCalcetin', 'pata', pat(), pata(function (g, w, h, p) { g.fillStyle = p.color2; g.fillRect(-w, h / 2 - w * 0.95, w * 2, w * 1.2); [0.12, 0.34].forEach(function (x) { surco(g, [[w * x, h / 2 - w * 0.3], [w * x, h / 2 - w * 0.06]], 1.3); }); }));
+  def('pataPezuna', 'pata', pat(), pata(function (g, w, h) { g.fillStyle = '#4A3426'; g.fillRect(-w, h / 2 - w * 0.48, w * 2, w); surco(g, [[w * 0.22, h / 2 - w * 0.4], [w * 0.22, h / 2]], 1.6); }));
+
+  /* Orejas: centradas; base 1 = se pegan por abajo, -1 = por arriba (cuelgan). sitio: dónde, en fracciones de la cabeza. */
+  function ore(w, h, base, sitio, giro, delante) { return { hueso: 'cabeza', ancho: w, alto: h, color: '#D1A25E', color2: '#E9A79A', piel: base < 0 ? 0.8 : 0.96, base: base, sitio: sitio, giro: giro, delante: !!delante }; }
+  function punta(w, h, n) { return U.curva(function (t) { var k = 2 * t - 1; return [k * w / 2, h / 2 - h * (1 - Math.pow(Math.abs(k), n || 1.45))]; }, 40); }
+  def('orejaPunta', 'orejas', ore(50, 56, 1, [0.3, -0.3], 0.3), function (p) {
+    return { forma: punta(p.w, p.h), recto: true, altura: 2, grosor: 2, encima: function (g) { g.fillStyle = p.color2; poli(g, punta(p.w * 0.56, p.h * 0.66)); g.fill(); } };
+  });
+  def('orejaOso', 'orejas', ore(50, 50, 1, [0.3, -0.28], 0.5), function (p) {
+    return { forma: elipse(p.w / 2, p.h / 2, 0, 0, 32), recto: true, altura: 2, grosor: 2, encima: function (g) { mancha(g, 0, p.h * 0.04, p.w * 0.28, p.h * 0.28, 0, p.color2); } };
+  });
+  def('orejaLarga', 'orejas', ore(38, 100, 1, [0.2, -0.36], 0.16), function (p) {
+    /* Punta redonda arriba y base recta; el color de adentro llega hasta la base. */
+    return { forma: punta(p.w, p.h, 2.8), recto: true, altura: 2, grosor: 2, encima: function (g) { g.fillStyle = p.color2; poli(g, punta(p.w * 0.5, p.h * 0.74, 2.8).map(function (q) { return [q[0], q[1] + p.h * 0.14]; })); g.fill(); } };
+  });
+  def('orejaCaida', 'orejas', ore(46, 84, -1, [0.4, -0.3], -0.22, true), function (p) {
+    return { forma: superelipse(p.w * 0.84, p.h, 2.4, 0.3), recto: true, altura: 2, grosor: 2, encima: function (g) { mancha(g, -p.w * 0.1, -p.h * 0.2, p.w * 0.12, p.h * 0.14, 0, 'rgba(255,255,255,.18)'); } };
+  });
+
+  /* Hocicos: y, dónde va su centro desde la línea de los ojos; boca, a qué altura va la boca (medidas de la cara). */
+  function hoc(w, h, y, boca) { return { hueso: 'cabeza', ancho: w, alto: h, color: '#F3E2C0', color2: '#3A2A22', piel2: 'color', y: y, boca: boca }; }
+  function narizota(g, x, y, rx, ry, c) { mancha(g, x, y, rx, ry, 0, c); mancha(g, x - rx * 0.3, y - ry * 0.4, rx * 0.3, ry * 0.22, -0.3, 'rgba(255,255,255,.5)'); }
+  def('hocicoRedondo', 'hocico', hoc(92, 72, 56, 67), function (p) {
+    return { forma: superelipse(p.w, p.h, 2.3), recto: true, altura: 2, grosor: 2, encima: function (g) { narizota(g, 0, -p.h * 0.26, p.w * 0.16, p.h * 0.14, p.color2); } };
+  });
+  def('hocicoGato', 'hocico', hoc(88, 56, 56, 68), function (p) {
+    return { forma: U.union([[-p.w * 0.2, p.h * 0.02, p.h * 0.42], [p.w * 0.2, p.h * 0.02, p.h * 0.42], [0, p.h * 0.08, p.h * 0.4]], 80), recto: true, altura: 2, grosor: 2, encima: function (g) {
+      narizota(g, 0, -p.h * 0.24, p.w * 0.1, p.h * 0.13, p.color2);
+      g.fillStyle = 'rgba(60,40,30,.5)'; [-1, 1].forEach(function (s) { [[0.28, 0], [0.34, 0.12], [0.27, 0.2]].forEach(function (q) { g.beginPath(); g.arc(s * p.w * q[0], p.h * q[1], 1.7, 0, DOS_PI); g.fill(); }); });
+    } };
+  });
+  def('hocicoCerdo', 'hocico', hoc(72, 50, 38, 74), function (p) {
+    return { forma: elipse(p.w / 2, p.h / 2, 0, 0, 40), recto: true, altura: 3, grosor: 3, encima: function (g) { [-1, 1].forEach(function (s) { mancha(g, s * p.w * 0.18, 0, p.w * 0.075, p.h * 0.17, 0, p.color2); }); } };
+  });
+  def('hocicoLargo', 'hocico', hoc(116, 84, 60, 72), function (p) {
+    return { forma: superelipse(p.w, p.h, 2.8), recto: true, altura: 2, grosor: 2, encima: function (g) { [-1, 1].forEach(function (s) { mancha(g, s * p.w * 0.24, -p.h * 0.18, p.w * 0.055, p.h * 0.1, s * 0.3, p.color2); }); } };
+  });
+
+  /* Colas: raiz, el punto de la pieza (en fracciones) que se mete en el cuerpo. Van hacia la izquierda: el animal mira a la derecha. */
+  function col(w, h, raiz) { return { hueso: 'cuerpo', ancho: w, alto: h, color: '#D1A25E', color2: '#F3E2C0', piel: 0.95, piel2: 1, raiz: raiz }; }
+  def('colaLarga', 'cola', col(96, 112, [0.4, 0.36]), function (p) {
+    var eje = bezier([p.w * 0.43, p.h * 0.36], [-p.w * 0.62, p.h * 0.5], [-p.w * 0.28, -p.h * 0.4]), q = Math.min(p.w, p.h);
+    return { forma: U.cinta(eje, function (t) { return q * (0.22 - 0.04 * t); }), recto: true, altura: 2, grosor: 2, encima: function (g) { g.fillStyle = p.color2; g.fillRect(-p.w, -p.h, p.w * 2, p.h * 0.72); } };
+  });
+  def('colaEsponja', 'cola', col(120, 116, [0.38, 0.34]), function (p) {
+    var eje = bezier([p.w * 0.42, p.h * 0.34], [-p.w * 0.42, p.h * 0.5], [-p.w * 0.16, -p.h * 0.4]), q = Math.min(p.w, p.h);
+    return { forma: U.cinta(eje, function (t) { return q * (0.16 + 0.34 * Math.sin(Math.PI * Math.pow(t, 0.85))); }), recto: true, altura: 2, grosor: 2, encima: function (g) {
+      mancha(g, -p.w * 0.17, -p.h * 0.38, p.w * 0.24, p.h * 0.2, 0.2, p.color2);
+      surco(g, eje.slice(6, 18), 1.5);
+    } };
+  });
+  def('colaCorta', 'cola', col(50, 50, [0.26, 0.1]), function (p) {
+    return { forma: bultos(0, 0, p.w * 0.44, p.h * 0.44, 9, 0.12), recto: true, altura: 2, grosor: 2, encima: function (g) { rizitos(g, 0, 0, p.w * 0.36, p.h * 0.36, 6, p.w * 0.1); } };
+  });
+  def('colaRizo', 'cola', col(56, 48, [0.4, 0.2]), function (p) {
+    var R = p.h * 0.42, x = -p.w * 0.12;
+    return { forma: [circulo(x, -p.h * 0.06, R), alReves(circulo(x, -p.h * 0.06, R * 0.5)), rr(p.w * 0.44, p.h * 0.22, p.h * 0.1).map(function (q) { return [q[0] + p.w * 0.26, q[1] + p.h * 0.2]; })], recto: true, altura: 2, grosor: 2 };
+  });
+  def('colaCrin', 'cola', col(92, 112, [0.36, -0.34]), function (p) {
+    var eje = bezier([p.w * 0.42, -p.h * 0.36], [-p.w * 0.36, -p.h * 0.46], [-p.w * 0.16, p.h * 0.42]), q = Math.min(p.w, p.h);
+    return { forma: U.cinta(eje, function (t) { return q * (0.2 + 0.2 * Math.sin(Math.PI * Math.min(1, t * 1.05)) + 0.06 * t); }), recto: true, altura: 2, grosor: 2, encima: function (g) { surco(g, eje.slice(5, 22), 1.6); surco(g, eje.slice(8, 23).map(function (v) { return [v[0] + q * 0.09, v[1]]; }), 1.3); } };
+  });
+
+  /* ================= ETAPA 5: criatura o robot =================
+     hombro y cadera: por dónde salen brazos y piernas, en fracciones del cuerpo. cara: a qué altura van los ojos. */
+  function bul(d) { d.hueso = 'cuerpo'; d.ancho = 176; d.alto = 176; d.piel = 1; d.piel2 = 1; d.hombro = d.hombro || [0.47, 0.12]; d.cara = d.cara === undefined ? -0.12 : d.cara; return d; }
+  def('bultoHuevo', 'bulto', bul({ color: '#5FB49C', color2: '#F2E7B8' }), function (p) {
+    return { forma: superelipse(p.w * 0.94, p.h, 2.2, 0.14), recto: true, altura: 3, grosor: 3, encima: function (g) { mancha(g, 0, p.h * 0.4, p.w * 0.3, p.h * 0.17, 0, p.color2); claro(g, p.w, p.h); } };
+  });
+  def('bultoCojin', 'bulto', bul({ color: '#7A8FD0', color2: '#F2E7B8' }), function (p) {
+    return { forma: superelipse(p.w, p.h, 3.4), recto: true, altura: 3, grosor: 3, encima: function (g) {
+      [[-0.36, -0.36, 0.05], [0.38, -0.3, 0.04], [0.36, 0.38, 0.06], [-0.38, 0.36, 0.045]].forEach(function (q) { mancha(g, p.w * q[0], p.h * q[1], p.w * q[2], p.h * q[2], 0, p.color2); }); claro(g, p.w, p.h);
+    } };
+  });
+  def('bultoPeludo', 'bulto', bul({ color: '#B06AA8', color2: '#F2C14E' }), function (p) {
+    return { forma: bultos(0, 0, p.w * 0.46, p.h * 0.46, 18, 0.09), recto: true, altura: 3, grosor: 3, encima: function (g) {
+      [[-0.3, -0.34], [0, -0.4], [0.3, -0.34], [-0.36, 0.2], [0.36, 0.2], [-0.2, 0.38], [0.2, 0.38]].forEach(function (q) { surco(g, U.curva(function (t) { return [p.w * q[0] + p.w * 0.05 * (2 * t - 1), p.h * q[1] + p.h * 0.03 * Math.sin(Math.PI * t)]; }, 8), 1.8); });
+    } };
+  });
+  def('bultoFantasma', 'bulto', bul({ color: '#EDEBF6', color2: '#C9C4E6', hombro: [0.46, 0.14] }), function (p) {
+    var f = [], k, t, n = 80;
+    for (k = 0; k <= n; k++) { t = Math.PI + Math.PI * k / n; f.push([p.w / 2 * Math.cos(t), -p.h * 0.5 + p.h * 0.45 + p.h * 0.45 * Math.sin(t)]); }
+    for (k = 0; k <= n; k++) { t = k / n; f.push([p.w / 2 * (1 - 2 * t), p.h * 0.45 - p.h * 0.05 * Math.cos(t * DOS_PI * 4)]); }
+    return { forma: f, recto: true, altura: 3, grosor: 3, encima: function (g) { mancha(g, 0, p.h * 0.5, p.w * 0.6, p.h * 0.08, 0, p.color2); claro(g, p.w, p.h); } };
+  });
+  def('bultoRobot', 'bulto', bul({ color: '#8FA3B5', color2: '#DCE9EF', cara: -0.1, pantalla: true }), function (p) {
+    var w = p.w, h = p.h;
+    return { forma: rr(w, h, Math.min(w, h) * 0.14), recto: true, altura: 3, grosor: 3, carton: true, encima: function (g) {
+      g.fillStyle = p.color2; poli(g, rr(w * 0.84, h * 0.78, Math.min(w, h) * 0.1).map(function (q) { return [q[0], q[1] - h * 0.03]; })); g.fill();
+      g.fillStyle = PP.oscurecer(p.color, 0.62);
+      [[-0.44, -0.44], [0.44, -0.44], [-0.44, 0.44], [0.44, 0.44]].forEach(function (q) { g.beginPath(); g.arc(w * q[0], h * q[1], Math.min(w, h) * 0.022, 0, DOS_PI); g.fill(); });
+      [-0.12, 0, 0.12].forEach(function (x) { g.fillRect(w * x - w * 0.03, h * 0.385, w * 0.06, h * 0.035); });
+    } };
+  });
+  def('bultoLata', 'bulto', bul({ color: '#D08A4E', color2: '#F0D9A8', hombro: [0.46, 0.12] }), function (p) {
+    var w = p.w, h = p.h;
+    return { forma: superelipse(w, h, 5.5), recto: true, altura: 3, grosor: 3, encima: function (g) {
+      g.fillStyle = PP.oscurecer(p.color, 0.8); g.fillRect(-w, -h * 0.44, w * 2, h * 0.04); g.fillRect(-w, h * 0.4, w * 2, h * 0.04);
+      g.fillStyle = p.color2; for (var k = -4; k <= 4; k++) { g.beginPath(); g.arc(w * k * 0.1, h * 0.46, Math.min(w, h) * 0.014, 0, DOS_PI); g.fill(); }
+      luzLado(g, w * 0.86, h);
+    } };
+  });
+  function ext(hueso, w, h, c, c2) { return { hueso: hueso, ancho: w, alto: h, color: c, color2: c2, piel: 0.94, piel2: 1 }; }
+  function tubos(g, w, h, n, c) { g.fillStyle = c; for (var k = 0; k < n; k++) g.fillRect(-w, -h / 2 + h * (k + 0.62) / n, w * 2, h * 0.3 / n); }
+  def('brazoLiso', 'brazoC', ext('brazoIzq', 38, 84, '#5FB49C', '#F2E7B8'), function (p) { return { forma: tubo(p.w, p.h), recto: true, altura: 3, grosor: 3, encima: function (g) { luzLado(g, p.w, p.h + 8); } }; });
+  def('brazoResorte', 'brazoC', ext('brazoIzq', 38, 84, '#8FA3B5', '#DCE9EF'), function (p) { return { forma: rr(p.w * 0.86, p.h, p.w * 0.3), recto: true, altura: 3, grosor: 3, encima: function (g) { tubos(g, p.w, p.h, 6, PP.oscurecer(p.color, 0.7)); luzLado(g, p.w, p.h + 8); } }; });
+  def('brazoAnillos', 'brazoC', ext('brazoIzq', 38, 84, '#B06AA8', '#F2C14E'), function (p) { return { forma: tubo(p.w, p.h), recto: true, altura: 3, grosor: 3, encima: function (g) { tubos(g, p.w, p.h, 3, p.color2); luzLado(g, p.w, p.h + 8); } }; });
+  def('manoBola', 'manoC', ext('manoIzq', 44, 44, '#5FB49C', '#F2E7B8'), function (p) { return { forma: elipse(p.w / 2, p.h / 2, 0, 0, 30), recto: true, altura: 3, grosor: 3, encima: function (g) { mancha(g, 0, p.h * 0.1, p.w * 0.24, p.h * 0.22, 0, p.color2); claro(g, p.w, p.h); } }; });
+  def('manoTres', 'manoC', ext('manoIzq', 52, 50, '#5FB49C', '#F2E7B8'), function (p) {
+    return { forma: U.union([[0, -p.h * 0.08, p.w * 0.36], [-p.w * 0.28, p.h * 0.26, p.w * 0.17], [0, p.h * 0.34, p.w * 0.17], [p.w * 0.28, p.h * 0.26, p.w * 0.17]], 90), recto: true, altura: 3, grosor: 3, encima: function (g) { [[-0.29, 0.31], [0, 0.39], [0.29, 0.31]].forEach(function (q) { mancha(g, p.w * q[0], p.h * q[1], p.w * 0.07, p.h * 0.06, 0, p.color2); }); } };
+  });
+  def('manoPinza', 'manoC', ext('manoIzq', 50, 50, '#8FA3B5', '#DCE9EF'), function (p) {
+    /* Una C gruesa abierta hacia abajo, de puntas redondas. */
+    var f = [], k, a, R = p.w * 0.48, r = p.w * 0.22, n = 30, a0 = Math.PI * 0.68, a1 = Math.PI * 2.32, m = (R + r) / 2, q = (R - r) / 2;
+    for (k = 0; k <= n; k++) { a = a0 + (a1 - a0) * k / n; f.push([R * Math.cos(a), R * Math.sin(a)]); }
+    for (k = 1; k < 8; k++) { a = a1 + Math.PI * k / 8; f.push([m * Math.cos(a1) + q * Math.cos(a), m * Math.sin(a1) + q * Math.sin(a)]); }
+    for (k = n; k >= 0; k--) { a = a0 + (a1 - a0) * k / n; f.push([r * Math.cos(a), r * Math.sin(a)]); }
+    for (k = 1; k < 8; k++) { a = a0 + Math.PI + Math.PI * k / 8; f.push([m * Math.cos(a0) + q * Math.cos(a), m * Math.sin(a0) + q * Math.sin(a)]); }
+    return { forma: f, recto: true, altura: 3, grosor: 3 };
+  });
+  def('piernaLisa', 'piernaC', ext('piernaIzq', 42, 80, '#5FB49C', '#F2E7B8'), function (p) { return { forma: tubo(p.w, p.h), recto: true, altura: 3, grosor: 3, encima: function (g) { luzLado(g, p.w, p.h + 8); } }; });
+  def('piernaResorte', 'piernaC', ext('piernaIzq', 42, 80, '#8FA3B5', '#DCE9EF'), function (p) { return { forma: rr(p.w * 0.84, p.h, p.w * 0.3), recto: true, altura: 3, grosor: 3, encima: function (g) { tubos(g, p.w, p.h, 6, PP.oscurecer(p.color, 0.7)); luzLado(g, p.w, p.h + 8); } }; });
+  def('pieTres', 'pieC', ext('pieIzq', 66, 38, '#5FB49C', '#F2E7B8'), function (p) {
+    return { forma: U.union([[-p.w * 0.27, p.h * 0.1, p.h * 0.36], [0, p.h * 0.08, p.h * 0.4], [p.w * 0.27, p.h * 0.1, p.h * 0.36], [0, -p.h * 0.12, p.h * 0.34]], 90), recto: true, altura: 3, grosor: 3, encima: function (g) { [-0.28, 0, 0.28].forEach(function (x) { mancha(g, p.w * x, p.h * 0.28, p.w * 0.07, p.h * 0.1, 0, p.color2); }); } };
+  });
+  def('piePlaca', 'pieC', ext('pieIzq', 66, 36, '#8FA3B5', '#DCE9EF'), function (p) { return { forma: rr(p.w, p.h, p.h * 0.34), recto: true, altura: 3, grosor: 3, encima: function (g) { g.fillStyle = PP.oscurecer(p.color, 0.66); g.fillRect(-p.w, p.h * 0.24, p.w * 2, p.h); } }; });
+  def('pieRueda', 'pieC', ext('pieIzq', 50, 50, '#4A4F5C', '#DCE9EF'), function (p) { return { forma: elipse(p.w / 2, p.h / 2, 0, 0, 36), recto: true, altura: 3, grosor: 3, encima: function (g) { mancha(g, 0, 0, p.w * 0.26, p.h * 0.26, 0, p.color2); mancha(g, 0, 0, p.w * 0.08, p.h * 0.08, 0, PP.oscurecer(p.color, 0.7)); } }; });
+
+  /* Lo que va arriba de una criatura (o de cualquiera). Todo corto y de punta redonda. */
+  function ante(c, c2, piel) { return { hueso: 'cabeza', z: 4.6, piel: piel, ancho: 176, alto: 176, color: c, color2: c2, cabeza: true }; }
+  def('antenas', 'antena', ante('#5FB49C', '#F2C14E', 1), function (p) {
+    function corre(pts, x, y) { return pts.map(function (q) { return [q[0] + x, q[1] + y]; }); }
+    var f = [], s; for (s = -1; s <= 1; s += 2) { f.push(corre(rr(p.w * 0.06, p.h * 0.26, p.w * 0.028), s * p.w * 0.2, -p.h * 0.56)); f.push(circulo(s * p.w * 0.2, -p.h * 0.71, p.w * 0.075)); }
+    return { forma: f, recto: true, altura: 2, grosor: 2, encima: function (g) { g.fillStyle = p.color2; [-1, 1].forEach(function (q) { g.beginPath(); g.arc(q * p.w * 0.2, -p.h * 0.71, p.w * 0.08, 0, DOS_PI); g.fill(); }); } };
+  });
+  def('antenaRobot', 'antena', ante('#8FA3B5', '#D9534A', 1), function (p) {
+    var base = rr(p.w * 0.2, p.h * 0.1, p.w * 0.03).map(function (q) { return [q[0], q[1] - p.h * 0.5]; }), palo = rr(p.w * 0.05, p.h * 0.2, p.w * 0.02).map(function (q) { return [q[0], q[1] - p.h * 0.6]; });
+    return { forma: [base, palo, circulo(0, -p.h * 0.71, p.w * 0.07)], recto: true, altura: 2, grosor: 2, encima: function (g) { g.fillStyle = p.color2; g.beginPath(); g.arc(0, -p.h * 0.71, p.w * 0.076, 0, DOS_PI); g.fill(); } };
+  });
+  def('cuernitos', 'antena', ante('#F2E7B8', '#D9C48A'), function (p) {
+    var f = [-1, 1].map(function (s) { return punta(p.w * 0.17, p.h * 0.2, 2.2).map(function (q) { return [q[0] + s * p.w * 0.27, q[1] - p.h * 0.48]; }); });
+    return { forma: f, recto: true, altura: 2, grosor: 2, encima: function (g) { g.fillStyle = p.color2; g.fillRect(-p.w, -p.h * 0.5, p.w * 2, p.h * 0.03); } };
+  });
+  def('crestaPicos', 'antena', ante('#F2C14E', '#E0A030'), function (p) {
+    var f = [-0.22, 0, 0.22].map(function (x) { return punta(p.w * 0.2, p.h * 0.2, 2.2).map(function (q) { return [q[0] + p.w * x, q[1] - p.h * (0.53 - Math.abs(x) * 0.18)]; }); });
+    return { forma: f, recto: true, altura: 2, grosor: 2 };
+  });
+  def('alas', 'adorno', { hueso: 'torso', z: 0.5, alas: true, ancho: 250, alto: 110, color: '#DCE9EF', color2: '#A9C7D6' }, function (p) {
+    /* Cada ala, un abanico ancho de tres ondas que sale del cuerpo. */
+    function ala(s) { var q = [[s * p.w * 0.12, p.h * 0.16], [s * p.w * 0.12, -p.h * 0.16]], k, t, a, R; for (k = 0; k <= 42; k++) { t = k / 42; a = -1.15 + 2 * t; R = 0.88 + 0.12 * Math.abs(Math.sin(t * Math.PI * 3)); q.push([s * (p.w * 0.14 + p.w * 0.34 * R * Math.cos(a)), p.h * 0.56 * R * Math.sin(a)]); } return s < 0 ? alReves(q) : q; }
+    var f = [];
+    [-1, 1].forEach(function (s) { f.push(ala(s)); });
+    return { forma: f, recto: true, altura: 2, grosor: 1, encima: function (g) { [-1, 1].forEach(function (s) { [[-0.2, 0.41], [0.14, 0.43]].forEach(function (q) { surco(g, [[s * p.w * 0.18, 0], [s * p.w * q[1], p.h * q[0]]], 1.8); }); }); } };
+  });
+  def('tablero', 'adorno', { hueso: 'torso', z: 5.5, ancho: 62, alto: 34, color: '#3A4656', color2: '#F2C14E' }, function (p) {
+    return { forma: rr(p.w, p.h, p.h * 0.2), recto: true, altura: 1, grosor: 2, encima: function (g) { ['#D9534A', p.color2, '#6FBF8B'].forEach(function (c, i) { g.fillStyle = c; g.beginPath(); g.arc(p.w * (-0.28 + 0.28 * i), 0, p.h * 0.17, 0, DOS_PI); g.fill(); }); } };
+  });
+  def('engranaje', 'adorno', { hueso: 'torso', z: 5.5, ancho: 40, alto: 40, color: '#C99A3A', color2: '#7A5630' }, function (p) {
+    var f = [], k, a, n = 96, R = p.w / 2;
+    for (k = 0; k < n; k++) { a = k * DOS_PI / n; f.push([R * (Math.sin(a * 8) > 0 ? 1 : 0.8) * Math.cos(a), R * (Math.sin(a * 8) > 0 ? 1 : 0.8) * Math.sin(a)]); }
+    return { forma: f, recto: true, altura: 1, grosor: 2, encima: function (g) { mancha(g, 0, 0, R * 0.34, R * 0.34, 0, p.color2); } };
   });
 
   /* ---------- Hacer una pieza ---------- */

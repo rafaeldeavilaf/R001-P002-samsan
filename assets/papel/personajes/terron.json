@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "terron",
+  "esqueleto": "objeto",
+  "cuerpo": {
+    "objeto": {
+      "rasgo": "roca",
+      "color": "#f2c14e"
+    }
+  },
+  "partes": [
+    {
+      "rasgo": "corona",
+      "color": "#7a5630"
+    }
+  ],
+  "cara": {
+    "semilla": 767,
+    "ceja": {
+      "grosor": 10.54
+    },
+    "boca": {
+      "y": 46
+    },
+    "nariz": false
+  },
+  "caracter": {
+    "exagera": 1.32,
+    "ritmo": 0.37,
+    "parpadeo": 1.62,
+    "miradas": 0.66
+  }
+}

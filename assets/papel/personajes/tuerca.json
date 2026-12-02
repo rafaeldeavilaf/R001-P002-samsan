@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "tuerca",
+  "esqueleto": "criatura",
+  "piel": "#8fa3b5",
+  "piel2": "#dce9ef",
+  "cuerpo": {
+    "cuerpo": {
+      "rasgo": "bultoRobot"
+    },
+    "brazo": {
+      "rasgo": "brazoResorte"
+    },
+    "mano": {
+      "rasgo": "manoPinza"
+    },
+    "pierna": {
+      "rasgo": "piernaResorte"
+    },
+    "pie": {
+      "rasgo": "piePlaca"
+    }
+  },
+  "partes": [
+    {
+      "rasgo": "antenaRobot"
+    }
+  ],
+  "cara": {
+    "nariz": false,
+    "semilla": 12
+  },
+  "caracter": {
+    "exagera": 0.7,
+    "ritmo": 0.8,
+    "miradas": 0.2
+  }
+}
