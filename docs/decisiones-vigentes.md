@@ -1,6 +1,6 @@
 ---
 estado: vigente
-actualizado: 2026-12-01
+actualizado: 2026-12-02
 descripcion: Estado real, decisiones y plan por etapas de SAMSAN. Gana sobre cualquier otro documento. Lo leen el proyecto de Claude (integración de GitHub) y Claude Code.
 ---
 
@@ -321,8 +321,13 @@ Verificación: `node tools/verify_repaso_y2.js` (corre también `tools/verify_ab
   - Plantilla de arranque: `prototipos/maths-plantilla/papel.js`; la receta está en el contrato.
   - Family Album portado a la escena (`prototipos/comun/destinos-escena.js` y `family-album-escena.js`), con su verificador en Chrome real y control negativo. Portar un boceto de destinos es cambiar su línea `// usa:`. El original no cambia, salvo el «An» corregido en su mensaje de acierto.
 - **Lo que falta medir.** Todo el rendimiento se midió en Chrome con la CPU frenada, que no frena el procesador gráfico. Los umbrales de `calidad.js` (que ahora mira también el tiempo de CPU por cuadro) no se han probado en un teléfono de entrada real.
-- **Decisiones de Rafael pendientes.** La pose «piensa» del muñeco (la mano se funde con la cara); `C.nave`, que se lee como una flecha; las sombras del picnic, nítidas o difusas; el broche de las manos del muñeco. Y si el arrastre en papel se siente mejor que la versión DOM del álbum.
-- **Estado.** Nada publicado ni confirmado en git: los bocetos del motor se construyen solo en `_local/`.
+- **Decisiones de Rafael pendientes.** `C.nave`, que se lee como una flecha; las sombras del picnic, nítidas o difusas. Y si el arrastre en papel se siente mejor que la versión DOM del álbum.
+- **Estado.** En `main` desde el commit `051a53f` (2 dic 2026), con Actions en verde. Los bocetos del motor se construyen solo en `_local/` y no se publican.
+
+**Editor de personajes (2 dic 2026, decisión de Rafael).** Un editor local, solo para él, que arma personajes sobre un esqueleto (persona, cuatro patas, criatura y objeto con cara), con piezas de catálogo ajustables, y los exporta como JSON a los juegos que usan el motor de papel. Se adelanta a la compuerta HT01, como el motor. Tope: 20 h. Sin agentes múltiples. Levanta «sin caras nuevas», solo para el repertorio revisado de `cara.js` y `rasgos.js`.
+- **Etapas, con parada en cada una:** 1 lámina de caras; 2 cara viva y objeto; 3 persona y JSON (`rasgos.js`, `personaje.js`, directiva `// personajes:` del build); 4 editor; 5 cuatro patas y criatura.
+- **Decidido en la lámina** (`prototipos/maths-personajes/lamina.js`): estilo de ojos «recorte redondo» por defecto; «piensa» con la mano en la barbilla; manos más cerca del brazo, sin broche; «concentrado» con cejas menos bajas y sonrisa leve. El repertorio de expresiones se revisa más adelante.
+- **Avance:** etapas 1 a 4 hechas, en local; la 4 espera que Rafael arme un personaje. Etapa 4: `prototipos/maths-personajes/editor.js`, con seis pestañas, vista viva, deshacer, azar, exportar e importar; lo prueba `tools/verify_maths_personajes_editor.py`. Etapa 3: catálogo de 54 rasgos, 19 peinados, los 12 tonos de piel del juego, esqueletos persona y objeto con proporciones, personajes en JSON y tres de ejemplo (`pompon`, `chispa`, `rebote`) vivos en `prototipos/maths-personajes/elenco.js`. `cara.js` en el motor; el muñeco y una pelota vivos en la sala. Las manos más cerca van solo en el muñeco con cara: `C.muneco` y el de Paper Pal no cambian.
 
 ## 8. Preguntas abiertas
 

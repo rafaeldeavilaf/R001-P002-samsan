@@ -62,7 +62,7 @@ HERR = os.path.join(ROOT, "tools", "papel")
 LOCAL = os.path.join(ROOT, "_local", "papel")
 # El orden de carga del motor: el mismo de ORDEN en tools/papel/banco.js y de docs/motor-papel.md (regla 3).
 ORDEN = ["papel.js", "piezas.js", "reloj.js", "calidad.js", "anim.js", "escena.js", "entrada.js", "particulas.js",
-         "titere.js", "diorama.js", "interfaz.js"]
+         "titere.js", "cara.js", "rasgos.js", "personaje.js", "diorama.js", "interfaz.js"]
 
 # ======================================================================================================
 # LA TABLA. Una fila por pagina de banco. Para sumar una pagina se agrega su fila y nada mas.
@@ -119,6 +119,9 @@ PAGINAS = [
     fila("entrada", JUEGO + ["entrada.js"], CON_ESCENA + ("fps", "entrada"), escenas=1),
     fila("particulas", JUEGO + ["particulas.js", "interfaz.js"], escenas=1),
     fila("titere", JUEGO + ["titere.js"], escenas=1),
+    # Las caras con vida (parpadeo) dibujan a ratos: «quieta» se mira con la vida apagada.
+    fila("cara", JUEGO + ["titere.js", "cara.js"], escenas=1, quieto="window.__demoCara && window.__demoCara.vida(false)"),
+    fila("personaje", JUEGO + ["titere.js", "cara.js", "rasgos.js", "personaje.js"], escenas=1),
     # El diorama tiene ambiente (nubes que pasan): con el ambiente andando la escena si dibuja. Su demo lo deja parar,
     # y «quieta» se mira con el ambiente parado.
     fila("diorama", escenas=1, quieto="window.__demoDiorama && window.__demoDiorama.ambiente(false)"),

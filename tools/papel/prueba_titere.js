@@ -484,12 +484,13 @@ function main() {
   M.pose('piensa');
   t.ok(H('brazoIzq').z > H('boca').z && H('manoIzq').z > H('brazoIzq').z, 'piensa: el brazo y la mano pasan por delante de la cara desde el principio');
   correr(400);
-  t.ok(H('cabeza').angulo < -0.05 && H('brazoIzq').angulo > 2.9 && resto(['cabeza', 'brazoIzq', 'manoIzq']), 'piensa: la cabeza ladeada y un brazo arriba, hacia la cara');
-  /* La mano queda sobre la mejilla: dentro de la cabeza, por debajo de los ojos y lejos de la boca. */
+  t.ok(Math.abs(H('cabeza').angulo) > 0.05 && H('brazoIzq').angulo < -1.6 && H('brazoIzq').angulo > -2 && resto(['cabeza', 'brazoIzq', 'manoIzq']), 'piensa: la cabeza ladeada y un brazo hacia la barbilla');
+  /* La mano queda en la barbilla: cerca del centro, por debajo de la boca y sin taparla. */
   fresco();
   const mano = [H('manoIzq')._ma * 0 + H('manoIzq')._mc * 18 + H('manoIzq')._me, H('manoIzq')._mb * 0 + H('manoIzq')._md * 18 + H('manoIzq')._mf];
   const boca = [H('boca')._me, H('boca')._mf], ojos = [H('ojos')._me, H('ojos')._mf];
-  t.ok(mano[1] > ojos[1] + 30 && Math.hypot(mano[0] - boca[0], mano[1] - boca[1]) > 60 && mano[0] < -40, 'piensa: la mano queda en la mejilla, bajo los ojos y lejos de la boca', { mano, boca, ojos });
+  t.ok(mano[1] > ojos[1] + 100 && mano[1] - 22 > boca[1] - 1 && mano[1] < 20 && Math.abs(mano[0]) < 50, 'piensa: la mano queda en la barbilla, debajo de la boca', { mano, boca, ojos });
+  /* Con cara viva la boca sube: la mano queda bien por debajo. */
   dentro(M, nM, 'piensa');
   M.pose('quieto');
   t.ok(H('brazoIzq').z === 16, 'al dejar «piensa», el brazo sigue por delante hasta que baja');

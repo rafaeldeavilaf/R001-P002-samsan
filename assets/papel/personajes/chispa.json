@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "chispa",
+  "esqueleto": "persona",
+  "piel": "#f0cfae",
+  "colorPelo": "#b5582a",
+  "peinado": "monos",
+  "proporciones": {
+    "cabeza": 0.88,
+    "cabezaAncho": 1,
+    "torsoAncho": 0.8,
+    "torsoAlto": 1.05,
+    "brazoLargo": 1.1,
+    "brazoAncho": 0.8,
+    "piernaLargo": 1.2,
+    "piernaAncho": 0.8,
+    "mano": 0.9,
+    "pie": 0.95
+  },
+  "cuerpo": {
+    "cabeza": {
+      "rasgo": "cabezaOvalo",
+      "color2": "#e0796b"
+    },
+    "torso": {
+      "rasgo": "torsoVestido",
+      "color": "#7a5ba6",
+      "color2": "#f2c14e"
+    },
+    "brazo": {
+      "rasgo": "brazoCorto",
+      "color2": "#7a5ba6"
+    },
+    "pierna": {
+      "rasgo": "piernaMedias",
+      "color": "#c2453a",
+      "color2": "#5a4380"
+    },
+    "pie": {
+      "rasgo": "zapato",
+      "color": "#3e8e7e"
+    }
+  },
+  "partes": [
+    {
+      "rasgo": "flor",
+      "color": "#f2c14e",
+      "color2": "#c2453a",
+      "dx": -52,
+      "dy": -74
+    }
+  ],
+  "cara": {
+    "estilo": "redondo",
+    "semilla": 34,
+    "ceja": {
+      "ancho": 34
+    },
+    "ojo": {
+      "rx": 20,
+      "ry": 21
+    },
+    "nariz": {
+      "rx": 9,
+      "ry": 8
+    }
+  },
+  "caracter": {
+    "exagera": 1.35,
+    "ritmo": 1.4,
+    "parpadeo": 0.9,
+    "miradas": 0.5
+  }
+}

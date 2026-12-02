@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "rebote",
+  "esqueleto": "objeto",
+  "cuerpo": {
+    "objeto": {
+      "rasgo": "pelota",
+      "color": "#e58a3c",
+      "color2": "#f6c95b"
+    }
+  },
+  "partes": [
+    {
+      "rasgo": "gorra",
+      "color": "#3e8e7e",
+      "color2": "#f7efdd"
+    }
+  ],
+  "cara": {
+    "y": 12,
+    "semilla": 55,
+    "nariz": false,
+    "boca": {
+      "y": 44
+    },
+    "ceja": {
+      "color": "#6b3413"
+    }
+  },
+  "caracter": {
+    "exagera": 1.2,
+    "ritmo": 1.2,
+    "miradas": 0.7
+  }
+}

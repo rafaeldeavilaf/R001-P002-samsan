@@ -108,6 +108,10 @@ ROTURAS = [
     dict(clave="cuadro-caro", que="escena.js: cada cuadro cuesta 45 ms de mas", pagina="escena", archivo="escena.js",
          cambios=[("      sucio = false;\n      dibujar();", "      sucio = false;\n      var __t = performance.now(); while (performance.now() - __t < 45) { /* roto */ }\n      dibujar();")],
          espera="(c) con CPU x6", perfiles="pc", fps=True),
+    dict(clave="cara-insomne", que="cara.js: una cara sin vida mantiene despierto el reloj", pagina="cara", archivo="cara.js",
+         cambios=[("    return sigue;\n  }\n  function despertar", "    return true;\n  }\n  function despertar"),
+                  ("    if (def.expresion && def.expresion !== 'neutra')", "    despertar(K);\n    if (def.expresion && def.expresion !== 'neutra')")],
+         perfiles="pc", espera="PP.reloj se duerme"),
     # ---- falsos verdes que encontro la revision (cada arreglo del verificador, con su copia rota) ----
     dict(clave="gancho-vacio", que="demo_titere.js: medir() devuelve undefined y fps() {} (por el gancho)", pagina="titere", archivo="demo_titere.js",
          cambios=[(None, MEDIR_VACIO + FPS_VACIO)], args=["--sin-medida"], perfiles="pc", fps=True,

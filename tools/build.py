@@ -427,7 +427,7 @@ USA_MOTOR_PAPEL_RE = re.compile(r"^\s*/[/*]\s*usa:\s*motor-papel\s*(?:\*/)?\s*$"
 PAPEL = ("assets", "papel")
 PAPEL_NUCLEO = ("papel.js", "piezas.js")
 MOTOR_PAPEL = ("reloj.js", "calidad.js", "anim.js", "escena.js", "entrada.js", "particulas.js",
-               "titere.js", "diorama.js", "interfaz.js")
+               "titere.js", "cara.js", "rasgos.js", "personaje.js", "diorama.js", "interfaz.js")
 #   // usa: cascaron    marco, gema, estrella y pantallas de papel (prototipos/comun/cascaron-papel.js); trae el papel.
 #   // usa: destinos    boceto de «llevar cada carta a su lugar» (prototipos/comun/destinos.js); trae repaso, papel y cascaron.
 USA_CASCARON_RE = re.compile(r"^\s*/[/*]\s*usa:\s*cascaron\s*(?:\*/)?\s*$", re.M)
@@ -435,6 +435,10 @@ USA_DESTINOS_RE = re.compile(r"^\s*/[/*]\s*usa:\s*destinos\s*(?:\*/)?\s*$", re.M
 #   // usa: destinos-escena   el mismo boceto de destinos sobre el motor de papel (prototipos/comun/destinos-escena.js):
 #                             mismas opciones de P.destinos; trae repaso, el motor de papel entero y el cascaron.
 USA_DESTINOS_ESCENA_RE = re.compile(r"^\s*/[/*]\s*usa:\s*destinos-escena\s*(?:\*/)?\s*$", re.M)
+#   // personajes: a b    mete en la pagina assets/papel/personajes/a.json y b.json (pide el motor de papel).
+PERSONAJES_RE = re.compile(r"^\s*//\s*personajes:\s*(.+?)\s*$", re.M)
+PERSONAJE_ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,23}$")
+PERSONAJE_MAX = 20 * 1024
 # `// incluye: carpeta/archivo.js otra/archivo.js` mete esos bocetos en la misma pagina (menu de juegos).
 INCLUYE_RE = re.compile(r"^\s*//\s*incluye:\s*(.+?)\s*$", re.M)
 
@@ -455,6 +459,29 @@ def bocetos():
             if f.endswith(".js"):
                 lista.append((carpeta, f[:-3], materia))
     return lista
+
+
+def personajes_script(ids, quien):
+    """Los personajes pedidos, como datos en la pagina. Lo fino (rasgos, rangos) lo valida
+    PP.personaje.validar en tools/papel/prueba_personaje.js, con todos los archivos de la carpeta."""
+    out = []
+    for pid in ids:
+        ruta = os.path.join(ROOT, "assets", "papel", "personajes", pid + ".json")
+        if not PERSONAJE_ID_RE.match(pid):
+            fail("%s: id de personaje no valido: %s" % (quien, pid))
+        if not os.path.exists(ruta):
+            fail("%s pide el personaje %s y falta assets/papel/personajes/%s.json." % (quien, pid, pid))
+        if os.path.getsize(ruta) > PERSONAJE_MAX:
+            fail("El personaje %s pesa mas de 20 KB." % pid)
+        try:
+            datos = json.loads(read("assets", "papel", "personajes", pid + ".json"))
+        except ValueError as e:
+            fail("El personaje %s no es JSON valido: %s" % (pid, e))
+        if not isinstance(datos, dict) or datos.get("version") != 1 or datos.get("id") != pid:
+            fail("El personaje %s debe traer version 1 y su id igual al nombre del archivo." % pid)
+        texto = json.dumps(datos, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
+        out.append("window.SAMSAN_PAPEL.personajes.registrar(%s,%s);" % (json.dumps(pid), texto))
+    return "<script>\n" + "\n".join(out) + "\n</script>\n"
 
 
 def build_proto(kit, ui, brand, credits, carpeta, nombre, materia):
@@ -486,6 +513,11 @@ def build_proto(kit, ui, brand, credits, carpeta, nombre, materia):
             if not os.path.exists(os.path.join(ROOT, *PAPEL, archivo)):
                 fail("%s/%s pide el motor de papel y falta assets/papel/%s." % (carpeta, nombre, archivo))
             page += '<script>\n' + read(*PAPEL, archivo) + '\n</script>\n'
+    pers = PERSONAJES_RE.search(js)
+    if pers:
+        if not motor_papel:
+            fail("%s/%s: `personajes` necesita `// usa: motor-papel`." % (carpeta, nombre))
+        page += personajes_script(pers.group(1).split(), carpeta + "/" + nombre)
     if cascaron:
         page += '<script>\n' + read(PROTO, "comun", "cascaron-papel.js") + '\n</script>\n'
     if destinos:

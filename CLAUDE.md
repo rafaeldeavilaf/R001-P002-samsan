@@ -25,6 +25,7 @@ python3 tools/control_negativo_science_y2_ciencias.py   # copias rotas a propós
 node tools/verify_papel.js [modulo]    # motor de papel: una prueba por módulo en jsdom (corre en Actions)
 python3 tools/verify_papel_motor.py    # motor de papel en Chrome real: toque, contraste, FPS con CPU frenada, hoja de contacto (no es CI)
 python3 tools/control_negativo_papel_motor.py   # copias rotas a propósito que ese verificador debe rechazar
+python3 tools/verify_maths_personajes_editor.py   # editor de personajes en Chrome real, con su control negativo (antes: build.py --boceto maths-personajes/editor)
 python3 tools/build.py --boceto <carpeta>/<nombre>   # construye un solo boceto en _local/, sin tocar las páginas de la raíz
 git add -A && git commit -m "..." && git push   # Actions verifica y publica
 ```
@@ -36,7 +37,7 @@ Publicar es hacer push a `main`. `.github/workflows/verificar-y-publicar.yml` re
 Los temas de la base siguen la estructura de abajo desde la etapa 2 (el primero es `temas/maths/y6-la-mina/`). Los juegos viejos siguen en `subjects/<slug>/`, registrados en `subjects.js` con un generador por materia en `tools/gen_<slug>.py`, hasta migrarlos en la etapa 3.
 
 - `assets/` — motor compartido (`engine.js`, `engine.css`, `ui.js`, `props.js`), capa común de los temas (`comun.css`, que viste el shell con `kit.css`), capa del mundo en `assets/mundo/` (incluidos los instrumentos por código en `instrumentos.js`), fuentes locales en `assets/fonts/` y arte compartido en `assets/img/`.
-- `assets/papel/` — motor de papel (estilo de papel y cartón recortado): núcleo de piezas (`papel.js`), catálogo (`piezas.js`), reloj, calidad adaptable, animación, escena, entrada, partículas, títeres, diorama e interfaz. Todo cuelga de `window.SAMSAN_PAPEL`. Contrato y reglas en `docs/motor-papel.md`; **léelo antes de tocar el motor o de usarlo en un boceto**. Un boceto lo pide con `// usa: motor-papel` (`// usa: papel` trae solo núcleo y catálogo). Sus pruebas y su banco viven en `tools/papel/`.
+- `assets/papel/` — motor de papel (estilo de papel y cartón recortado): núcleo de piezas (`papel.js`), catálogo (`piezas.js`), reloj, calidad adaptable, animación, escena, entrada, partículas, títeres, caras, rasgos, personajes (datos en `assets/papel/personajes/*.json`), diorama e interfaz. Todo cuelga de `window.SAMSAN_PAPEL`. Contrato y reglas en `docs/motor-papel.md`; **léelo antes de tocar el motor o de usarlo en un boceto**. Un boceto lo pide con `// usa: motor-papel` (`// usa: papel` trae solo núcleo y catálogo). Sus pruebas y su banco viven en `tools/papel/`.
 - `materias.js` — registro de materias (biomas) y sus temas. Un tema nuevo es una entrada aquí.
 - `temas/<materia>/<tema>/data.js` — contenido de un tema. **Nunca se escribe a mano**; sale de su generador, que valida con `assert`.
 - `temas/<materia>/img/` — arte del bioma de esa materia.

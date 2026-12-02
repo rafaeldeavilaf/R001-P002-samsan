@@ -402,20 +402,38 @@
   function salaTiteres() {
     var S = { vivo: true }, si = guardia(S);
     var ang = angosto(), W = ang ? 400 : 800, H = ang ? 380 : 450;
-    var M = marco({ titulo: 'Títeres', frase: 'El muñeco respira solo. Pulsa un gesto, o toca al muñeco o a un animal.',
+    var M = marco({ titulo: 'Títeres', frase: 'El muñeco y la pelota parpadean y te siguen con los ojos. Pulsa un gesto o una expresión, o tócalos.',
       ancho: W, alto: H, nombreEscena: 'Teatro de títeres' });
-    var E = M.E, en = null, t = null, nM = null, animales = [], caminando = false;
+    var E = M.E, en = null, t = null, nM = null, animales = [], caminando = false, bola = null, nB = null;
     if (E && PP.titeres) {
-      t = PP.titeres.muneco();
+      t = PP.titeres.muneco({ cara: { semilla: 5 } });
       nM = t ? t.nodo(E, { id: 'muneco', x: 0, y: 0, escala: 1, toque: true, nombre: 'Muñeco de cartón' }) : null;
-      if (nM) { colocarMuneco(nM, ang ? 130 : 290, H - 20, H * (ang ? 0.8 : 0.86)); t.ciclo('respira'); }
+      if (nM) { colocarMuneco(nM, ang ? 110 : 220, H - 20, H * (ang ? 0.8 : 0.86)); t.ciclo('respira'); t.cara.vida(true); }
+      bola = PP.titeres.objeto({
+        pieza: function () {
+          return PP.pieza({ clave: 'sala:pelota', forma: PP.formas.circulo(86), recto: true, color: '#E58A3C', altura: 3, grosor: 2, encima: function (g) {
+            g.fillStyle = '#F6C95B'; g.beginPath(); g.ellipse(0, -96, 92, 38, 0, 0, Math.PI * 2); g.fill();
+          } });
+        },
+        cara: { y: -8, nariz: false, boca: { y: 46 }, ceja: { color: '#6B3413' }, semilla: 9, caracter: { exagera: 1.2, miradas: 0.8 } }
+      });
+      nB = bola ? bola.nodo(E, { id: 'pelota', x: ang ? 310 : 420, y: ang ? 310 : 340, escala: ang ? 0.6 : 0.95, toque: true, nombre: 'Pelota' }) : null;
+      if (nB) bola.cara.vida(true);
       [['dog', 'Perro'], ['duck', 'Pato']].forEach(function (a, i) {
         var tt = PP.titeres.simple(function () { return C.animal({ valor: a[0] }); });
-        var n = tt ? tt.nodo(E, { id: a[0], x: ang ? 320 : 560 + i * 150, y: ang ? 120 + i * 170 : 300, escala: ang ? 1.25 : 1.9, toque: true, nombre: a[1] }) : null;
+        var n = tt ? tt.nodo(E, { id: a[0], x: ang ? 250 + i * 100 : 600 + i * 120, y: ang ? 130 : 300, escala: ang ? 0.9 : 1.6, toque: true, nombre: a[1] }) : null;
         if (n) { tt.mirar('izq', { ms: 0 }); animales.push({ t: tt, n: n, nombre: a[1] }); }    /* miran al muñeco */
       });
       en = PP.entrada(E, {});
-      if (nM) en.tocable(nM, si(function () { t.pose('saluda'); M.frase.textContent = 'El muñeco saluda.'; }));
+      if (nM) en.tocable(nM, si(function () { t.pose('saluda'); t.cara.expresion('feliz'); M.frase.textContent = 'El muñeco saluda.'; }));
+      if (nB) en.tocable(nB, si(function () { bola.pose('rueda'); bola.cara.expresion('feliz'); M.frase.textContent = 'La pelota da una vuelta.'; }));
+      /* Los ojos siguen al puntero; al salir de la escena miran al frente. */
+      E.el.addEventListener('pointermove', si(function (ev) {
+        var q = E.aLienzo(ev.clientX, ev.clientY);
+        if (nM) t.cara.mirarA(q.x, q.y, { ms: 90 });
+        if (nB) bola.cara.mirarA(q.x, q.y, { ms: 90 });
+      }));
+      E.el.addEventListener('pointerleave', si(function () { if (nM) t.cara.mirar(null); if (nB) bola.cara.mirar(null); }));
       animales.forEach(function (a) { en.tocable(a.n, si(function () { a.t.pose('salta'); M.frase.textContent = 'El ' + a.nombre.toLowerCase() + ' salta.'; })); });
     }
     function gesto(nombre, frase, o) {
@@ -423,6 +441,7 @@
         if (!t) return;
         if (caminando) { caminando = false; bCamina.pon('Caminar'); }
         t.pose(nombre, o);
+        if (t.cara) t.cara.expresion({ saluda: 'feliz', celebra: 'orgulloso', piensa: 'pensando', senala: 'curioso' }[nombre] || 'neutra');
         M.frase.textContent = frase;
       });
     }
@@ -441,6 +460,11 @@
       bCamina.pon(caminando ? 'Detener' : 'Caminar');
     }));
     M.boton('Mirar al otro lado', si(function () { if (t) { t.mirar(t.espejado() ? 'der' : 'izq'); M.frase.textContent = 'El muñeco se da la vuelta como una carta.'; } }));
+    if (PP.cara) {
+      [['neutra', 'Neutra'], ['feliz', 'Feliz'], ['sorprendido', 'Sorpresa'], ['curioso', 'Curioso'], ['pensando', 'Pensando'], ['concentrado', 'Concentrado'], ['orgulloso', 'Orgulloso'], ['casi', 'Casi']].forEach(function (q) {
+        M.boton('Cara: ' + q[1], si(function () { if (t && t.cara) t.cara.expresion(q[0]); if (bola) bola.cara.expresion(q[0]); M.frase.textContent = 'Expresión: ' + q[1].toLowerCase() + '.'; }));
+      });
+    }
     function todos(g, frase) {
       return si(function () {
         animales.forEach(function (a, i) { A.espera(i * 110).luego(si(function () { a.t.pose(g); })); });
@@ -456,6 +480,7 @@
       limpiar: function () {
         S.vivo = false;
         if (t) t.destruir();
+        if (bola) bola.destruir();
         animales.forEach(function (a) { a.t.destruir(); });
         if (en) en.destruir();
         if (E) E.destruir();

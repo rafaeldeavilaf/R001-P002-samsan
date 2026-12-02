@@ -28,7 +28,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const ROOT = path.dirname(path.dirname(__dirname));
 const PAPEL = path.join(ROOT, 'assets', 'papel');
 /* El orden de carga del motor (el mismo de MOTOR_PAPEL en tools/build.py). */
-const ORDEN = ['papel.js', 'piezas.js', 'reloj.js', 'calidad.js', 'anim.js', 'escena.js', 'entrada.js', 'particulas.js', 'titere.js', 'diorama.js', 'interfaz.js'];
+const ORDEN = ['papel.js', 'piezas.js', 'reloj.js', 'calidad.js', 'anim.js', 'escena.js', 'entrada.js', 'particulas.js', 'titere.js', 'cara.js', 'rasgos.js', 'personaje.js', 'diorama.js', 'interfaz.js'];
 
 /* ---------- Canvas 2D falso: anota las llamadas y lleva la matriz ---------- */
 function mult(m, n) {   /* m · n, matrices [a, b, c, d, e, f] */

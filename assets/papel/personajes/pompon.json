@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "pompon",
+  "esqueleto": "persona",
+  "piel": "#965c34",
+  "colorPelo": "#2e211b",
+  "peinado": "rizos",
+  "proporciones": {
+    "cabeza": 1.18,
+    "cabezaAncho": 1.12,
+    "torsoAncho": 0.9,
+    "torsoAlto": 0.8,
+    "brazoLargo": 0.85,
+    "piernaLargo": 0.65,
+    "pie": 1.1
+  },
+  "cuerpo": {
+    "cabeza": {
+      "rasgo": "cabezaRedonda",
+      "color2": "#c2453a"
+    },
+    "torso": {
+      "rasgo": "torsoPeto",
+      "color": "#3e6fa8",
+      "color2": "#f2c14e"
+    },
+    "brazo": {
+      "rasgo": "brazoLargo",
+      "color2": "#f2c14e"
+    },
+    "pierna": {
+      "rasgo": "piernaLarga",
+      "color2": "#3e6fa8"
+    },
+    "pie": {
+      "rasgo": "bota"
+    }
+  },
+  "partes": [
+    {
+      "rasgo": "gorroLana",
+      "color": "#c2453a",
+      "color2": "#f7efdd"
+    },
+    {
+      "rasgo": "lentesRedondos",
+      "color": "#2f4858"
+    }
+  ],
+  "cara": {
+    "estilo": "redondo",
+    "semilla": 21,
+    "ceja": {
+      "grosor": 7
+    },
+    "nariz": {
+      "rx": 11,
+      "ry": 9
+    },
+    "boca": {
+      "escala": 1.1
+    }
+  },
+  "caracter": {
+    "exagera": 0.6,
+    "ritmo": 0.8,
+    "parpadeo": 1.3,
+    "miradas": 0.8
+  }
+}

@@ -10,7 +10,7 @@
    cargue Nunito salen con la letra del sistema y el núcleo las repinta solas cuando carga (PP.conLetra).
    Grupos: A instrumentos de Maths, B aldea (Y2), D construcción, E vehículos, C estación (Y6), F naturaleza, G ciencias.
    C.categorias lista los nombres por categoría.
-   Sin personajes ni caras. Los números son de ejemplo.
+   Las caras vivas van en cara.js (2 dic 2026), no aquí. Los números son de ejemplo.
    ============================================================ */
 (function () {
   'use strict';
@@ -3626,4 +3626,7 @@
       C.en[camello(C.ingles[es])] = function (o) { return C[es](traducir(o)); };
     });
   })();
+
+  /* Los ayudantes de forma y de pintura, para los módulos que hacen piezas propias (rasgos.js). */
+  C.util = { rr: rr, elipsePlana: elipsePlana, mancha: mancha, cinta: cinta, curva: curva, surco: surco, poli: poli, grupo: grupo, union: union };
 })();

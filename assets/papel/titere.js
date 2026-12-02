@@ -11,6 +11,8 @@
      t.ciclo('respira'); t.ciclo('camina'); t.parar();   // respira es de ambiente: sigue debajo de las poses
      var a = PP.titeres.simple(C.animal({ valor: 'dog' }), { mira: 'der' });   // o una función que devuelve la pieza
      a.nodo(E, { x: 120, y: 300 }); a.pose('salta');     // gestos: salta, asiente, niega, late
+     var b = PP.titeres.objeto({ pieza: ..., cara: {} }); // un objeto con cara (cara.js): b.cara.expresion('feliz'); b.pose('rueda')
+     var m = PP.titeres.muneco({ cara: {} });             // el muñeco con cara viva: m.cara.expresion('curioso')
 
    UN TÍTERE PROPIO
      var t = PP.titere({
@@ -25,6 +27,8 @@
      pieza: una pieza o un grupo del catálogo, o una función que la devuelve (así se rehace si cambia la calidad).
      px, py: el punto de la pieza que cae en el pivote. z: orden de dibujo. angulo: el de reposo.
      suelo: false para lo que va pegado encima de otro hueso (ojos, nariz): no da sombra al tablero al levantarse.
+     dibuja: función(ctx, n, h) en vez de pieza: el hueso se dibuja solo (la cara de cara.js), con el origen en su pivote;
+     caja: { w, h, cx, cy } dice cuánto ocupa. No da sombra propia ni se levanta de su padre.
    - Una pose dice a dónde va cada hueso; los que no nombra vuelven a su reposo. El ángulo es el total; x e y son
      un desplazamiento respecto al reposo; z vale mientras dura la pose (si sube, cambia al empezar; si baja, al llegar).
      ondas: vaivenes que salen con la pose y dejan todo donde estaba (PP.anim.onda):
@@ -54,6 +58,7 @@
                          conserva la magnitud de escalaX que tenía el nodo antes del volteo (no la de a mitad).
      t.espejado()        true si mira volteado; a mitad de un volteo, el lado al que va.
      t.hueso(nombre)     el objeto del hueso, para animarlo a mano con PP.anim (lleva .escena).
+     t.donde(nombre, salida)  dónde cae ese hueso en la escena y sus ejes: { x, y, a, b, c, d }; null sin nodo.
      t.tareas()          funciones para PP.precalentar (piezas y capas).   t.refrescar()   t.medir()
      t.estado()          { pose, ciclo, ambiente, nodo }                    t.reposo  t.tam  t.huesos
      t.destruir()        corta todo y quita su nodo. Si la escena se destruye o el nodo se quita sin llamarlo,
@@ -180,7 +185,7 @@
         z: esNum(d.z) ? d.z : 0, escena: null,
         /* Internos: padre, reposo, pieza y su punto de pivote, capas, matriz respecto al nodo y lo guardado al muestrear. */
         _p: null, _n: H.length, _prof: 0, _x0: esNum(d.x) ? d.x : 0, _y0: esNum(d.y) ? d.y : 0, _a0: esNum(d.angulo) ? d.angulo : 0, _z0: esNum(d.z) ? d.z : 0,
-        _def: d.pieza, _pz: null, _px: esNum(d.px) ? d.px : 0, _py: esNum(d.py) ? d.py : 0, _suelo: d.suelo !== false,
+        _def: d.pieza, _dib: typeof d.dibuja === 'function' ? d.dibuja : null, _caja: d.caja || null, _pz: null, _px: esNum(d.px) ? d.px : 0, _py: esNum(d.py) ? d.py : 0, _suelo: d.suelo !== false,
         _c: null, _nc: false, _k: 1, _lx: 0, _ly: 0, _lw: 0, _lh: 0, _w: 0, _hh: 0, _cx: 0, _cy: 0,
         _ma: 1, _mb: 0, _mc: 0, _md: 1, _me: 0, _mf: 0,
         _ga: 0, _gx: 0, _gy: 0, _ge: 1,        /* lo guardado mientras se saca la caja */
@@ -207,6 +212,12 @@
     /* ---------- Piezas y capas ---------- */
     function resolver(h) {
       var f = h._def, pz = null, m;
+      if (h._dib) {                                      /* se dibuja solo: de su caja solo se usa el tamaño */
+        m = h._caja || {};
+        h._pz = null; h._c = null; h._nc = true;
+        h._w = esNum(m.w) ? m.w : 0; h._hh = esNum(m.h) ? m.h : 0; h._cx = esNum(m.cx) ? m.cx : 0; h._cy = esNum(m.cy) ? m.cy : 0;
+        return;
+      }
       try { pz = typeof f === 'function' ? f() : f; } catch (e) { avisar(e); pz = null; }
       if (!dibujable(pz)) pz = null;
       h._pz = pz; h._c = null; h._nc = false;
@@ -307,6 +318,13 @@
       }
       for (i = 0; i < nz; i++) {
         h = porZ[i];
+        if (h._dib) {
+          ctx.save();
+          ctx.transform(h._ma, h._mb, h._mc, h._md, h._me, h._mf);
+          h._dib(ctx, n, h);
+          ctx.restore();
+          continue;
+        }
         if (!h._pz) continue;
         c = vivas ? (h._c || (h._nc ? null : capasDe(h))) : null;
         ctx.save();
@@ -587,7 +605,7 @@
       matrices();
       for (i = 0; i < H.length; i++) {
         h = H[i];
-        if (!h._pz) continue;
+        if (!h._pz && !h._dib) continue;
         for (j = 0; j < 4; j++) {
           x = h._cx - h._px + (j & 1 ? h._w / 2 : -h._w / 2); y = h._cy - h._py + (j & 2 ? h._hh / 2 : -h._hh / 2);
           X = h._ma * x + h._mc * y + h._me; Y = h._mb * x + h._md * y + h._mf;
@@ -610,7 +628,7 @@
     function medir() {
       var i, h, k, q, c, j, hay = false;
       for (i = 0; i < H.length; i++) {
-        h = H[i]; if (h._pz) hay = true;
+        h = H[i]; if (h._pz || h._dib) hay = true;
         h._ga = h.angulo; h._gx = h.x; h._gy = h.y; h._ge = h.escala;
       }
       /* Lo de ambiente queda en cero: si hay un ciclo de ambiente andando, lo vuelve a poner en el cuadro siguiente. */
@@ -705,6 +723,18 @@
       return nodo.escalaX < 0;
     };
     T.hueso = function (nombre) { return porNombre[nombre] || null; };
+    /* El pivote del hueso en la escena y la matriz que pasa de sus unidades a las de la escena. Con salida no crea memoria. */
+    T.donde = function (nombre, salida) {
+      var h = porNombre[nombre], r = salida || {}, ex, ey, co, si;
+      if (!h || !vivo()) return null;
+      matrices();
+      ex = nodo.escala * nodo.escalaX; ey = nodo.escala * nodo.escalaY;
+      co = nodo.angulo ? Math.cos(nodo.angulo) : 1; si = nodo.angulo ? Math.sin(nodo.angulo) : 0;
+      r.a = co * ex * h._ma - si * ey * h._mb; r.b = si * ex * h._ma + co * ey * h._mb;
+      r.c = co * ex * h._mc - si * ey * h._md; r.d = si * ex * h._mc + co * ey * h._md;
+      r.x = nodo.x + co * ex * h._me - si * ey * h._mf; r.y = nodo.y + si * ex * h._me + co * ey * h._mf;
+      return r;
+    };
     /* Funciones para PP.precalentar: dibujan las piezas y sus capas por tandas, antes de crear el nodo. */
     T.tareas = function () {
       var out = [], i;
@@ -717,7 +747,7 @@
       var i;
       if (destruido) return T;
       for (i = 0; i < H.length; i++) {
-        if (typeof H[i]._def === 'function' || !H[i]._pz) resolver(H[i]);
+        if (typeof H[i]._def === 'function' || H[i]._dib || !H[i]._pz) resolver(H[i]);
         else { H[i]._c = null; H[i]._nc = false; }
       }
       medir();
@@ -810,17 +840,16 @@
       celebra: { brazoIzq: 2.35, brazoDer: -2.35, ondas: [
         { hueso: 'torso', y: -34, ms: 440, forma: 'salto' },
         { nodo: true, elev: 0.4, ms: 440, forma: 'salto' }] },
-      /* La cabeza ladeada y una mano en la mejilla, por delante de la cara, lejos de la boca y de la nariz.
-         (El brazo es rígido: para llegar a la barbilla tendría que cruzar el pecho.) */
-      piensa: { cabeza: -0.1, brazoIzq: { angulo: 3.17, z: 16 }, manoIzq: { angulo: 0.12, z: 17 } },
+      /* La cabeza ladeada y una mano en la barbilla, sin tapar la boca (decisión de Rafael, 2 dic 2026). El brazo es
+         rígido: cruza por delante del cuello. */
+      piensa: { cabeza: 0.07, brazoIzq: { angulo: -1.8, z: 16 }, manoIzq: { angulo: -0.2, z: 17 } },
       senalaIzq: { brazoIzq: 1.72, cabeza: -0.05 },
       senalaDer: { brazoDer: -1.72, cabeza: 0.05 },
       senala: senala
     };
     poses['señala'] = senala;
-    var t = PP.titere({
-      escala: o.escala,
-      huesos: {
+    var cara = o.cara && typeof PP.cara === 'function' ? PP.cara(o.cara === true ? {} : o.cara) : null;
+    var huesos = {
         torso:     { x: 0, y: 70, pieza: parte('torso', 'izq'), px: 0, py: 34, z: 5 },
         piernaIzq: { padre: 'torso', x: -24, y: 18, pieza: parte('pierna', 'izq'), px: 0, py: -30, z: 1 },
         piernaDer: { padre: 'torso', x: 24, y: 18, pieza: parte('pierna', 'der'), px: 0, py: -30, z: 2 },
@@ -836,13 +865,23 @@
         ojos:      { padre: 'cabeza', x: -2, y: -154, pieza: parte('ojos', 'izq'), z: 13, suelo: false },
         nariz:     { padre: 'cabeza', x: -2, y: -90, pieza: parte('nariz', 'izq'), z: 14, suelo: false },
         boca:      { padre: 'cabeza', x: -2, y: -26, pieza: parte('boca', 'izq'), z: 15, suelo: false }
-      },
+    };
+    if (cara) {
+      /* Con cara viva: ojos, nariz y boca son de cara.js, y las manos van 12 px más cerca del brazo (lámina 52). */
+      delete huesos.ojos; delete huesos.nariz; delete huesos.boca;
+      huesos.cara = { padre: 'cabeza', x: 0, y: -110, dibuja: cara.dibujar, caja: cara.caja, z: 13, suelo: false };
+      huesos.manoIzq.y = huesos.manoDer.y = 68;
+    }
+    var t = PP.titere({
+      escala: o.escala,
+      huesos: huesos,
       poses: poses,
       ciclos: {
         camina: { ms: 760, cuadros: camina },
         respira: { ms: 3600, cuadros: respira, ambiente: true }
       }
     });
+    if (t && cara) cara.unir(t, 'cara');
     return t;
   };
 
@@ -869,5 +908,42 @@
         late: { ondas: [{ hueso: 'cuerpo', escala: 0.08, ms: 700, forma: dosVeces, por: true }] }
       }
     });
+  };
+
+  /* ---------- Un objeto con cara: una pelota, una roca, una nube ----------
+     o.pieza: pieza o grupo, o función que la devuelve. o.cara: la definición de PP.cara, con x, y (dónde van los ojos,
+     desde el centro de la pieza). La base lleva el pivote de los pies y el cuerpo el del centro, para que pueda rodar.
+     Gestos: los de PP.titeres.simple y rueda (una vuelta entera; queda exacto donde estaba). */
+  TT.objeto = function (o) {
+    var pz = null, m, alto, def, cara = null, huesos, t;
+    o = o || {};
+    try { pz = typeof o.pieza === 'function' ? o.pieza() : o.pieza; } catch (e) { avisar(e); pz = null; }
+    if (!pz || typeof pz !== 'object') return null;
+    m = dibujable(pz) ? PP.medida(pz) : { w: 1, h: 1, cx: 0, cy: 0 };
+    alto = Math.max(12, Math.min(34, m.h * 0.4));
+    huesos = {
+      base: { x: m.cx, y: m.cy + m.h / 2 },
+      cuerpo: { padre: 'base', x: 0, y: -m.h / 2, pieza: o.pieza, px: m.cx, py: m.cy, z: 0 }
+    };
+    if (o.cara && typeof PP.cara === 'function') {
+      def = o.cara === true ? {} : o.cara;
+      cara = PP.cara(def);
+      huesos.cara = { padre: 'cuerpo', x: esNum(def.x) ? def.x : 0, y: esNum(def.y) ? def.y : 0, dibuja: cara.dibujar, caja: cara.caja, z: 1, suelo: false };
+    }
+    /* o.huesos: huesos de más (un sombrero, un adorno), con padre 'cuerpo', 'cara' o uno propio. */
+    if (o.huesos) for (def in o.huesos) if (tiene.call(o.huesos, def) && !tiene.call(huesos, def)) huesos[def] = o.huesos[def];
+    t = PP.titere({
+      escala: o.escala, mira: o.mira, huesos: huesos,
+      poses: {
+        quieto: {},
+        salta: { ondas: [{ hueso: 'base', y: -alto, ms: 380, forma: 'salto' }, { nodo: true, elev: 0.45, ms: 380, forma: 'salto' }] },
+        asiente: { ondas: [{ hueso: 'base', angulo: 0.14, ms: 620, forma: dosVeces }] },
+        niega: { ondas: [{ hueso: 'base', x: 7, ms: 300, forma: 'temblor', vueltas: 2 }] },
+        late: { ondas: [{ hueso: 'base', escala: 0.08, ms: 700, forma: dosVeces, por: true }] },
+        rueda: { ondas: [{ hueso: 'cuerpo', angulo: DOS_PI, ms: 900, forma: suave }] }
+      }
+    });
+    if (t && cara) cara.unir(t, 'cara');
+    return t;
   };
 })();

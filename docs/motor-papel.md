@@ -1,6 +1,6 @@
 ---
 estado: vigente
-actualizado: 2026-12-01
+actualizado: 2026-12-02
 descripcion: Contrato del motor de papel de SAMSAN (assets/papel/). Qué expone cada módulo, quién lo puede tocar, el presupuesto de rendimiento y cómo se prueba.
 ---
 
@@ -14,7 +14,7 @@ Un boceto lo incluye con `// usa: motor-papel` en la cabecera. `// usa: papel` s
 
 1. **Un archivo por módulo**, en `assets/papel/<modulo>.js`, como función que se llama sola, con `'use strict'`. JavaScript ES5 como el resto del repo: `var` y `function`, sin flechas, sin `let` ni `const`, sin clases, sin `import`. Empieza con `var PP = window.SAMSAN_PAPEL; if (!PP) return;`.
 2. **Todo cuelga de `window.SAMSAN_PAPEL` (`PP`).** Ningún otro global.
-3. **Orden de carga:** `papel.js`, `piezas.js`, `reloj.js`, `calidad.js`, `anim.js`, `escena.js`, `entrada.js`, `particulas.js`, `titere.js`, `diorama.js`, `interfaz.js`. Al cargar, un módulo solo puede usar los anteriores. Al ejecutar una función puede usar cualquiera, y si el otro falta degrada sin lanzar error.
+3. **Orden de carga:** `papel.js`, `piezas.js`, `reloj.js`, `calidad.js`, `anim.js`, `escena.js`, `entrada.js`, `particulas.js`, `titere.js`, `cara.js`, `rasgos.js`, `personaje.js`, `diorama.js`, `interfaz.js`. Al cargar, un módulo solo puede usar los anteriores. Al ejecutar una función puede usar cualquiera, y si el otro falta degrada sin lanzar error.
 4. **Ningún texto visible vive en el motor** (regla 6 de `CLAUDE.md`). Todo rótulo, nombre accesible o mensaje llega por parámetro.
 5. **Nada por cuadro que pese.** En el camino de cada cuadro solo se copia con `drawImage` y se aplican transformaciones y `globalAlpha`. `shadowBlur`, `ctx.filter`, degradados nuevos, `createPattern`, `getImageData` y crear lienzos van solo al dibujar una pieza por primera vez. Ningún `new`, arreglo ni objeto nuevo por cuadro en los bucles calientes.
 6. **Un solo reloj.** Nadie llama a `requestAnimationFrame` ni a `setInterval`: se suscribe a `PP.reloj`. Para esperas se usa `PP.anim.espera` o el reloj, no `setTimeout`, para que las pruebas avancen el tiempo a mano. Única excepción: el respaldo de `reloj.js` cuando el navegador no tiene `requestAnimationFrame` y el de `PP.precalentar` cuando el núcleo se carga solo, sin reloj (`// usa: papel`).
@@ -22,7 +22,7 @@ Un boceto lo incluye con `// usa: motor-papel` en la cabecera. `// usa: papel` s
 8. **Movimiento reducido.** Si `PP.ajustes.movimiento` es `false` (o el sistema pide menos movimiento), las animaciones saltan al final, las partículas no salen y el parallax se apaga. Los avisos de «terminé» se disparan igual y en el mismo orden. Una pausa de `PP.anim.espera` dura lo mismo, porque el juego la usa para dar tiempo de mirar un resultado; solo se salta con `{ salta: true }`. La escena no apaga el parallax por su cuenta: lo apaga quien mueve la cámara por adorno (`diorama.js`).
 9. **Nada sale del navegador y nada se guarda.** Sin peticiones, sin `localStorage`, sin cookies.
 10. **Zonas de toque de 44 px o más** en pantalla, medidas en píxeles CSS, también cuando la pieza es más chica.
-11. **Contenido infantil.** Luz siempre de arriba a la izquierda. Sin caras nuevas, sin herramientas largas con punta, nada que cuelgue de una cuerda, nada con marca, escudo o nombre.
+11. **Contenido infantil.** Luz siempre de arriba a la izquierda. Caras: solo con el repertorio revisado de `cara.js` y `rasgos.js` (decisión de Rafael, 2 dic 2026); una expresión o un rasgo nuevo pasa por la revisión infantil y por Rafael. Sin herramientas largas con punta, nada que cuelgue de una cuerda, nada con marca, escudo o nombre.
 12. **Lo que ya existe no cambia.** `PP.pieza`, `PP.dibujar`, `PP.tablero`, `PP.hoja`, `PP.cinta`, `PP.hueco`, `PP.limpiar`, `PP.formas`, `PP.temblar`, `PP.oscurecer`, `PP.dpr` y el catálogo (`piezas.js`) dan el mismo resultado que antes. Los cambios son solo agregados.
 
 ## 2. Presupuesto de rendimiento
@@ -194,14 +194,15 @@ En la escena: `E.porId(id)`, `E.quitar(n)`, `E.vaciar()` y `E.nodos` (en orden d
 Personajes de cartón con broches: partes rígidas que giran en sus pivotes. Nada se deforma.
 
 - `var t = PP.titere(def)` con `def = { huesos, poses, ciclos, mira, escala }`. Devuelve `null` si la definición no sirve (un padre que no existe, padres en círculo).
-  - Hueso: `{ padre, x, y, pieza, px, py, z, angulo, suelo }`. `x`, `y` es su pivote respecto al del padre; `px`, `py`, el punto de la pieza que cae ahí. `pieza` puede ser una función que la devuelve, y así se rehace si cambia la calidad. `suelo: false` para lo que va pegado encima (ojos): no da sombra al tablero.
+  - Hueso: `{ padre, x, y, pieza, px, py, z, angulo, suelo }`. `x`, `y` es su pivote respecto al del padre; `px`, `py`, el punto de la pieza que cae ahí. `pieza` puede ser una función que la devuelve, y así se rehace si cambia la calidad. `suelo: false` para lo que va pegado encima (ojos): no da sombra al tablero. En vez de `pieza`, un hueso puede llevar `dibuja(ctx, n, h)` y `caja: { w, h, cx, cy }`: se dibuja solo (así va la cara, 3.12).
   - Pose: `{ hueso: angulo | { angulo, x, y, escala, z }, ondas: [...] }` o una función `(o, t)`. Los huesos que no nombra vuelven al reposo; una pose que solo trae ondas es un gesto y no mueve los demás.
   - Ciclo: `{ ms, cuadros: [pose, ...] | función(fase, t), ambiente }`. Hay uno principal a la vez; los de `ambiente: true` se suman encima de la pose. Con solo ambiente andando, el títere pide cuadro cuando lo que suma, redondeado a px del lienzo, cambia: respirar quieto da unos pocos cuadros por segundo, no 60. Un ciclo acepta `funcion: función(fase, t)` como otro nombre de `cuadros` con una función. `def.escala` es la escala del nodo cuando `t.nodo` no trae `escala`.
 - `t.nodo(E, o)` crea su nodo (las opciones de `E.nodo`), con dibujo propio y `n.tam`, la caja de todas sus poses y ciclos. Un títere tiene un solo nodo. Con `toque: true` la zona es `n.tam` (generosa); `t.reposo` sirve para una más justa.
 - `t.pose(nombre | pose, { ms, curva, solo })` (280 ms y curva `papel`) devuelve un manejador de `PP.anim` y corta el ciclo principal. `t.ciclo(nombre, { fase, ms })` devuelve `true` si arrancó; `t.parar(nombre)` corta uno o, sin nombre, todo. `t.mirar('izq' | 'der', { ms })` lo voltea como una carta (160 ms) y `t.espejado()` lo dice.
-- También `t.hueso(nombre)`, `t.tareas()` (para `PP.precalentar`), `t.refrescar()`, `t.medir()`, `t.estado()` y `t.destruir()`.
+- También `t.donde(hueso, salida)` (su pivote y sus ejes en la escena, con giro, volteo y escala), `t.hueso(nombre)`, `t.tareas()` (para `PP.precalentar`), `t.refrescar()`, `t.medir()`, `t.estado()` y `t.destruir()`.
 - `PP.titeres.muneco({ escala })`: el niño de cartón del catálogo, idéntico a `C.muneco()` en `quieto`. Poses `quieto`, `saluda`, `celebra`, `piensa`, `senala` (con `{ lado }`; también `senalaIzq`, `senalaDer` y `señala`); ciclos `camina` y `respira` (de ambiente).
 - `PP.titeres.simple(pieza, { mira, escala })`: un hueso con pivote en la base, para cualquier pieza; gestos `salta`, `asiente`, `niega` (el «no» amable) y `late`.
+- `PP.titeres.objeto({ pieza, cara, mira, escala })`: un objeto con cara (una pelota); los gestos de `simple` y `rueda`. `PP.titeres.muneco({ cara })`: el muñeco con cara viva en `t.cara` y las manos 12 px más cerca del brazo.
 - **Luz:** con sombras vivas, un hueso girado más de 4 grados en la pantalla copia su sombra corrida abajo a la derecha (no gira con él) y encima su cara; hasta 4 grados va su pieza horneada, y entre 4 y 16 se funden. Volteado o levantado, todo va con sombra viva. Con `sombrasVivas` en `false` va la pieza tal cual: más barato, pero la sombra gira con el hueso.
 - **Movimiento reducido:** las poses saltan al final, los gestos no se ven y los ciclos no arrancan; si se reduce a medio ciclo, se corta y vuelve al reposo. Sin Canvas, `t.nodo` devuelve `null`.
 
@@ -258,6 +259,32 @@ Lo que los módulos declaran como límite. El detalle está en cada cabecera.
 - **Un ancla cuyo nodo se quita** deja de seguirlo y su elemento se queda a la vista: quien la puso llama a la función que lo suelta.
 - **Un nodo lleva un solo globo:** el nuevo quita al anterior, y si el nodo se quita, su globo se va con él.
 - **La interfaz mira el movimiento reducido al crear cada componente:** si `PP.ajustes.movimiento` cambia después, los que ya existen se quedan como nacieron. Los íconos y texturas se hacen una vez: tras un cambio de calidad o de letra se olvidan, pero los ya puestos en la página se quedan como nacieron.
+
+### 3.12 `cara.js` — caras vivas
+
+`PP.cara(def)`: cejas, ojos con pupila, párpados y boca, en un solo hueso que se dibuja solo y con estado propio. Por eso el títere camina y cambia de expresión a la vez, y la misma cara va en una cabeza o en un objeto. Normalmente la crea `titere.js` (`muneco({ cara })`, `objeto({ cara })`) y queda en `t.cara`.
+
+- `def = { estilo, ojo, ceja, boca, nariz, tinta, caracter, expresion, semilla, escala }`, todo opcional. `estilo`: `redondo` (el elegido por Rafael), `boton` o `medialuna`. El origen es el punto medio entre los ojos.
+- `c.expresion(nombre | números, { ms, curva })`: `neutra`, `feliz`, `sorprendido`, `curioso`, `pensando`, `concentrado`, `orgulloso` y `casi` (ánimo tras un error). Son números con tope, no imágenes: nunca enojo, llanto ni susto, y se distinguen por forma.
+- `c.mirar(dx, dy)`, `c.mirarA(x, y)` (punto de la escena), `c.seguir(nodo | función | null)`, `c.parpadear()` y `c.vida(true)`: parpadeos y miradas cortas a ritmo irregular, que se redibujan solo mientras algo se mueve. Con movimiento reducido no hay vida. Con vida el reloj queda despierto; apágala en un fondo en el que el niño piensa.
+- `caracter = { exagera, ritmo, parpadeo, miradas }`. Dos caras con la misma `semilla` parpadean a la vez: dales distinta.
+- Excepción a la regla 5: por cuadro recorta (`clip`) cada ojo y pinta la pupila con `arc`. 10 personajes con cara, cambiando y parpadeando, dan p5 de 53 FPS con CPU ×6.
+
+### 3.13 `rasgos.js` — catálogo de partes
+
+`PP.rasgos.hacer({ id, color, color2, ancho, alto, sinClave })` devuelve la pieza, o `null` si el id no existe. `PP.rasgos.lista` dice de cada uno su grupo, el hueso donde va y sus valores por defecto; `PP.rasgos.deGrupo(g)` los lista. Grupos del cuerpo: `cabeza`, `oreja`, `torso`, `brazo`, `mano`, `pierna`, `pie` y `objeto`. Extras: `pelo`, `gorro`, `cara` (lentes) y `adorno`. La clave de caché lleva tamaño y colores; `sinClave: true` no la guarda. Sin marcas ni puntas; torso y piernas siempre con ropa. Un rasgo nuevo pasa por la revisión infantil y por Rafael. `PP.rasgos.tonos` son los 12 tonos de piel de `assets/ui.js` y `PP.rasgos.peinados`, 19 combinaciones de pelos de adelante y de atrás. Para la hoja con todos: `_local/proto-maths-personajes-elenco.html#hoja`.
+
+### 3.14 `personaje.js` — personajes en datos
+
+Un personaje es un JSON en `assets/papel/personajes/<id>.json` (20 KB como mucho): esqueleto (`persona` u `objeto`), proporciones, rasgos, cara y carácter. El formato está en la cabecera del módulo.
+
+- **Usarlo en un boceto:** `// usa: motor-papel` y `// personajes: pompon chispa`; después, `var t = PP.personajes.crear('pompon')`, que es un títere con `t.cara` y `t.datos`. El build mete solo los pedidos y falla si falta uno, si no es JSON, si pesa de más o si su id no es su nombre.
+- `PP.personaje(json, { escala, sinClave })` arma uno suelto; con datos malos da `null` y un `console.error`. `PP.personaje.validar(json)` devuelve `{ ok, errores: [{ donde, codigo, valor }], datos }`: recorta los números y rechaza claves, rasgos y colores que no conoce. `prueba_personaje.js` valida todos los de la carpeta.
+- **Persona:** con todo en 1 cae donde el muñeco con cara; crece hacia arriba y los pies no se mueven. `PP.esqueletos.proporciones` da los rangos. Mismas poses y ciclos que el muñeco, ajustados a su cuerpo.
+- **Piel y pelo:** `piel`, `colorPelo` y `peinado` pintan de una vez. La cara se ajusta para leerse en cualquier tono (2,2:1 o más en boca, cejas y ojos cerrados): boca y nariz según la piel, la ceja rubia más oscura en piel clara, la cobriza más clara en piel oscura y, si no basta, un borde más claro detrás de la ceja o del ojo cerrado. Un color puesto en `cuerpo` o en `cara` manda.
+- **Editor:** `_local/proto-maths-personajes-editor.html` (`prototipos/maths-personajes/editor.js`) los arma, los prueba y exporta el JSON. Guarda en `localStorage` (`samsan:editor-personajes`).
+- **Objeto:** cuerpo del grupo `objeto` con cara y extras; gestos de `PP.titeres.objeto`.
+- 10 personajes caminando y parpadeando dan p5 de 48 FPS con CPU ×6.
 
 ## 4. Receta: un boceto con el motor
 
