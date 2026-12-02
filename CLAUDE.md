@@ -2,7 +2,13 @@
 
 Juego educativo web y estático para niños de 6 a 12 años. Es una base: un mundo de biomas, uno por materia, donde cada tema del colegio se construye como una zona nueva con una ficha y un generador corto. El repo es público.
 
-Antes de cualquier tarea, lee `docs/decisiones-vigentes.md`. Es la fuente única de verdad: estado, diseño, plan por etapas y la etapa en curso.
+Antes de cualquier tarea, lee `docs/decisiones-vigentes.md`. Es la fuente única de verdad y abre con **§0 Hoy**: qué está cerrado, qué está abierto y qué sigue. **Todo lo nuevo se hace con el motor de papel** (`docs/motor-papel.md`).
+
+## Antes de decir qué sigue
+
+1. Lee §0 Hoy y crúzalo con `lylo/proyecto.yml` y con lo que pida la ruta. Si se contradicen, gana §0: se corrige lo otro y no se ofrece lo cerrado.
+2. La salida de una herramienta (ruta, validador, pruebas) es un dato, no la decisión. Si pide algo ya decidido, dilo como contradicción, no como paso siguiente.
+3. **Cerrar una decisión** es, en el mismo commit: anotarla en §0, buscar con Grep lo que la contradiga (documentos, `CLAUDE.md`, la skill, la ficha, las pruebas y la memoria) y corregirlo. `node tools/verify_estado.js` lo vigila en Actions, pero solo ve términos.
 
 ## Comandos
 
@@ -16,8 +22,9 @@ node tools/verify_<materia>_<tema>.js  # verificación propia de un tema
 python3 tools/arte/procesar.py <ruta en R001-P003> --nombre <png>  # procesa un original de la biblioteca de arte y anota usado_en
 python3 tools/arte/prueba_grises.py    # capturas en grises y contraste de paneles
 python3 tools/arte/prueba_pipeline.py  # prueba procesar.py y tiles.py con PNG sintéticos
-node tools/verify_mundo.js             # lógica de la capa del mundo (assets/mundo/)
-python3 tools/panel_la_mina.py         # mide en navegador lo que evalúa el panel de La Mina (no es CI)
+node tools/verify_estado.js            # nada vivo ofrece lo ya decidido (§0 Hoy)
+node tools/verify_mundo.js             # heredado: lógica de la capa del mundo (assets/mundo/)
+python3 tools/panel_la_mina.py         # heredado: mide en navegador lo que evalúa el panel de La Mina (no es CI)
 node tools/humo_prototipos.js          # los bocetos de prototipos/ cargan sin errores de JS (jsdom: no ve el diseño)
 python3 tools/verify_<materia>_<tema>.py  # un boceto en Chrome real: zonas de toque, geometría, hoja de contacto (usa tools/boceto_verif.py)
 python3 tools/verify_science_y2_ciencias.py [life-stages|animal-babies|healthy-habits|habitats|materials]   # los cinco bocetos de papel de Science Y2 en Chrome real
@@ -34,23 +41,23 @@ Publicar es hacer push a `main`. `.github/workflows/verificar-y-publicar.yml` re
 
 ## Arquitectura
 
-Los temas de la base siguen la estructura de abajo desde la etapa 2 (el primero es `temas/maths/y6-la-mina/`). Los juegos viejos siguen en `subjects/<slug>/`, registrados en `subjects.js` con un generador por materia en `tools/gen_<slug>.py`, hasta migrarlos en la etapa 3.
+**Camino normal:** un boceto en `prototipos/` sobre el motor de papel (`assets/papel/`), que Rafael juega antes de construir nada más. **Heredado:** el motor viejo (`engine.js`, `assets/mundo/`, `temas/maths/y6-la-mina/`, `subjects/`) sigue en el repo porque la portada y los juegos de repaso publicados lo usan; no se usa en nada nuevo y no se borra.
 
-- `assets/` — motor compartido (`engine.js`, `engine.css`, `ui.js`, `props.js`), capa común de los temas (`comun.css`, que viste el shell con `kit.css`), capa del mundo en `assets/mundo/` (incluidos los instrumentos por código en `instrumentos.js`), fuentes locales en `assets/fonts/` y arte compartido en `assets/img/`.
+- `assets/` — motor heredado (`engine.js`, `engine.css`, `ui.js`, `props.js`), capa común de los temas (`comun.css`, que viste el shell con `kit.css`), capa del mundo en `assets/mundo/` (incluidos los instrumentos por código en `instrumentos.js`), fuentes locales en `assets/fonts/` y arte compartido en `assets/img/`.
 - `assets/papel/` — motor de papel (estilo de papel y cartón recortado): núcleo de piezas (`papel.js`), catálogo (`piezas.js`), reloj, calidad adaptable, animación, escena, entrada, partículas, títeres, caras, rasgos, personajes (datos en `assets/papel/personajes/*.json`), diorama e interfaz. Todo cuelga de `window.SAMSAN_PAPEL`. Contrato y reglas en `docs/motor-papel.md`; **léelo antes de tocar el motor o de usarlo en un boceto**. Un boceto lo pide con `// usa: motor-papel` (`// usa: papel` trae solo núcleo y catálogo). Sus pruebas y su banco viven en `tools/papel/`.
 - `materias.js` — registro de materias (biomas) y sus temas. Un tema nuevo es una entrada aquí.
 - `temas/<materia>/<tema>/data.js` — contenido de un tema. **Nunca se escribe a mano**; sale de su generador, que valida con `assert`.
 - `temas/<materia>/img/` — arte del bioma de esa materia.
 - `tools/gen/<materia>_<tema>.py` — generador de un tema, apoyado en `tools/gen/samsan_gen.py` (familias, variantes, sello de tres pasos, distractores, validaciones comunes).
 - `prototipos/` — bocetos grises para que Rafael juegue un reto antes de construirlo: `comun/` (inicio, gema, sonido) y `<materia>-<tema>/<nombre>.js`, con el nivel escrito a mano. Se construyen solo en `_local/` y nunca se publican. **Un boceto no entra a `temas/` sin pasar la prueba de Rafael** (método en `docs/decisiones-vigentes.md`). `maths-plantilla/gris.js` es el punto de partida.
-- `tools/arte/` — pipeline de arte. Ningún PNG entra al juego sin pasar por aquí. Lee los originales desde la biblioteca privada R001-P003 (`../R001-P003-biblioteca-arte`, o `--biblioteca` / `SAMSAN_BIBLIOTECA`), que guarda cada exportación de PixelLab con su `metadata.json` y su ficha en `catalogo.json`; `biblioteca.py` exige que el PNG tenga ficha y anota el destino en `usado_en`. Las piezas nuevas entran a la biblioteca con su `herramientas/importar.py`. A este repo, que es público, nunca llega un PNG crudo ni una exportación. Sus dependencias de Python van en `requirements.txt`.
-- `docs/decisiones-vigentes.md` — fuente única de verdad.
+- `tools/arte/` — heredado: pipeline de arte en PNG. Ningún PNG entra al juego sin pasar por aquí. Lee los originales desde la biblioteca privada R001-P003 (`../R001-P003-biblioteca-arte`, o `--biblioteca` / `SAMSAN_BIBLIOTECA`), que guarda cada exportación de PixelLab con su `metadata.json` y su ficha en `catalogo.json`; `biblioteca.py` exige que el PNG tenga ficha y anota el destino en `usado_en`. Las piezas nuevas entran a la biblioteca con su `herramientas/importar.py`. A este repo, que es público, nunca llega un PNG crudo ni una exportación. Sus dependencias de Python van en `requirements.txt`.
+- `docs/decisiones-vigentes.md` — fuente única de verdad; §0 Hoy primero. Lo anterior, completo, en `docs/referencia/historial-decisiones.md`.
 - `docs/referencia/` — documentos en estado `referencia` (sistema de diseño viejo, niveles y jefes, plan de ambientes, errores típicos de inglés, muestra de estilo aprobada).
-- `docs/direccion-grafica.md` — reglas gráficas, paletas, pipeline, prompt base y lista de generaciones de PixelLab con el id de cada pieza en la biblioteca.
+- `docs/direccion-grafica.md` — reglas gráficas del papel. La dirección heredada está en `docs/referencia/direccion-pixel-art.md`.
 - `docs/temas/<materia>-<tema>.md` — ficha de cada tema: objetivos, errores típicos, niveles, contratos.
 - Cada documento de `docs/` abre con `estado:` (`vigente`, `referencia` o `reemplazado`) y `actualizado:`. Actions falla si falta.
 
-### Escenas
+### Escenas (motor heredado)
 
 Contrato en `engine.js`: `SCENES[mech]()` devuelve `mount`, `move`, `jump`, `confirm`, `markResult`, `destroy`; las escenas nuevas además `check(estado)`. Cada variante de datos declara su solución.
 
@@ -88,13 +95,14 @@ Las mecánicas `bridge`, `ruler`, `planks`, `lift`, `rule`, `machine` y `smash` 
 - [ ] Un boceto o pantalla con piezas interactivas pasa su verificación en Chrome real (`tools/boceto_verif.py`): zonas de toque de 44 px o más, todo a la vista sin scroll, cada objeto donde debe, y su hoja de contacto se mira entera, no una muestra. Se hace también un control negativo (una copia rota a propósito que la prueba debe rechazar).
 - [ ] Nada depende del dibujo de emoji del sistema: cambia entre aparatos. Los objetos van dibujados por código (SVG) o con los íconos de Twemoji que ya incrusta `tools/gen/iconos_twemoji.py`.
 - [ ] El commit pasa el hook de anonimato y Actions queda en verde.
-- [ ] Horas usadas comparadas contra el tope de la etapa en curso.
-- [ ] `docs/decisiones-vigentes.md` actualizado en el mismo commit si cambió un estado, una decisión o el avance del plan.
+- [ ] Horas usadas comparadas contra el tope de la rebanada o del plan aprobado.
+- [ ] Si se cerró una decisión: §0 Hoy actualizado, lo que la contradecía corregido y `node tools/verify_estado.js` en verde.
+- [ ] `docs/decisiones-vigentes.md` actualizado en el mismo commit si cambió un estado o una decisión.
 
 No se declara nada terminado leyendo el código. Se verifica corriendo.
 
 ## Skills del repo
 
-- `nuevo-tema` — construir un tema del colegio sobre la base, desde la ficha hasta el enlace publicado. Úsala para todo tema nuevo y para migrar los juegos viejos.
+- `nuevo-tema` — construir un tema del colegio, desde la ficha hasta el enlace publicado. Úsala para todo tema nuevo.
 
-No empieces una etapa sin que Rafael confirme que la anterior pasó su compuerta.
+No empieces una rebanada sin que Rafael apruebe su plan, ni construyas un tema cuyo boceto no pasó su prueba.

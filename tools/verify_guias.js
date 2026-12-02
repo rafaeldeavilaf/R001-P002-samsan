@@ -468,9 +468,32 @@ async function probarVoz(nombre, cfg) {
   check(nombre + ': sin voz latinoamericana local usa la es-ES local, nunca la de red', es2.length > 0 && es2.every(x => x.voz === 'Monica'), [...new Set(d2.map(x => x.voz))].join(','));
 }
 
+/* Cada guía en su propio proceso, varias a la vez: casi todo el tiempo son esperas. Si una falla, falla todo. */
+async function porGuia(nombres) {
+  const { spawn } = require('child_process');
+  const salidas = {}; let sig = 0, total = 0, mal = 0;
+  const una = n => new Promise(listo => {
+    const h = spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { SOLO: n }) });
+    let t = '';
+    h.stdout.on('data', x => { t += x; }); h.stderr.on('data', x => { t += x; });
+    h.on('close', c => {
+      const m = t.match(/TODO OK — (\d+) comprobaciones en 1 guias/);
+      salidas[n] = t;
+      if (c !== 0 || !m) mal++; else total += +m[1];
+      console.log(t.replace(/\s+$/, ''));
+      listo();
+    });
+  });
+  const hilo = async () => { while (sig < nombres.length) await una(nombres[sig++]); };
+  await Promise.all(Array.from({ length: Math.max(2, Math.min(nombres.length, require('os').cpus().length)) }, hilo));
+  console.log(mal ? '\nFALLAN ' + mal + ' de ' + nombres.length + ' guias.' : '\nTODO OK — ' + total + ' comprobaciones en ' + nombres.length + ' guias.');
+  process.exit(mal ? 1 : 0);
+}
+
 (async () => {
   if (!fs.existsSync(DIR)) { console.log('OMITIDO: no hay guias/'); return; }
   const nombres = fs.readdirSync(DIR).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).filter(n => !process.env.SOLO || n === process.env.SOLO);   /* SOLO=<guia> para probar una */
+  if (!process.env.SOLO && nombres.length > 1) { await porGuia(nombres); return; }
   for (const n of nombres) {
     console.log('\n== guia ' + n);
     const cfg = leerConfig(n);

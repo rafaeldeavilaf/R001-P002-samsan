@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -19,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
@@ -106,8 +109,18 @@ jobs:
           fi
 
       - name: Verificaciones por tema
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           shopt -s nullglob
+          # Los controles negativos del motor de papel corren solo si cambió desde la última vez en verde;
+          # sus pruebas corren siempre. Se compara con el último commit que salió en verde (no con el push anterior, que pudo
+          # fallar o cancelarse); si no se sabe cuál es, corre todo.
+          ANTES=$(gh run list --workflow verificar-y-publicar.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha' || true)
+          if [ -n "$ANTES" ] && git cat-file -e "$ANTES^{commit}" 2>/dev/null \
+             && git diff --quiet "$ANTES" HEAD -- assets/papel tools/papel tools/verify_papel.js; then
+            export PAPEL_SIN_CONTROL=1
+          fi
           for v in tools/verify_*.js; do echo "== $v"; node "$v"; done
 
       - name: Humo de bocetos (solo carga sin errores; no se publican)

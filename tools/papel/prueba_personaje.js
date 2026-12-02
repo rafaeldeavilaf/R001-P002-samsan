@@ -287,14 +287,14 @@ function main() {
     Object.keys(S.sitios).forEach(k => t.ok(PP.rasgos.deGrupo(S.sitios[k][0]).includes(S.sitios[k][1]), esq + ': el rasgo por defecto de ' + k + ' existe en su grupo'));
     KK.forEach(k => [0, 1].forEach(i => variantes.push([k + (i ? ' máx' : ' mín'), { proporciones: { [k]: RP[k][i] } }])));
     [0, 1].forEach(i => variantes.push([i ? 'todo máx' : 'todo mín', { proporciones: KK.reduce((o, k) => (o[k] = RP[k][i], o), {}) }]));
-    Object.keys(S.sitios).forEach(k => PP.rasgos.deGrupo(S.sitios[k][0]).forEach(id => [0, 1, 2].forEach(q => variantes.push([id + ' ' + q, { cuerpo: { [k]: { rasgo: id } }, proporciones: q ? KK.reduce((o, x) => (o[x] = RP[x][q - 1], o), {}) : undefined }]))));
+    Object.keys(S.sitios).forEach(k => PP.rasgos.deGrupo(S.sitios[k][0]).forEach(id => (process.env.PERSONAJE_RAPIDO ? [0] : [0, 1, 2]).forEach(q => variantes.push([id + ' ' + q, { cuerpo: { [k]: { rasgo: id } }, proporciones: q ? KK.reduce((o, x) => (o[x] = RP[x][q - 1], o), {}) : undefined }]))));
     variantes.forEach(([n, x]) => {
       const T = PP.personaje(nuevo(esq, JSON.parse(JSON.stringify(x)))); if (!t.ok(T && T.nodo(E, { x: 0, y: 0 }), esq + ' ' + n + ': se arma')) return;
       const caja = T.reposo, abajo = caja.cy + caja.h / 2;
       t.ok(cerca(abajo, 198, 2.5), esq + ' ' + n + ': se apoya en el suelo', abajo);
       const revisa = que => { const f = UNE[esq].map(u => [u.join('-'), +toca(T, u[0], u[1]).toFixed(3)]).filter(u => u[1] < 0.02); t.ok(!f.length, esq + ' ' + n + ', ' + que + ': ninguna pieza se despega', f); };
-      (n === 'normal' || /m[áí][xn]/.test(n) ? POSES : ['quieto', 'celebra', 'piensa']).forEach(p => { T.pose(p, { ms: 0 }); correr(40); revisa(p); });
-      T.pose('quieto', { ms: 0 }); correr(40); T.ciclo('camina'); for (let i = 0; i < 4; i++) { correr(190); revisa('camina ' + i); }
+      (n === 'normal' || (/m[áí][xn]/.test(n) && !process.env.PERSONAJE_RAPIDO) ? POSES : process.env.PERSONAJE_RAPIDO ? ['quieto', 'celebra'] : ['quieto', 'celebra', 'piensa']).forEach(p => { T.pose(p, { ms: 0 }); correr(40); revisa(p); });
+      T.pose('quieto', { ms: 0 }); correr(40); T.ciclo('camina'); for (let i = 0; i < (process.env.PERSONAJE_RAPIDO ? 1 : 4); i++) { correr(190); revisa('camina ' + i); }
       T.destruir();
     });
     POSES.forEach(p => t.ok(PP.personaje(nuevo(esq)).poses[p], esq + ' tiene la pose ' + p));
@@ -355,7 +355,7 @@ async function control() {
     if (veces !== 1) { mal++; console.log('  FALLA control «' + nombre + '»: el texto aparece ' + veces + ' veces en ' + mod + '.js'); return listo(); }
     const ruta = path.join(dir, 'personaje_control_' + i + '.js');
     fs.writeFileSync(ruta, f.replace(buscar, () => poner));
-    execFile(process.execPath, [__filename], { env: Object.assign({}, process.env, { PERSONAJE_SIN_CONTROL: '1', ['ARCH_' + mod]: ruta }), maxBuffer: 1 << 24, timeout: 120000 }, (err, salida) => {
+    execFile(process.execPath, [__filename], { env: Object.assign({}, process.env, { PERSONAJE_SIN_CONTROL: '1', PERSONAJE_RAPIDO: '1', ['ARCH_' + mod]: ruta }), maxBuffer: 1 << 24, timeout: 120000 }, (err, salida) => {
       const x = String(salida).match(/^ {2}FALLA .*$/gm) || [];
       if (!err) { mal++; console.log('  FALLA control «' + nombre + '»: la copia rota pasó en verde'); }
       else console.log('  rechazada «' + nombre + '»: ' + (x.length ? x[0].trim().slice(6, 110) : 'se cayó'));

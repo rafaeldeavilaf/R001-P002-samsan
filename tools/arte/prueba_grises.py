@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PRUEBA DE GRISES Y CONTRASTE — docs/direccion-grafica.md §4 y regla 9.
+PRUEBA DE GRISES Y CONTRASTE — docs/referencia/direccion-pixel-art.md §4 y regla 9.
 
 En un navegador real (Playwright, Chromium), en 1366 x 768 y 390 x 844:
   1. Vitrina de la Caverna (_local/vitrina-caverna.html): captura en escala de
@@ -172,7 +172,7 @@ def main():
                                 check("vitrina: en grises se distinguen %s y %s" % (a, b), abs(visibles[a] - visibles[b]) >= DIF_GRIS,
                                       "%.0f vs %.0f" % (visibles[a], visibles[b]))
                     # El objeto interactivo contra lo que lo rodea en pantalla: así lee
-                    # el niño un personaje (docs/direccion-grafica.md §4).
+                    # el niño un personaje (docs/referencia/direccion-pixel-art.md §4).
                     if anillo and medias.get("objeto") is not None:
                         alrededor = media_anillo(gris, anillo, reg["objeto"])
                         print("       explorador %.0f contra su entorno %.0f" % (medias["objeto"], alrededor))

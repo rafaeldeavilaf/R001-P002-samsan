@@ -300,7 +300,7 @@ El punto de partida es `prototipos/maths-plantilla/papel.js`: una escena, tres t
 
 Errores típicos que la plantilla ya evita:
 
-- `P.inicio`, `P.final` y `P.gemaCentro` de `proto-comun.js` son del mundo de pixel art y usan `setTimeout`: en papel, las pantallas van con `PP.ui` y la espera es un número dentro de `PP.anim.sec`. La gema de acierto ya hecha es `P.gemaPapel(E, x, y, alTerminar, { particulas, alAparecer })` de `prototipos/comun/cascaron-papel.js` (con `// usa: cascaron`). El botón de empezar debe tener `id="play"`: lo pulsa el humo.
+- `P.inicio`, `P.final` y `P.gemaCentro` de `proto-comun.js` son del mundo heredado de pixel art y usan `setTimeout`: en papel, las pantallas van con `PP.ui` y la espera es un número dentro de `PP.anim.sec`. La gema de acierto ya hecha es `P.gemaPapel(E, x, y, alTerminar, { particulas, alAparecer })` de `prototipos/comun/cascaron-papel.js` (con `// usa: cascaron`). El botón de empezar debe tener `id="play"`: lo pulsa el humo.
 - Una palabra impresa en papel es `C.palabra({ texto, ancho, alto })`, no un `fillText` a mano: la letra se ajusta al ancho y se repinta sola si Nunito carga después.
 - Un brillo de pista que late sin parar mantiene el reloj despierto: `PP.anim.latir(n, { vueltas: 3 })` late y termina. Igual con el ambiente: mientras el niño piensa, la escena se duerme (sin `respira` ni nubes, como el picnic).
 - Un botón solo de ícono lleva `nombre`; si no, `PP.ui.boton` avisa en la consola.

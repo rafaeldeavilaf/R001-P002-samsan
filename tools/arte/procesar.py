@@ -3,7 +3,7 @@
 """
 PROCESAR — pasa un PNG generado (PixelLab) al estilo de SAMSAN.
 
-Ningún PNG entra al juego sin pasar por aquí (docs/direccion-grafica.md §7):
+Ningún PNG entra al juego sin pasar por aquí (docs/referencia/direccion-pixel-art.md §7):
   1. quita el fondo (si no viene transparente) y binariza el alfa;
   2. recorta a la silueta;
   3. cuantiza cada píxel a la paleta del bioma (assets/paletas.json);

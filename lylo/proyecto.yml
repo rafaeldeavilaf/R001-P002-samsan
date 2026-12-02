@@ -44,7 +44,8 @@ historias:
     hoy.'
   - Mide FPS y memoria por separado para Canvas y para CSS 3D.
   - Muestra los resultados en pantalla para anotarlos; nada sale del navegador ni se pide nada a terceros.
-  - Se corre en el teléfono del padre, en gama baja simulada (CPU ×6) y en un equipo viejo real si hay uno, y los resultados quedan anotados.
+  - Se corre en el teléfono del padre, en gama baja simulada (CPU ×6) y en un equipo viejo real si hay
+    uno, y los resultados quedan anotados.
   aprobada_por_cliente: true
 - id: H04
   historia: Como jugador mayor, quiero ver tres fotogramas de estilo, uno de ellos de papercraft técnico,
@@ -150,7 +151,7 @@ rebanadas:
   - H02
   - H03
   - H04
-  etapa: construccion
+  etapa: cerrada
   commit_inicio: 9fe2df288a2d9fcc06416fa7c14f8b471737e792
   horas_estimadas: 9.25
   minimos:
@@ -159,19 +160,27 @@ rebanadas:
     evidencia: lylo/planes/RB01.md
     fecha: 2026-11-22
   - id: M09
-    estado: pendiente
+    estado: excepcion
+    decision: cierro RB01
+    fecha: 2026-12-02
   - id: M10
-    estado: pendiente
+    estado: excepcion
+    decision: cierro RB01
+    fecha: 2026-12-02
   - id: M11
     estado: no_aplica
     motivo: No aplica al perfil Base
   - id: M12
-    estado: pendiente
+    estado: excepcion
+    decision: cierro RB01
+    fecha: 2026-12-02
   - id: M13
     estado: no_aplica
     motivo: La rebanada no cierra un hito
   - id: M14
-    estado: pendiente
+    estado: excepcion
+    decision: cierro RB01
+    fecha: 2026-12-02
   - id: M15
     estado: no_aplica
     motivo: No aplica al perfil Base
@@ -188,5 +197,17 @@ historial:
   rebanada: RB01
   de: alta
   a: construccion
+- fecha: 2026-12-02
+  rebanada: RB01
+  de: construccion
+  a: revision
+- fecha: 2026-12-02
+  rebanada: RB01
+  de: revision
+  a: despliegue
+- fecha: 2026-12-02
+  rebanada: RB01
+  de: despliegue
+  a: cerrada
 creado: 2026-11-20
-actualizado: 2026-11-22
+actualizado: 2026-12-02

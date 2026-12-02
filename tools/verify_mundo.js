@@ -73,8 +73,8 @@ check('las rampas del juego son las de assets/paletas.json',
 check('cada rampa va de oscuro a claro',
   Object.keys(A.pal.rampas).every(k => A.pal.rampas[k].every((c, i, r) => i === 0 || M.luminancia(c) > M.luminancia(r[i - 1]))),
   Object.keys(A.pal.rampas).filter(k => !A.pal.rampas[k].every((c, i, r) => i === 0 || M.luminancia(c) > M.luminancia(r[i - 1]))).join(','));
-const dg = read('docs', 'direccion-grafica.md');
-check('las rampas de docs/direccion-grafica.md §4 estan en paletas.json',
+const dg = read('docs', 'referencia', 'direccion-pixel-art.md');
+check('las rampas de docs/referencia/direccion-pixel-art.md §4 estan en paletas.json',
   ['roca', 'pizarra', 'oro', 'cian', 'magenta', 'pasto', 'madera', 'cuerda', 'llama', 'papel'].every(k =>
     A.pal.rampas[k].every(c => dg.indexOf('`' + c + '`') !== -1)));
 

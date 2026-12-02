@@ -1,5 +1,5 @@
 ---
-estado: vigente
+estado: referencia
 actualizado: 2026-09-28
 descripcion: Ficha del tema Maths Y6 "La Mina" (sumar positivos y negativos, valores desconocidos en sumas, problemas en palabras). Primer tema construido sobre la base.
 materia: maths

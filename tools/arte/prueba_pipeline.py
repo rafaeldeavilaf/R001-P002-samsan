@@ -4,7 +4,7 @@
 PRUEBA DEL PIPELINE — procesar.py y tiles.py sobre PNG sintéticos.
 
 No necesita arte real: fabrica una imagen de prueba en una carpeta temporal y
-comprueba que la salida cumpla las reglas de docs/direccion-grafica.md.
+comprueba que la salida cumpla las reglas de docs/referencia/direccion-pixel-art.md.
 Sale con código 0 si todo pasa.
 """
 import os, sys, tempfile, random, json, datetime
