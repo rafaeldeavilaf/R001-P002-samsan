@@ -328,6 +328,7 @@ Verificación: `node tools/verify_repaso_y2.js` (corre también `tools/verify_ab
 - **Etapas, con parada en cada una:** 1 lámina de caras; 2 cara viva y objeto; 3 persona y JSON (`rasgos.js`, `personaje.js`, directiva `// personajes:` del build); 4 editor; 5 cuatro patas y criatura.
 - **Decidido en la lámina** (`prototipos/maths-personajes/lamina.js`): estilo de ojos «recorte redondo» por defecto; «piensa» con la mano en la barbilla; manos más cerca del brazo, sin broche; «concentrado» con cejas menos bajas y sonrisa leve. El repertorio de expresiones se revisa más adelante.
 - **Avance:** etapas 1 a 4 hechas, en local; la 4 espera que Rafael arme un personaje. Etapa 4: `prototipos/maths-personajes/editor.js`, con seis pestañas, vista viva, deshacer, azar, exportar e importar; lo prueba `tools/verify_maths_personajes_editor.py`. Etapa 3: catálogo de 54 rasgos, 19 peinados, los 12 tonos de piel del juego, esqueletos persona y objeto con proporciones, personajes en JSON y tres de ejemplo (`pompon`, `chispa`, `rebote`) vivos en `prototipos/maths-personajes/elenco.js`. `cara.js` en el motor; el muñeco y una pelota vivos en la sala. Las manos más cerca van solo en el muñeco con cara: `C.muneco` y el de Paper Pal no cambian.
+- **Uniones (2 dic 2026, aprobado por Rafael):** al armar el primer personaje se vieron piezas sueltas. Las personas quedan unidas en todas las poses y proporciones, el bolsillo del peto lleva costura, la bufanda sigue el cuello y las piernas se abren bajo un torso ancho. El muñeco de `titere.js` no cambió.
 
 ## 8. Preguntas abiertas
 

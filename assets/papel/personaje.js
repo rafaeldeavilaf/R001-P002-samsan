@@ -25,8 +25,9 @@
    no existe, un color mal escrito o un tipo equivocado son error. Solo datos: ni funciones ni HTML.
    ancho y alto de cuerpo solo valen en el objeto; en la persona mandan las proporciones.
 
-   ESQUELETO PERSONA: con todas las proporciones en 1 y sus rasgos por defecto queda como el muñeco con cara. Crece
-   hacia arriba: los pies no se mueven. Poses quieto, saluda, celebra, piensa, senala, senalaIzq y senalaDer; ciclos
+   ESQUELETO PERSONA: con todas las proporciones en 1 torso y pies caen donde los del muñeco con cara, pero sin huecos: cada
+   pieza se monta un poco sobre la vecina (los brazos y las piernas, detrás del torso; las orejas, detrás de la cabeza).
+   Crece hacia arriba: los pies no se mueven. Lo que va al cuello (cuello: true en rasgos.js) sube y se ensancha con el torso. Poses quieto, saluda, celebra, piensa, senala, senalaIzq y senalaDer; ciclos
    camina y respira. ESQUELETO OBJETO: los gestos de PP.titeres.objeto.
    El motor no trae textos: los errores son códigos y el juego (o el editor) los dice en palabras.
    ============================================================ */
@@ -167,40 +168,52 @@
     m.lw = 44 * v.piernaAncho; m.ll = 72 * v.piernaLargo; m.hr = 22 * v.mano; m.fw = 64 * v.pie; m.fh = 40 * v.pie;
     m.pieY = 198 - m.fh / 2; m.piernaAbajo = m.pieY - 18 * v.pie - 6; m.piernaArriba = m.piernaAbajo - m.ll;
     m.torsoAbajo = m.piernaArriba - 4; m.torsoArriba = m.torsoAbajo - m.th; m.torsoY = m.torsoAbajo - m.th / 2;
-    m.cinturaY = m.torsoY + 34 * v.torsoAlto; m.cuelloY = m.torsoArriba - 6; m.hombroY = m.torsoArriba + 12; m.hombroX = m.tw / 2 + m.aw / 2 + 6;
+    m.cinturaY = m.torsoY + 34 * v.torsoAlto; m.cuelloY = m.torsoArriba + Math.min(8, m.th * 0.1); m.hombroY = m.torsoArriba + 12; m.hombroX = m.tw / 2 + m.aw / 2 - Math.min(m.aw * 0.3, m.tw * 0.22);
     m.piernaX = Math.min(m.lw / 2 + 2, Math.max(m.tw / 2 - m.lw * 0.45, m.lw * 0.3)); if (m.piernaX < m.lw / 2) m.piernaX = m.lw / 2 + 1;
+    m.piernaX = Math.max(m.piernaX, Math.min(m.tw * 0.23, m.tw / 2 - m.lw / 2));      /* bajo un torso ancho se abren */
+    /* La pierna entra por arriba en el torso y por abajo en el pie. */
+    m.lt = m.piernaArriba - 4 - Math.min(16, m.th * 0.2); m.lp = 198 - m.fh + Math.min(8, m.fh * 0.22) - m.lt;
+    m.cuello = v.torsoAncho < 1 ? v.torsoAncho : 1 + (v.torsoAncho - 1) * 0.45;
     m.f = v.piernaLargo;
     return m;
   }
   function persona(m) {
-    var f = m.f, pies = (m.al - 12) + (m.hr - 4), ang, hombro = m.hombroY - m.cinturaY;
+    var f = m.f, pies = (m.al - 12) + (m.hr - 4), ang, corre, arriba, mete, hombro = m.hombroY - m.cinturaY, pelvis = m.piernaArriba + 6, pp = pelvis - m.lt - m.lp / 2;
     /* La mano a la barbilla: el ángulo con que el brazo rígido llega a esa altura. */
     ang = -Math.acos(tope((m.cuelloY - m.hombroY + 2) / pies, -0.9, 0.9));
+    /* Con el hombro metido en el torso la mano se pasaría de la barbilla: el brazo, que ahí va por delante, se corre. */
+    corre = -tope(-Math.sin(ang) * pies - m.hombroX - 8, 0, m.aw * 0.5);
+    /* Con una cabeza ancha los brazos en alto se abren, para que las manos no queden sobre la cara. */
+    arriba = Math.PI - Math.asin(tope((m.hw / 2 + m.hr * 0.6 - m.tw / 2) / pies, 0.71, 0.9));
+    /* Un brazo levantado gira por la punta: se mete hasta el hombro para no quedar en el aire. */
+    mete = m.hombroX - m.tw / 2 + 2;
+    function izq(a) { return { angulo: a, x: mete }; }
+    function der(a) { return { angulo: -a, x: -mete }; }
     function senala(o, t) {
-      var izq = o && (o.lado === 'izq' || o.lado === -1);
-      if (t && t.espejado()) izq = !izq;
-      return izq ? { brazoIzq: 1.72, cabeza: -0.05 } : { brazoDer: -1.72, cabeza: 0.05 };
+      var lado = o && (o.lado === 'izq' || o.lado === -1);
+      if (t && t.espejado()) lado = !lado;
+      return lado ? { brazoIzq: izq(1.72), cabeza: -0.05 } : { brazoDer: der(1.72), cabeza: 0.05 };
     }
     return {
       huesos: {
         torso: { x: 0, y: m.cinturaY, px: 0, py: m.cinturaY - m.torsoY, z: 5 },
-        piernaIzq: { padre: 'torso', x: -m.piernaX, y: m.piernaArriba + 6 - m.cinturaY, px: 0, py: -m.ll / 2 + 6, z: 1 },
-        piernaDer: { padre: 'torso', x: m.piernaX, y: m.piernaArriba + 6 - m.cinturaY, px: 0, py: -m.ll / 2 + 6, z: 2 },
+        piernaIzq: { padre: 'torso', x: -m.piernaX, y: pelvis - m.cinturaY, px: 0, py: pp, z: 1 },
+        piernaDer: { padre: 'torso', x: m.piernaX, y: pelvis - m.cinturaY, px: 0, py: pp, z: 2 },
         pieIzq: { padre: 'piernaIzq', x: -4, y: m.ll, px: 4, py: -(m.pieY - m.piernaAbajo - 6), z: 3 },
         pieDer: { padre: 'piernaDer', x: 4, y: m.ll, px: -4, py: -(m.pieY - m.piernaAbajo - 6), z: 4 },
-        brazoIzq: { padre: 'torso', x: -m.hombroX, y: hombro, px: 0, py: -m.al / 2 + 10, z: 6 },
-        brazoDer: { padre: 'torso', x: m.hombroX, y: hombro, px: 0, py: -m.al / 2 + 10, z: 7 },
+        brazoIzq: { padre: 'torso', x: -m.hombroX, y: hombro, px: 0, py: -m.al / 2 + 10, z: 4.8 },
+        brazoDer: { padre: 'torso', x: m.hombroX, y: hombro, px: 0, py: -m.al / 2 + 10, z: 4.9 },
         manoIzq: { padre: 'brazoIzq', x: -4, y: m.al - 12, px: 0, py: -m.hr + 4, z: 8 },
         manoDer: { padre: 'brazoDer', x: 4, y: m.al - 12, px: 0, py: -m.hr + 4, z: 9 },
         cabeza: { padre: 'torso', x: 0, y: m.cuelloY - m.cinturaY, px: 0, py: m.hh / 2 - 2, z: 10 }
       },
       poses: {
         quieto: {},
-        saluda: { brazoDer: -2.3, manoDer: -0.15, cabeza: 0.05, ondas: [
+        saluda: { brazoDer: der(Math.min(2.3, arriba)), manoDer: { angulo: -0.15, z: 17 }, cabeza: 0.05, ondas: [
           { hueso: 'brazoDer', angulo: 0.2, ms: 1100, vueltas: 3, tras: true }, { hueso: 'manoDer', angulo: 0.4, ms: 1100, vueltas: 3, tras: true }] },
-        celebra: { brazoIzq: 2.35, brazoDer: -2.35, ondas: [{ hueso: 'torso', y: -34 * Math.max(0.7, f), ms: 440, forma: 'salto' }, { nodo: true, elev: 0.4, ms: 440, forma: 'salto' }] },
-        piensa: { cabeza: 0.07, brazoIzq: { angulo: ang, z: 16 }, manoIzq: { angulo: -0.2, z: 17 } },
-        senalaIzq: { brazoIzq: 1.72, cabeza: -0.05 }, senalaDer: { brazoDer: -1.72, cabeza: 0.05 }, senala: senala
+        celebra: { brazoIzq: izq(arriba), brazoDer: der(arriba), manoIzq: { z: 16 }, manoDer: { z: 17 }, ondas: [{ hueso: 'torso', y: -34 * Math.max(0.7, f), ms: 440, forma: 'salto' }, { nodo: true, elev: 0.4, ms: 440, forma: 'salto' }] },
+        piensa: { cabeza: 0.07, brazoIzq: { angulo: ang, x: corre, z: 16 }, manoIzq: { angulo: -0.2, z: 17 } },
+        senalaIzq: { brazoIzq: izq(1.72), cabeza: -0.05 }, senalaDer: { brazoDer: der(1.72), cabeza: 0.05 }, senala: senala
       },
       ciclos: {
         camina: { ms: 760, cuadros: function (p, t) {
@@ -303,6 +316,7 @@
       if (espejo && /(Izq|Der)$/.test(hueso)) hueso = hueso.replace(/Izq$|Der$/, function (x) { return x === 'Izq' ? 'Der' : 'Izq'; });
       var at = sitio(hueso);
       if (!at) return;
+      if (R.cuello && hueso === 'torso' && at.cuello) at = { x: at.x, y: at.y - at.h / 2 + 56, k: at.cuello };
       H2[n] = { padre: hueso, x: at.x + s * (p.dx || 0), y: at.y + (p.dy || 0), angulo: s * (p.giro || 0), z: esNum(p.z) ? p.z : esNum(R.z) ? R.z : 12, suelo: false,
         pieza: R.cabeza && at.w ? pieza(p.rasgo, p, at.w * e, at.h * e) : pieza(p.rasgo, p, R.ancho * e * (at.k || 1), R.alto * e * (at.k || 1)) };
     }
@@ -333,13 +347,13 @@
       t = PP.titeres.objeto({ pieza: pieza(r, q, m.w, m.h), cara: d.cara === false ? null : caraDe(d, 1), escala: o.escala, huesos: H });
     } else {
       sk = PP.esqueletos.persona(d.proporciones); m = sk.medidas; H = sk.huesos;
-      var TAM = { cabeza: [m.hw, m.hh], torso: [m.tw, m.th], brazo: [m.aw, m.al], mano: [m.hr * 2, m.hr * 2], pierna: [m.lw, m.ll], pie: [m.fw, m.fh] };
+      var TAM = { cabeza: [m.hw, m.hh], torso: [m.tw, m.th], brazo: [m.aw, m.al], mano: [m.hr * 2, m.hr * 2], pierna: [m.lw, m.lp], pie: [m.fw, m.fh] };
       for (k in H) { r = k.replace(/Izq$|Der$/, ''); q = slot(r); H[k].pieza = pieza(q.id, q.c, TAM[r][0], TAM[r][1]); }
       var cabY = -(m.hh / 2 - 2);
       if (d.cuerpo.oreja !== null) {
         q = slot('oreja');
-        H.orejaIzq = { padre: 'cabeza', x: -(m.hw / 2 + 20 * m.hk), y: cabY - 4, pieza: pieza(q.id, q.c, 40 * m.hk, 58 * m.hk), z: 11 };
-        H.orejaDer = { padre: 'cabeza', x: m.hw / 2 + 20 * m.hk, y: cabY - 4, pieza: pieza(q.id, q.c, 40 * m.hk, 58 * m.hk), z: 11.1 };
+        H.orejaIzq = { padre: 'cabeza', x: -(m.hw / 2 + 9 * m.hk), y: cabY - 4, pieza: pieza(q.id, q.c, 40 * m.hk, 58 * m.hk), z: 9.8 };
+        H.orejaDer = { padre: 'cabeza', x: m.hw / 2 + 9 * m.hk, y: cabY - 4, pieza: pieza(q.id, q.c, 40 * m.hk, 58 * m.hk), z: 9.9 };
       }
       if (d.cara !== false) {
         q = caraDe(d, m.hk);
@@ -349,7 +363,7 @@
       function sitioPersona(h) {
         if (h === 'cabeza') return { x: 0, y: cabY, w: m.hw, h: m.hh, k: m.hk };
         if (h === 'cara') return d.cara === false ? null : { x: 0, y: 0, k: q0(d) * m.hk };
-        if (h === 'torso') return { x: 0, y: m.torsoY - m.cinturaY, k: 1, w: m.tw, h: m.th };
+        if (h === 'torso') return { x: 0, y: m.torsoY - m.cinturaY, k: 1, w: m.tw, h: m.th, cuello: m.cuello };
         return tiene.call(H, h) ? { x: 0, y: 0, k: 1 } : null;
       }
       (d.peinado ? PP.rasgos.peinados[d.peinado] : []).forEach(function (id, n) { extra(H, 'pelo' + n, peloDe({ rasgo: id }), sitioPersona, false); });

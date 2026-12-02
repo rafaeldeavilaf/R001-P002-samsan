@@ -280,7 +280,7 @@
       }
       [['gorro', 'Agregar gorro'], ['cara', 'Agregar lentes'], ['adorno', 'Agregar adorno']].forEach(function (g) {
         titulo(g[1]); minis(R.deGrupo(g[0]), '', 'mas', function (x, id) { if (R.lista[id].cabeza) cabezaMini(x, J.esqueleto === 'persona' ? rasgoDe('cabeza') : 'cabezaOvalo', [], { id: id }, true); else encajar(x, { id: id }); },
-          function (id) { if (cambiar(function (j) { var q = { rasgo: id }; if (j.esqueleto === 'objeto' && g[0] === 'adorno') q.dy = 72; j.partes = j.partes || []; j.partes.push(q); })) parte = J.partes.length - 1; });
+          function (id) { if (cambiar(function (j) { var q = { rasgo: id }; if (j.esqueleto === 'objeto' && g[0] === 'adorno') q.dy = 72; else if (R.lista[id].cuello) q.dy = -44; j.partes = j.partes || []; j.partes.push(q); })) parte = J.partes.length - 1; });
       });
     },
     caracter: function () {
@@ -339,7 +339,7 @@
       j.esqueleto = cual;
       delete j.cuerpo; delete j.proporciones; delete j.piel; delete j.colorPelo; delete j.peinado;
       /* Un adorno en un objeto va abajo, para no tapar la cara. */
-      (j.partes || []).forEach(function (p) { delete p.hueso; delete p.dx; delete p.dy; if (cual === 'objeto' && R.lista[p.rasgo].grupo === 'adorno') p.dy = 72; });
+      (j.partes || []).forEach(function (p) { delete p.hueso; delete p.dx; delete p.dy; if (cual === 'objeto' && R.lista[p.rasgo].grupo === 'adorno') p.dy = 72; else if (R.lista[p.rasgo].cuello) p.dy = -44; });
       if (cual === 'objeto') { if (j.cara !== false) { j.cara = j.cara || {}; j.cara.nariz = false; j.cara.boca = { y: 46 }; } } else if (j.cara) { delete j.cara.nariz; delete j.cara.boca; if (!Object.keys(j.cara).length) delete j.cara; }
     });
     parte = -1; camina = false; pose = 'quieto'; pintarPanel(); pintarPruebas(); decir('Cambiaste de esqueleto. Con Deshacer vuelve el anterior.');

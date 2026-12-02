@@ -26,7 +26,19 @@ const MUTACIONES = [
   ['personaje', 'un hueso que no existe pasa', "if (HUESOS[d.esqueleto].indexOf(q.hueso) < 0) {", 'if (false) {'],
   ['personaje', 'sin tope de partes', "if (j.partes.length > TOPE_PARTES)", 'if (false)'],
   ['personaje', 'los pies se despegan del suelo', 'm.pieY = 198 - m.fh / 2;', 'm.pieY = 198 - m.fh;'],
-  ['personaje', 'la cabeza no sube con el torso', 'm.cuelloY = m.torsoArriba - 6;', 'm.cuelloY = -12;'],
+  ['personaje', 'la cabeza no sube con el torso', 'm.cuelloY = m.torsoArriba + Math.min(8, m.th * 0.1);', 'm.cuelloY = -12;'],
+  ['personaje', 'un hueco en el cuello', 'm.cuelloY = m.torsoArriba + Math.min(8, m.th * 0.1);', 'm.cuelloY = m.torsoArriba - 6;'],
+  ['personaje', 'un hueco en el hombro', '- Math.min(m.aw * 0.3, m.tw * 0.22);', '+ 6;'],
+  ['personaje', 'el hombro apenas toca', '- Math.min(m.aw * 0.3, m.tw * 0.22);', '- 1;'],
+  ['personaje', 'el brazo levantado queda en el aire', 'mete = m.hombroX - m.tw / 2 + 2;', 'mete = 0;'],
+  ['personaje', 'un hueco en la cadera', 'm.lt = m.piernaArriba - 4 - Math.min(16, m.th * 0.2);', 'm.lt = m.piernaArriba;'],
+  ['personaje', 'un hueco en el tobillo', 'm.lp = 198 - m.fh + Math.min(8, m.fh * 0.22) - m.lt;', 'm.lp = m.piernaAbajo - m.lt;'],
+  ['personaje', 'las orejas se despegan', 'x: m.hw / 2 + 9 * m.hk,', 'x: m.hw / 2 + 24 * m.hk,'],
+  ['personaje', 'los brazos tapan el torso', 'py: -m.al / 2 + 10, z: 4.8 }', 'py: -m.al / 2 + 10, z: 6 }'],
+  ['personaje', 'las piernas no se abren con el torso', 'm.piernaX = Math.max(m.piernaX, Math.min(m.tw * 0.23, m.tw / 2 - m.lw / 2));', ''],
+  ['personaje', 'la bufanda no sigue el cuello', "if (R.cuello && hueso === 'torso' && at.cuello)", 'if (false)'],
+  ['personaje', 'piensa no corre el brazo', 'brazoIzq: { angulo: ang, x: corre, z: 16 }', 'brazoIzq: { angulo: ang, z: 16 }'],
+  ['personaje', 'las manos en alto se esconden', 'manoIzq: { z: 16 }, manoDer: { z: 17 }, ondas', 'ondas'],
   ['personaje', 'la mano no llega con el brazo corto', "y: m.al - 12, px: 0, py: -m.hr + 4, z: 8", "y: 68, px: 0, py: -m.hr + 4, z: 8"],
   ['personaje', 'piensa no mira el largo del brazo', 'ang = -Math.acos(tope((m.cuelloY - m.hombroY + 2) / pies, -0.9, 0.9));', 'ang = 3;'],
   ['personaje', 'el espejo no cambia de lado', "x === 'Izq' ? 'Der' : 'Izq'", 'x'],
@@ -111,34 +123,74 @@ function main() {
     t.ok(bien && b.errores.length === 0, f + ': todas sus expresiones, poses y ciclos corren sin error', b.errores);
   });
 
-  /* ===== 4. Esqueleto persona: con todo en 1 es el muñeco con cara ===== */
+  /* ===== 4. Esqueleto persona: con todo en 1 tiene el torso y los pies del muñeco con cara ===== */
   const A = PP.titeres.muneco({ cara: {} }), B = PP.personaje(base());
   A.nodo(E, { x: 0, y: 0 }); B.nodo(E, { x: 0, y: 0 });
-  ['torso', 'piernaIzq', 'piernaDer', 'pieIzq', 'pieDer', 'brazoIzq', 'brazoDer', 'manoIzq', 'manoDer'].forEach(k => {
+  ['torso', 'piernaIzq', 'piernaDer', 'pieIzq', 'pieDer'].forEach(k => {
     const a = A.donde(k), c = B.donde(k);
     t.ok(cerca(a.x, c.x, 0.5) && cerca(a.y, c.y, 0.5), 'todo en 1: ' + k + ' cae donde el del muñeco', [a.x, a.y, c.x, c.y]);
   });
+  ['brazoIzq', 'brazoDer', 'manoIzq', 'manoDer'].forEach(k => { const a = A.donde(k), c = B.donde(k), q = Math.abs(a.x) - Math.abs(c.x); t.ok(q > 12 && q < 26 && cerca(a.y, c.y, 0.5), 'todo en 1: ' + k + ' está más cerca del torso que en el muñeco', q); });
   const ca = A.donde('cara'), cb = B.donde('cara');
-  t.ok(cerca(ca.x, cb.x, 2.5) && cerca(ca.y, cb.y, 2), 'todo en 1: la cara cae donde la del muñeco', [ca, cb]);
+  t.ok(cerca(ca.x, cb.x, 2.5) && cb.y - ca.y > 10 && cb.y - ca.y < 18, 'todo en 1: la cabeza baja hasta el torso', [ca, cb]);
   A.destruir(); B.destruir();
 
   /* ===== 5. Proporciones extremas: nada se despega ===== */
   const R = PP.esqueletos.proporciones, K = Object.keys(R);
   const casos = [['mínimas', K.reduce((o, k) => (o[k] = R[k][0], o), {})], ['máximas', K.reduce((o, k) => (o[k] = R[k][1], o), {})]];
   K.forEach(k => casos.push([k + ' mín', { [k]: R[k][0] }], [k + ' máx', { [k]: R[k][1] }]));
+  casos.push(['ancho y flaco', { torsoAncho: 1.6, torsoAlto: 0.6, brazoAncho: 0.6, piernaAncho: 0.6 }], ['angosto y grueso', { torsoAncho: 0.6, brazoAncho: 1.4, piernaAncho: 1.4, pie: 0.7 }], ['cabezón bajito', { cabeza: 1.5, cabezaAncho: 1.3, torsoAlto: 0.6, piernaLargo: 0.5, brazoLargo: 0.7 }]);
+  /* Cuántos puntos de una pieza (recortada por el borde) caen dentro de otra. Elipse: cabeza, oreja, mano y pie;
+     rectángulo redondeado: torso, brazo y pierna. Es más estricto que la forma real. */
+  const dentro = (k, w, h, x, y) => {
+    const q = Math.min(2, w * 0.04, h * 0.04); w = w / 2 - q; h = h / 2 - q;
+    if (/^(cabeza|oreja|mano|pie(Izq|Der))/.test(k)) return (x / w) * (x / w) + (y / h) * (y / h) <= 1;
+    const r = Math.min(18, w * 0.6, h * 0.6), dx = Math.max(0, Math.abs(x) - (w - r)), dy = Math.max(0, Math.abs(y) - (h - r));
+    return Math.abs(x) <= w && Math.abs(y) <= h && dx * dx + dy * dy <= r * r;
+  };
+  const pegan = (T, TAM, a, b) => {
+    const A1 = T.donde(a), B1 = T.donde(b), H1 = T.hueso(a), H2 = T.hueso(b), ta = TAM(a), tb = TAM(b), det = B1.a * B1.d - B1.b * B1.c;
+    let n = 0;
+    for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) {
+      const x = ((i + 0.5) / 40 - 0.5) * ta[0], y = ((j + 0.5) / 40 - 0.5) * ta[1];
+      if (!dentro(a, ta[0], ta[1], x, y)) continue;
+      const lx = x - H1._px, ly = y - H1._py, sx = A1.x + A1.a * lx + A1.c * ly - B1.x, sy = A1.y + A1.b * lx + A1.d * ly - B1.y;
+      if (dentro(b, tb[0], tb[1], (B1.d * sx - B1.c * sy) / det + H2._px, (B1.a * sy - B1.b * sx) / det + H2._py)) n++;
+    }
+    return n * ta[0] * ta[1] / 1600 / Math.min(ta[0] * ta[1], tb[0] * tb[1]);
+  };
+  const UNIONES = [['cabeza', 'torso']].concat(...['Izq', 'Der'].map(l => [['oreja' + l, 'cabeza'], ['brazo' + l, 'torso'], ['mano' + l, 'brazo' + l], ['pierna' + l, 'torso'], ['pie' + l, 'pierna' + l]]));
   casos.forEach(([nombre, p]) => {
     const T = PP.personaje(Object.assign(base(), { proporciones: p })); T.nodo(E, { x: 0, y: 0 });
     const m = PP.esqueletos.persona(p).medidas, d = k => T.donde(k), caja = T.reposo, abajo = caja.cy + caja.h / 2;
     t.ok(cerca(abajo, 198, 1), nombre + ': los pies no se mueven del suelo', abajo);
-    t.ok(cerca(d('cabeza').y, m.torsoArriba - 6, 0.5), nombre + ': la cabeza va sobre el torso', [d('cabeza').y, m.torsoArriba]);
+    t.ok(d('cabeza').y > m.torsoArriba + 3 && d('cabeza').y < m.torsoArriba + 9, nombre + ': la cabeza entra un poco en el torso', [d('cabeza').y, m.torsoArriba]);
+    const TAM = k => { const s = { cabeza: [m.hw, m.hh], oreja: [40 * m.hk, 58 * m.hk], torso: [m.tw, m.th], brazo: [m.aw, m.al], mano: [m.hr * 2, m.hr * 2], pierna: [m.lw, m.lp], pie: [m.fw, m.fh] }; return s[k.replace(/Izq$|Der$/, '')]; };
+    const une = que => { const f = UNIONES.map(u => [u.join('-'), +pegan(T, TAM, u[0], u[1]).toFixed(4)]).filter(u => u[1] < 0.006); t.ok(!f.length, nombre + ', ' + que + ': ninguna pieza se despega', f); };
+    Object.keys(T.poses).forEach(x => { if (typeof T.poses[x] === 'function') return; T.pose(x, { ms: 0 }); correr(40); une(x); });
+    T.pose('quieto', { ms: 0 }); correr(40); T.ciclo('camina'); for (let i = 0; i < 4; i++) { correr(190); une('camina ' + i); } T.parar(); T.pose('quieto', { ms: 0 }); correr(40);
+    t.ok(T.hueso('brazoIzq').z < T.hueso('torso').z && T.hueso('manoIzq').z > T.hueso('torso').z && T.hueso('orejaIzq').z < T.hueso('cabeza').z, nombre + ': brazos detrás del torso, manos delante, orejas detrás de la cabeza');
     t.ok(cerca(d('manoIzq').y - d('brazoIzq').y, m.al - 12, 0.5), nombre + ': la mano sigue al final del brazo', [d('manoIzq').y - d('brazoIzq').y, m.al]);
     t.ok(m.piernaX >= m.lw / 2 - 0.01, nombre + ': las piernas no se montan', m.piernaX);
     /* piensa: la mano queda por debajo de la boca y por encima de la cintura. */
     T.pose('piensa', { ms: 0 }); correr(40);
+    const punta = d('manoIzq').x + d('manoIzq').c * (m.hr - 4); t.ok(punta < m.hw * 0.25 + 6, nombre + ': piensa no pasa la mano de la barbilla', [punta, m.hw]);
     const boca = d('cara').y + (64 + 6) * m.hk, man = d('manoIzq'), centro = man.y + man.d * (m.hr - 4);
     t.ok(centro + 2 > boca - m.hr * 0.35 && centro < m.torsoY + m.th / 2, nombre + ': piensa no tapa la boca ni se cae', [centro, boca]);
     T.destruir();
   });
+
+  const ancho = PP.esqueletos.persona({ torsoAncho: 1.6 }).medidas;
+  t.ok(ancho.piernaX > 32 && ancho.piernaX + ancho.lw / 2 <= ancho.tw / 2, 'bajo un torso ancho las piernas se abren sin salirse', ancho.piernaX);
+  [[{}, 'normal'], [{ torsoAlto: 1.6, torsoAncho: 1.6 }, 'torso grande'], [{ torsoAlto: 0.6, torsoAncho: 0.6 }, 'torso chico']].forEach(([p, n]) => {
+    const T = PP.personaje(Object.assign(base(), { proporciones: p, partes: [{ rasgo: 'bufanda', dy: -44 }] })), m = PP.esqueletos.persona(p).medidas; T.nodo(E, { x: 0, y: 0 });
+    const y = T.donde('p0').y - m.torsoArriba, w = T.hueso('p0')._pz.receta.ancho || PP.medida(T.hueso('p0')._pz).w;
+    t.ok(y > 6 && y < 18, n + ': la bufanda va en el cuello', y); t.ok(w > m.tw * 0.75 && w < m.tw * 1.35, n + ': la bufanda crece con el torso', [w, m.tw]);
+    T.destruir();
+  });
+  const CE = PP.personaje(base()); CE.nodo(E, { x: 0, y: 0 }); CE.pose('celebra', { ms: 0 }); correr(40);
+  t.ok(CE.hueso('manoIzq').z > CE.hueso('cara').z && CE.hueso('manoDer').z > CE.hueso('cara').z, 'al celebrar las manos no se esconden detrás de la cabeza', [CE.hueso('manoIzq').z, CE.hueso('cara').z]);
+  CE.destruir();
 
   /* ===== 6. Extras, espejo, cara y carácter ===== */
   const X = PP.personaje(Object.assign(base(), { partes: [{ rasgo: 'peloRizos' }, { rasgo: 'boton', hueso: 'manoIzq', dx: 5, espejo: true }, { rasgo: 'lentesRedondos' }], proporciones: { cabeza: 1.4 }, caracter: { exagera: 0.5 }, cara: { escala: 1.1 } }));

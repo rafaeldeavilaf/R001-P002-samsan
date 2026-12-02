@@ -6,7 +6,7 @@
    Contrato en docs/motor-papel.md, sección 3.13.
 
      var pz = PP.rasgos.hacer({ id: 'torsoRayas', color: '#4FA38A', color2: '#F2C14E', ancho: 88, alto: 84 });
-     PP.rasgos.lista            { id: { grupo, hueso, z, ancho, alto, color, color2 } }
+     PP.rasgos.lista            { id: { grupo, hueso, z, ancho, alto, color, color2 } }  (cuello: sigue el cuello del torso)
      PP.rasgos.deGrupo('pelo')  -> ['peloCasquete', ...]
      PP.rasgos.tonos            los 12 tonos de piel del juego (los de assets/ui.js), del más claro al más oscuro
      PP.rasgos.peinados         { corto: ['peloCasquete'], trenzas: ['peloTrenzas', 'peloRaya'], ... }: piezas que van juntas
@@ -250,7 +250,13 @@
   def('torsoPeto', 'torso', tor('#5B6C8F', '#F7EFDD'), torso(cuadro, function (g, w, h, p) {
     g.fillStyle = p.color2; g.fillRect(-w, -h, w * 2, h * 0.72);
     g.fillStyle = p.color; g.fillRect(-w * 0.28, -h * 0.24, w * 0.56, h); g.fillRect(-w * 0.26, -h * 0.5, w * 0.11, h * 0.4); g.fillRect(w * 0.15, -h * 0.5, w * 0.11, h * 0.4);
-    g.fillStyle = PP.oscurecer(p.color, 0.72); g.fillRect(-w * 0.14, h * 0.02, w * 0.28, h * 0.17);
+    /* El bolsillo: esquinas redondas abajo, una franja arriba y su costura. Crece poco con el torso. */
+    var a = Math.min(w * 0.4, 46), b = Math.min(h * 0.3, 34), y = h * 0.02, r = Math.min(a, b) * 0.28, k, n = 5;
+    g.fillStyle = PP.oscurecer(p.color, 0.86);
+    poli(g, [[-a / 2, y], [a / 2, y], [a / 2, y + b - r], [a / 2 - r * 0.3, y + b - r * 0.3], [a / 2 - r, y + b], [-a / 2 + r, y + b], [-a / 2 + r * 0.3, y + b - r * 0.3], [-a / 2, y + b - r]]); g.fill();
+    g.fillStyle = PP.oscurecer(p.color, 0.66); g.fillRect(-a / 2, y, a, b * 0.16);
+    g.fillStyle = p.color2;
+    for (k = 0; k < n; k++) g.fillRect(-a / 2 + a * (k + 0.5) / n - a * 0.05, y + b * 0.25, a * 0.1, 1.6);
   }));
   def('torsoEstrella', 'torso', tor('#7A5BA6', '#F2C14E'), torso(cuadro, function (g, w, h, p) {
     var e = PP.formas.estrella(Math.min(w, h) * 0.26, 5); g.fillStyle = p.color2; poli(g, e); g.fill();
@@ -350,7 +356,7 @@
   });
 
   /* ================= Adornos (se cuelgan de cualquier hueso) ================= */
-  def('bufanda', 'adorno', { hueso: 'torso', z: 9.6, ancho: 92, alto: 24, color: '#C2453A', color2: '#F7EFDD' }, function (p) {
+  def('bufanda', 'adorno', { hueso: 'torso', z: 9.6, ancho: 92, alto: 24, color: '#C2453A', color2: '#F7EFDD', cuello: true }, function (p) {
     var w = p.w / 2, h = p.h / 2, r = h * 0.7;
     return { forma: [[-w, -h + r], [-w + r * 0.3, -h + r * 0.3], [-w + r, -h], [w - r, -h], [w - r * 0.3, -h + r * 0.3], [w, -h + r], [w, h - r], [w - r * 0.3, h - r * 0.3], [w * 0.74, h], [w * 0.74, h * 3.1], [w * 0.68, h * 3.3],
       [w * 0.3, h * 3.3], [w * 0.24, h * 3.1], [w * 0.24, h], [-w + r, h], [-w + r * 0.3, h - r * 0.3], [-w, h - r]], recto: true, altura: 2, grosor: 2, encima: function (g) {
