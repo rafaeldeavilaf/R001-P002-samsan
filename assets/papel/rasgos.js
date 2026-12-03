@@ -283,6 +283,7 @@
   def('brazoLargo', 'brazo', { hueso: 'brazo', ancho: 44, alto: 80, color: '#E3C79A', color2: '#4FA38A', piel: 1 }, miembro(0.94));
   def('piernaCorta', 'pierna', { hueso: 'pierna', ancho: 44, alto: 72, color: '#E3C79A', color2: '#5B6C8F', piel: 1 }, miembro(0.37));
   def('piernaLarga', 'pierna', { hueso: 'pierna', ancho: 44, alto: 72, color: '#E3C79A', color2: '#5B6C8F', piel: 1 }, miembro(1));
+  def('piernaBermuda', 'pierna', { hueso: 'pierna', ancho: 44, alto: 72, color: '#E3C79A', color2: '#5B6C8F', piel: 1 }, miembro(0.6));
   def('piernaMedias', 'pierna', { hueso: 'pierna', ancho: 44, alto: 72, color: '#C2453A', color2: '#5B6C8F' }, miembro(0.37, true));
 
   /* ================= Manos y pies ================= */
@@ -354,6 +355,14 @@
     });
     f.push(rr(Math.max(8, 2 * (s - w / 2) + 8), gr, 2.6));
     return { forma: f, recto: true, altura: 1, grosor: 1 };
+  });
+
+  /* Picos de ave (2 dic 2026, para las gallinas y los patos de Science Y2): van bajo los ojos, con la boca encima (z menor que la cara). */
+  def('pico', 'cara', { hueso: 'cara', z: 12.5, ancho: 58, alto: 44, color: '#F2A93B' }, function (p) {
+    return { forma: U.curva(function (t) { var a = t * DOS_PI; return [p.w / 2 * Math.cos(a), p.h / 2 * Math.sin(a) * (Math.sin(a) > 0 ? 1 : 0.8)]; }, 48), recto: true, altura: 2, grosor: 2, encima: function (g) { g.fillStyle = 'rgba(90,45,0,.55)'; [-1, 1].forEach(function (q) { g.beginPath(); g.arc(q * p.w * 0.1, -p.h * 0.22, 2, 0, DOS_PI); g.fill(); }); } };
+  });
+  def('picoPato', 'cara', { hueso: 'cara', z: 12.5, ancho: 88, alto: 42, color: '#F29B38' }, function (p) {
+    return { forma: superelipse(p.w, p.h, 2.6), recto: true, altura: 2, grosor: 2, encima: function (g) { g.fillStyle = 'rgba(90,45,0,.55)'; [-1, 1].forEach(function (q) { g.beginPath(); g.arc(q * p.w * 0.1, -p.h * 0.22, 2.2, 0, DOS_PI); g.fill(); }); } };
   });
 
   /* ================= Adornos (se cuelgan de cualquier hueso) ================= */
@@ -542,6 +551,16 @@
       [-0.12, 0, 0.12].forEach(function (x) { g.fillRect(w * x - w * 0.03, h * 0.385, w * 0.06, h * 0.035); });
     } };
   });
+  /* Bebé envuelto (2 dic 2026, Science Y2): color, la manta; color2, la piel. La cara va sobre la piel (pantalla). */
+  def('bultoManta', 'bulto', bul({ color: '#F2C14E', color2: '#B87A4A', cara: -0.2, pantalla: true, hombro: [0.4, 0.1] }), function (p) {
+    var w = p.w, h = p.h;
+    return { forma: U.curva(function (t) { var a = t * DOS_PI, y = Math.sin(a); return [w / 2 * Math.cos(a) * (y > 0 ? 1 - 0.3 * y * y : 1), h / 2 * y]; }, 72), recto: true, altura: 3, grosor: 3, encima: function (g) {
+      mancha(g, 0, -h * 0.17, w * 0.37, h * 0.27, 0, p.color2);
+      mancha(g, -w * 0.1, -h * 0.3, w * 0.12, h * 0.04, -0.5, 'rgba(255,255,255,.25)');
+      g.fillStyle = PP.oscurecer(p.color2, 0.34); g.beginPath(); g.arc(-w * 0.03, -h * 0.41, w * 0.035, 0, DOS_PI); g.arc(w * 0.03, -h * 0.425, w * 0.04, 0, DOS_PI); g.fill();
+      surco(g, [[-w * 0.46, h * 0.02], [-w * 0.1, h * 0.2], [w * 0.28, h * 0.4]], 2); surco(g, [[w * 0.46, h * 0.02], [w * 0.16, h * 0.16], [0, h * 0.24]], 2);
+    } };
+  });
   def('bultoLata', 'bulto', bul({ color: '#D08A4E', color2: '#F0D9A8', hombro: [0.46, 0.12] }), function (p) {
     var w = p.w, h = p.h;
     return { forma: superelipse(w, h, 5.5), recto: true, altura: 3, grosor: 3, encima: function (g) {
@@ -594,6 +613,16 @@
   def('crestaPicos', 'antena', ante('#F2C14E', '#E0A030'), function (p) {
     var f = [-0.22, 0, 0.22].map(function (x) { return punta(p.w * 0.2, p.h * 0.2, 2.2).map(function (q) { return [q[0] + p.w * x, q[1] - p.h * (0.53 - Math.abs(x) * 0.18)]; }); });
     return { forma: f, recto: true, altura: 2, grosor: 2 };
+  });
+  def('crestaRoja', 'antena', ante('#D9503F', '#B93A2C'), function (p) {
+    return { forma: U.union([[-p.w * 0.12, -p.h * 0.5, p.w * 0.09], [0, -p.h * 0.56, p.w * 0.11], [p.w * 0.12, -p.h * 0.5, p.w * 0.09]], 80), recto: true, altura: 2, grosor: 2 };
+  });
+  def('cuna', 'adorno', { hueso: 'torso', z: 14, ancho: 236, alto: 96, color: '#C99A63', color2: '#F7EFDD' }, function (p) {
+    var w = p.w / 2, h = p.h / 2, f = [[-w, -h], [w, -h], [w * 0.82, h * 0.5]].concat(U.curva(function (t) { return [w * 0.9 * (1 - 2 * t), h * (0.62 + 0.38 * Math.sin(Math.PI * t))]; }, 24), [[-w * 0.82, h * 0.5]]);
+    return { forma: f, recto: true, altura: 3, grosor: 4, carton: true, encima: function (g) {
+      g.fillStyle = p.color2; g.fillRect(-p.w, -h, p.w * 2, p.h * 0.17);
+      g.fillStyle = 'rgba(0,0,0,.1)'; [-0.5, -0.25, 0, 0.25, 0.5].forEach(function (x) { g.fillRect(p.w * x * 0.8 - 3, -h * 0.5, 6, p.h * 0.62); });
+    } };
   });
   def('alas', 'adorno', { hueso: 'torso', z: 0.5, alas: true, ancho: 250, alto: 110, color: '#DCE9EF', color2: '#A9C7D6' }, function (p) {
     /* Cada ala, un abanico ancho de tres ondas que sale del cuerpo. */

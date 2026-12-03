@@ -22,7 +22,7 @@
   var NOM = {
     cabezaOvalo: 'Óvalo', cabezaRedonda: 'Redonda', cabezaCuadrada: 'Cuadrada', cabezaPera: 'Pera', orejaRedonda: 'Redonda',
     torsoCamisa: 'Camisa', torsoRayas: 'Rayas', torsoPeto: 'Peto', torsoEstrella: 'Estrella', torsoVestido: 'Vestido', brazoCorto: 'Manga corta', brazoLargo: 'Manga larga',
-    piernaCorta: 'Corto', piernaLarga: 'Largo', piernaMedias: 'Medias', manoRedonda: 'Redonda', pieDescalzo: 'Descalzo', zapato: 'Zapato', bota: 'Bota',
+    piernaCorta: 'Corto', piernaLarga: 'Largo', piernaBermuda: 'Bermuda', piernaMedias: 'Medias', manoRedonda: 'Redonda', pieDescalzo: 'Descalzo', zapato: 'Zapato', bota: 'Bota',
     gorra: 'Gorra', gorroLana: 'Gorro', corona: 'Corona', lazo: 'Lazo', lentesRedondos: 'Lentes redondos', lentesCuadrados: 'Lentes cuadrados', bufanda: 'Bufanda', flor: 'Flor', estrella: 'Estrella', boton: 'Botón',
     pelota: 'Pelota', roca: 'Roca', nube: 'Nube', caja: 'Caja', estrellon: 'Estrella',
     corto: 'Corto', deLado: 'De lado', fleco: 'Fleco', rapado: 'Rapado', puntas: 'Puntas', tupe: 'Tupé', cresta: 'Cresta', rizos: 'Rizos', afro: 'Afro', pompones: 'Pompones', bob: 'Bob', largo: 'Largo',
@@ -31,9 +31,9 @@
     troncoLiso: 'Liso', troncoManchas: 'Manchas', troncoRayas: 'Rayas', troncoLana: 'Lana', pataSuave: 'Lisa', pataCalcetin: 'Calcetín', pataPezuna: 'Pezuña',
     orejaPunta: 'De punta', orejaOso: 'De oso', orejaLarga: 'Largas', orejaCaida: 'Caídas', hocicoRedondo: 'Redondo', hocicoGato: 'De gato', hocicoCerdo: 'De cerdo', hocicoLargo: 'Largo',
     colaLarga: 'Larga', colaEsponja: 'Esponjosa', colaCorta: 'Corta', colaRizo: 'Rizada', colaCrin: 'De crin',
-    bultoHuevo: 'Huevo', bultoCojin: 'Cojín', bultoPeludo: 'Peludo', bultoFantasma: 'Ondas', bultoRobot: 'Robot', bultoLata: 'Lata', brazoLiso: 'Liso', brazoResorte: 'Resorte', brazoAnillos: 'Anillos',
+    bultoHuevo: 'Huevo', bultoCojin: 'Cojín', bultoPeludo: 'Peludo', bultoFantasma: 'Ondas', bultoRobot: 'Robot', bultoLata: 'Lata', bultoManta: 'Bebé en manta', cuna: 'Cuna', brazoLiso: 'Liso', brazoResorte: 'Resorte', brazoAnillos: 'Anillos',
     manoBola: 'Bola', manoTres: 'Tres dedos', manoPinza: 'Pinza', piernaLisa: 'Lisa', piernaResorte: 'Resorte', pieTres: 'Tres dedos', piePlaca: 'Placa', pieRueda: 'Rueda',
-    antenas: 'Antenas', antenaRobot: 'Antena', cuernitos: 'Cuernitos', crestaPicos: 'Cresta', alas: 'Alas', tablero: 'Tablero', engranaje: 'Engranaje',
+    antenas: 'Antenas', antenaRobot: 'Antena', cuernitos: 'Cuernitos', crestaPicos: 'Cresta', crestaRoja: 'Cresta roja', pico: 'Pico', picoPato: 'Pico de pato', alas: 'Alas', tablero: 'Tablero', engranaje: 'Engranaje',
     peloCasquete: 'Corto', peloDeLado: 'De lado', peloPuntas: 'Puntas', peloRizos: 'Rizos', peloFleco: 'Fleco', peloRaya: 'Con raya', peloRapado: 'Rapado', peloTupe: 'Tupé', peloCresta: 'Copete', peloLados: 'A los lados', peloNacimiento: 'Rizado'
   };
   var HUESO = { cabeza: 'Cabeza', cara: 'Cara (ojos)', torso: 'Torso', brazoIzq: 'Brazo izquierdo', brazoDer: 'Brazo derecho', manoIzq: 'Mano izquierda', manoDer: 'Mano derecha', piernaIzq: 'Pierna izquierda', piernaDer: 'Pierna derecha', pieIzq: 'Pie izquierdo', pieDer: 'Pie derecho', cuerpo: 'Cuerpo', cuello: 'Cuello', cola: 'Cola', pataDel: 'Pata de adelante', pataTras: 'Pata de atrás', pataDelLejos: 'Otra pata de adelante', pataTrasLejos: 'Otra pata de atrás' };
@@ -363,7 +363,7 @@
         f.appendChild(boton('Quitar', function () { cambiar(function (j) { j.partes.splice(parte, 1); if (!j.partes.length) delete j.partes; }); parte = -1; pintarPanel(); }, 'quitar'));
         cuerpoP.appendChild(f);
       }
-      [['gorro', 'Agregar gorro'], ['cara', 'Agregar lentes'], ['antena', 'Agregar antenas o cuernitos'], ['adorno', 'Agregar adorno']].forEach(function (g) {
+      [['gorro', 'Agregar gorro'], ['cara', 'Agregar lentes o pico'], ['antena', 'Agregar antenas o cuernitos'], ['adorno', 'Agregar adorno']].forEach(function (g) {
         titulo(g[1]); minis(R.deGrupo(g[0]), '', 'mas', function (x, id) { if (g[0] === 'antena' || R.lista[id].alas) { x.save(); x.translate(0, g[0] === 'antena' ? 10 : 0); x.scale(g[0] === 'antena' ? 0.46 : 0.42, g[0] === 'antena' ? 0.46 : 0.42); pinta(x, g[0] === 'antena' ? { id: id, ancho: 100, alto: 100, color: R.lista[id].piel ? J.piel : undefined } : { id: id, ancho: 150, alto: 70 }); pinta(x, { id: 'bultoCojin', ancho: 100, alto: 100, color: J.piel }); x.translate(0, -8); PP.cara({ escala: 0.5, nariz: false }).dibujar(x); x.restore(); } else if (R.lista[id].cabeza) cabezaMini(x, J.esqueleto === 'persona' || J.esqueleto === 'cuadrupedo' ? rasgoDe('cabeza') : 'cabezaOvalo', [], { id: id }, true); else encajar(x, { id: id }); },
           function (id) { if (cambiar(function (j) { var q = { rasgo: id }; cae(q, j.esqueleto); j.partes = j.partes || []; j.partes.push(q); })) parte = J.partes.length - 1; });
       });

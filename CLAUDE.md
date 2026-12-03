@@ -27,6 +27,7 @@ node tools/verify_mundo.js             # heredado: lógica de la capa del mundo 
 python3 tools/panel_la_mina.py         # heredado: mide en navegador lo que evalúa el panel de La Mina (no es CI)
 node tools/humo_prototipos.js          # los bocetos de prototipos/ cargan sin errores de JS (jsdom: no ve el diseño)
 python3 tools/verify_<materia>_<tema>.py  # un boceto en Chrome real: zonas de toque, geometría, hoja de contacto (usa tools/boceto_verif.py)
+python3 tools/verify_science_y2_mundo.py   # Paper Science (los seis temas sobre el motor) en Chrome real: juega cada reto mal y bien, con su control negativo
 python3 tools/verify_science_y2_ciencias.py [life-stages|animal-babies|healthy-habits|habitats|materials]   # los cinco bocetos de papel de Science Y2 en Chrome real
 python3 tools/control_negativo_science_y2_ciencias.py   # copias rotas a propósito que ese verificador debe rechazar
 node tools/verify_papel.js [modulo]    # motor de papel: una prueba por módulo en jsdom (corre en Actions)

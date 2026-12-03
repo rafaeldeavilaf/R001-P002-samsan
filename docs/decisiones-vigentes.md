@@ -20,20 +20,22 @@ Se lee antes de proponer qué sigue. Si la ficha (`lylo/proyecto.yml`), la ruta 
 | El papel se dibuja una vez por pieza y se copia en Canvas | 24 nov 2026 | `css 3d` |
 | El plan por etapas 0 a 4 y La Mina ya no mandan: son código heredado | 2 dic 2026 | `etapa en curso`, `plan por etapas` |
 | RB01 cerrada en la ficha, **sin evidencia de uso de los niños**; sus páginas, imprimibles y pruebas se borraron (quedan en git) | 2 dic 2026 | `prueba de papel`, `hoja de observación` |
-| RB02 va por Year 2 English, en papel | 2 dic 2026 | `empezando por maths` |
+| RB02 va por Science Year 2, en papel | 2 dic 2026 | `empezando por maths`, `year 2 english, en papel` |
+| Los bocetos de Science hechos antes del motor no se ofrecen: los reemplaza «Paper Science» | 2 dic 2026 | `seis bocetos de science` |
+| El motor de papel pasa a un repo privado aparte; este repo recibe una copia | 3 dic 2026 | `tres proyectos activos` |
 | El editor de personajes queda como está; se mejora en otra versión | 2 dic 2026 | — |
 
-**Abierto.** Nadie ha medido si los niños vuelven solos (hito HT01). Faltan la prueba de Rafael de los seis bocetos de Science Year 2 y medir el motor en un teléfono de entrada real.
+**Abierto.** Nadie ha medido si los niños vuelven solos (hito HT01). El jugador menor ya usa «Paper Science» (Rafael, 3 dic 2026); faltan sus resultados y medir el motor en un teléfono de entrada real.
 
-**Sigue.** Planear RB02 con Year 2 English (`/lylo-dev:e5-plan`). Por definir con Rafael: el tema, si sigue siendo el bucle «Hoy», qué pasa con el jugador mayor y cuál es el tema de control.
+**Sigue.** Mudar el motor y seguir por la base (definición en `privado/`, fuera de git). En SAMSAN, observar al jugador menor. Además, Rafael trae la guía de refuerzo de Science Year 2; con ella se compara lo que cubre «Paper Science» y se planea RB02 (`/lylo-dev:e5-plan`). Por definir con él: con qué tema se empieza, si es el bucle «Hoy» o un juego corto, qué pasa con el jugador mayor y cuál es el tema de control.
 
-**Por corregir en la ficha.** Al planear RB02: `H05`, `H06` y `H08` dicen Maths 1 y Maths 2, y las dos primeras, armarse sobre `repaso.js`; va Year 2 English en papel, y de ahí solo se reutiliza la lógica (pistas, voz, teclado). El objetivo medible también nombra Maths.
+**Por corregir en la ficha.** Al planear RB02: `H05`, `H06` y `H08` dicen Maths 1 y Maths 2, y las dos primeras, armarse sobre `repaso.js`; va Science Year 2 en papel, y de ahí solo se reutiliza la lógica (pistas, voz, teclado). El objetivo medible también nombra Maths.
 
 **En pausa.** La Mina, «Atrapa la canasta», «La Pista de la R» y el parque de minijuegos. Sus bocetos y su código no se borran.
 
 ## 1. Qué es SAMSAN
 
-Un juego educativo para niños de 6 a 12 años que es una base, no un juego por examen. Los temas salen de las guías totales del año. El orden lo decide Rafael: Science Year 2 se adelantó el 24 nov 2026 y RB02 va por Year 2 English (2 dic 2026). Del material del colegio solo se toman temas y objetivos.
+Un juego educativo para niños de 6 a 12 años que es una base, no un juego por examen. Los temas salen de las guías totales del año. El orden lo decide Rafael: Science Year 2 se adelantó el 24 nov 2026 y RB02 va por ahí (2 dic 2026). Del material del colegio solo se toman temas y objetivos.
 
 ## 2. Qué está publicado
 
@@ -69,7 +71,7 @@ Papel y cartón recortado: `docs/direccion-grafica.md` (reglas) y `docs/motor-pa
 
 ## 5. Infraestructura
 
-- SAMSAN es el proyecto R001-P002 de la línea R001 (juegos educativos). Un juego nuevo para los niños entra primero como materia o tema dentro de SAMSAN; solo se abre un R001-P003 si no cabe en la base, y en ese caso copia lo que necesite de SAMSAN. No hay librería compartida entre proyectos hasta que tres proyectos activos usen la misma pieza.
+- SAMSAN es el proyecto R001-P002 de la línea R001 (juegos educativos). Un juego nuevo para los niños entra primero como materia o tema dentro de SAMSAN; solo se abre un R001-P003 si no cabe en la base, y en ese caso copia lo que necesite de SAMSAN. El motor de papel se comparte como copia desde su propio repo (3 dic 2026); lo demás no se comparte.
 
 - Repo público `rafaeldeavilaf/R001-P002-samsan`, con carpeta local del mismo nombre, separado de R001-P001 (Underworks, privado, que nombra a los niños), con historial limpio desde el primer commit (27 sep 2026). Sitio en https://rafaeldeavilaf.github.io/R001-P002-samsan/. El sitio anterior (`Cycle_test`) está apagado. Los commits de este repo usan como autor el crédito y el correo noreply de GitHub. Publicación por GitHub Actions: cada push regenera datos, construye, corre pruebas, anonimato y prueba de grises, y solo publica si todo pasa.
 - Lista de nombres a vigilar fuera del repo: `.anonimato.local` (ignorado) y secreto `ANONIMATO_NOMBRES`. Solo nombres completos y apodos exactos; nunca fragmentos cortos que choquen con "SAMSAN".
@@ -116,10 +118,22 @@ Papel y cartón recortado: `docs/direccion-grafica.md` (reglas) y `docs/motor-pa
 - **Uniones (2 dic 2026, aprobado por Rafael):** al armar el primer personaje se vieron piezas sueltas. Las personas quedan unidas en todas las poses y proporciones, el bolsillo del peto lleva costura, la bufanda sigue el cuello y las piernas se abren bajo un torso ancho. El muñeco de `titere.js` no cambió.
 - **Para otra versión (2 dic 2026, Rafael):** manchas de la roca del color de la roca y lejos de la boca; gorros más arriba en los objetos, para que las cejas no los toquen; que el azar elija colores que contrasten; codos (hoy «piensa» cruza el cuello); el vestido, más vestido.
 
-## 8. Preguntas abiertas
+## 8. Paper Science (2 dic 2026)
+
+Rafael pidió rehacer Science Year 2 sobre el motor, con todos los temas. Es un boceto local: `prototipos/science-y2-mundo/paper-science.js`.
+
+- **Un mapa con seis lugares**, uno por tema de la guía: Body parts, Stages of life, Animals and babies, Healthy habits, Materials y Habitats. Cuatro rondas en cada uno y una gema por ronda.
+- **Con el motor:** escenografía por capas, personajes vivos (Paper Pal, la misma persona en seis edades, mamás y crías), un guía robot que reacciona, y tres formas de jugar: arrastrar, tocar y tocar, y teclado. Los materiales se prueban y el objeto muestra lo que pasa.
+- **Contenido:** los retos de los bocetos anteriores. Cambios: el camello guarda grasa, no agua, en la joroba; las pistas de la tarde dicen «School is over»; la ronda de flotar tiene seis retos sin repetir. Tras la primera prueba de Rafael (2 dic): el bebé va envuelto en su cuna, el toddler lleva los brazos arriba, gatear deja de ser pista del toddler y las pistas de hábitos tienen una sola carta posible.
+- **Catálogo:** seis rasgos nuevos (`pico`, `picoPato`, `crestaRoja`, `piernaBermuda`, `bultoManta`, `cuna`).
+- **Verificación:** `python3 tools/verify_science_y2_mundo.py` juega cada reto mal y bien, en computador y celular, con las respuestas escritas aparte y copias rotas.
+- **Prueba de Rafael (3 dic 2026):** aprobado como prototipo; el jugador menor lo está usando.
+- **Falta:** sus resultados, la guía de refuerzo, una revisión independiente de exactitud y un teléfono real. Sin generador ni publicación.
+
+## 9. Preguntas abiertas
 
 - `C.nave` se lee como una flecha; las sombras del picnic, nítidas o difusas; y si el arrastre en papel se siente mejor que la versión DOM de Family Album.
 
-## 9. Historial
+## 10. Historial
 
 `docs/referencia/historial-decisiones.md` guarda completo lo anterior: defectos resueltos, etapas 0 a 4, La Mina y sus prototipos, parque, serie de repaso, Science Year 2, guías, RB01 y catálogo de papel.
